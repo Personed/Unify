@@ -10,6 +10,7 @@ Requer Linux, Rust 1.85.1 ou posterior e um compilador C para o SQLite incluído
 cargo build --locked -p unify-cli
 target/debug/unify scan
 target/debug/unify list
+target/debug/unify search editor
 target/debug/unify info 'ID exibido em list'
 ```
 

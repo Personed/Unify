@@ -94,3 +94,34 @@ fn scan_failure_does_not_drop_last_appimage_observation() {
         .iter()
         .any(|row| row["application"]["name"] == "Kept"));
 }
+
+#[test]
+fn search_finds_installed_applications_by_case_insensitive_name() {
+    let temp = tempfile::tempdir().unwrap();
+    let images = temp.path().join("images");
+    fs::create_dir(&images).unwrap();
+    fs::write(
+        images.join("CodeEditor.AppImage"),
+        b"\x7fELF\x02\x01\x01\0AI\x02",
+    )
+    .unwrap();
+
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_unify"))
+            .arg("--db")
+            .arg(temp.path().join("inventory.sqlite3"))
+            .arg("--json")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert!(run(&["scan", "--appimage-dir", images.to_str().unwrap()])
+        .status
+        .success());
+
+    let output = run(&["search", "editor"]);
+    assert!(output.status.success());
+    let results: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(results.as_array().unwrap().len(), 1);
+    assert_eq!(results[0]["application"]["name"], "CodeEditor");
+}

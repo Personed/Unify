@@ -47,6 +47,8 @@ enum Action {
     },
     /// Lista os aplicativos do último inventário.
     List,
+    /// Pesquisa o inventário local por nome, identidade ou identificador nativo.
+    Search { query: String },
     /// Exibe um aplicativo pelo ID exato mostrado em list.
     Info { id: String },
 }
@@ -146,6 +148,39 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
         }
         Action::List => {
             let apps = inventory.list()?;
+            if cli.json {
+                write_json(out, &apps)?;
+            } else {
+                for app in apps {
+                    writeln!(
+                        out,
+                        "{}\t{}\t{}",
+                        printable(&app.application.id),
+                        printable(&app.application.name),
+                        app.installations.len()
+                    )?;
+                }
+            }
+        }
+        Action::Search { query } => {
+            let query = query.trim().to_lowercase();
+            ensure!(!query.is_empty(), "informe um termo de pesquisa não vazio");
+            let apps: Vec<_> =
+                inventory
+                    .list()?
+                    .into_iter()
+                    .filter(|app| {
+                        app.application.name.to_lowercase().contains(&query)
+                            || app.application.id.to_lowercase().contains(&query)
+                            || app.installations.iter().any(|row| {
+                                row.installation.native_id.to_lowercase().contains(&query)
+                                    || row.installation.locator.to_lowercase().contains(&query)
+                                    || row.installation.origin.as_ref().is_some_and(|origin| {
+                                        origin.to_lowercase().contains(&query)
+                                    })
+                            })
+                    })
+                    .collect();
             if cli.json {
                 write_json(out, &apps)?;
             } else {
