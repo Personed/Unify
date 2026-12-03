@@ -110,3 +110,26 @@ fn snap_json_preserves_revision_version_and_tracking_channel() {
     assert_eq!(snaps[0].origin.as_deref(), Some("latest/stable"));
     assert!(unify_providers::parse_snaps("{}").is_err());
 }
+
+#[test]
+fn detects_named_debian_arch_and_atomic_variants_without_aliasing_the_distribution() {
+    for (os_release, expected, provider) in [
+        (
+            "ID=linuxmint\nID_LIKE=\"ubuntu debian\"\n",
+            "linuxmint",
+            ProviderId::Apt,
+        ),
+        ("ID=zorin\nID_LIKE=ubuntu\n", "zorin", ProviderId::Apt),
+        ("ID=cachyos\nID_LIKE=arch\n", "cachyos", ProviderId::Pacman),
+        ("ID=manjaro\nID_LIKE=arch\n", "manjaro", ProviderId::Pacman),
+        (
+            "ID=fedora\nVARIANT_ID=silverblue\n",
+            "fedora_atomic",
+            ProviderId::Dnf,
+        ),
+    ] {
+        let distribution = Distribution::parse(os_release);
+        assert_eq!(serde_json::to_value(distribution).unwrap(), expected);
+        assert_eq!(distribution.provider(), Some(provider));
+    }
+}

@@ -12,7 +12,7 @@ Review date: 2026-12-03. Inspected revision: c326a10.
 - Real bash inventory smoke on Fedora, Ubuntu, and Arch containers.
 - Real Flatpak fixture installed and inventoried in Ubuntu container.
 - GitHub Actions matrix for Ubuntu, Fedora, Arch.
-- Full fmt, all-features clippy, 19 locked all-features tests, release build, shell syntax, and workflow lint all pass after adding Snap.
+- Full fmt, all-features clippy, 20 locked all-features tests, and release build pass after adding distro-variant detection.
 
 ## Partial
 - Native queries verified in base images. Full Fedora and Arch dependency provisioning has not been verified in this environment.
@@ -21,7 +21,8 @@ Review date: 2026-12-03. Inspected revision: c326a10.
 - Provider capabilities are partial. Current implementations are read-only.
 - Local search by app name, identity, source, and native locator is implemented. It searches the saved inventory, not a remote catalog.
 - Read-only Zypper XML parser and openSUSE/SLES detection are implemented and fixture-tested.
-- Read-only Snap JSON provider and AppStream package-name resolution are implemented and fixture-tested. Native Snap daemon smoke remains pending because Snap is unavailable in this environment. The CI matrix includes openSUSE Leap 16.0. Native openSUSE Leap 16.0 inventory smoke returned 115 installed package records and successfully queried Bash details. Mirrors returned 403 and Zypper exit status 106. Zypper still emitted the installed-only results, which the provider parsed.
+- Read-only Snap JSON provider and AppStream package-name resolution are implemented and fixture-tested. Native Snap daemon smoke remains pending because Snap is unavailable in this environment.
+- Distribution detection now identifies Mint, Zorin, CachyOS, Manjaro, Fedora Atomic variants, and booted Fedora OSTree systems. Parser fixtures pass, while native lifecycle compatibility remains unvalidated. The CI matrix includes openSUSE Leap 16.0. Native openSUSE Leap 16.0 inventory smoke returned 115 installed package records and successfully queried Bash details. Mirrors returned 403 and Zypper exit status 106. Zypper still emitted the installed-only results, which the provider parsed.
 
 ## Pending
 See docs/superpowers/plans/2026-12-03-unify-v1.md. No install, update, import, repair, removal, daemon, or UI feature is ready for users.
