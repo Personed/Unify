@@ -11,4 +11,5 @@
 - Added the providers command to show installed executables and declared capabilities.
 - Added concurrent-writer and forced process-termination recovery coverage for SQLite source snapshots.
 - Added a read-only `unify doctor` command for SQLite integrity and inventory state.
+- Added a reproducible SQLite storage and RSS profiling example for synthetic inventories.
 - v1.0 work remains in progress.

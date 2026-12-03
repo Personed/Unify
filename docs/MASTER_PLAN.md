@@ -38,7 +38,7 @@ Parser fixtures alone do not establish system support. The [release checklist](R
 
 ## Next action
 
-Measure SQLite storage and process memory for a documented, reproducible inventory size before implementing lifecycle writes.
+Finish safe desktop-entry discovery with the read-only provider, then test the CLI scan against real user and system entries.
 
 ## Continuity and constraints
 
