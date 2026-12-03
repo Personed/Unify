@@ -1,5 +1,13 @@
 # Validation
 
+> Registro histórico das validações do inventário. As referências a "working
+> tree" abaixo descrevem as execuções originais; a baseline consolidada está em
+> [BASELINE.md](BASELINE.md). O run remoto da revisão `661f3eb` é
+> [47041897502](https://github.com/Personed/Unify/actions/runs/47041897502).
+> A validação da automação de desenvolvimento está em
+> [DEVELOPMENT_VALIDATION.md](DEVELOPMENT_VALIDATION.md). Nenhum resultado
+> histórico deste arquivo comprova operações de escrita, serviço ou GUI.
+
 ## Inspected revision
 The Debian 13 CI matrix extension in `d17a3ad` passed on Ubuntu, Debian 13, Fedora, Arch, and openSUSE in GitHub Actions run [47041486954](https://github.com/Personed/Unify/actions/runs/47041486954). The working revision adds exact unique AppStream package-name matching for Snap installations, with ambiguity and near-match tests.
 

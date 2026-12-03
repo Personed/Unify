@@ -30,9 +30,17 @@ Unify.
 
 ## Verificação remota
 
-A publicação e a criação das issues serão registradas com o commit e o run do
-[workflow de desenvolvimento](https://github.com/Personed/Unify/actions/workflows/project.yml).
-O workflow do backend existente continua separado. A CI verde da baseline
+O fluxo foi publicado no commit
+[`c6159e2`](https://github.com/Personed/Unify/commit/c6159e2f544e16d37a07bdaad0e8f558842db335).
+O [run 47210743887](https://github.com/Personed/Unify/actions/runs/47210743887)
+concluiu `validate`, `sync` e `report` com sucesso. A consulta posterior ao
+GitHub confirmou 47 issues com IDs únicos e nove marcos M0–M8. A licença foi
+registrada como bloqueio explícito em UNI-003.
+
+O [run do backend 47210743801](https://github.com/Personed/Unify/actions/runs/47210743801)
+também passou nos cinco jobs: Ubuntu, Debian, Fedora, Arch e openSUSE. Esse
+workflow permanece separado e não amplia o escopo dos testes existentes.
+A CI verde da baseline
 [661f3eb](https://github.com/Personed/Unify/actions/runs/47041897502) comprova
 somente o escopo de inventário documentado.
 

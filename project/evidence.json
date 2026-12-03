@@ -4,7 +4,48 @@
     "linkos": null,
     "v1": null
   },
-  "taskEvidence": {},
+  "taskEvidence": {
+    "UNI-001": {
+      "status": "passed",
+      "commit": "c6159e2f544e16d37a07bdaad0e8f558842db335",
+      "environment": "Revisão de repositório e automação Python; GitHub Actions ubuntu-24.04. Nenhuma operação de aplicativo ou teste de ISO nesta entrega.",
+      "commands": [
+        "Inspeção do commit base 661f3eb e dos arquivos existentes",
+        "Consulta à CI 47041897502",
+        "Verificação local de links, requisitos e git diff --check"
+      ],
+      "summary": "PRD, SDD, arquitetura, roadmap e baseline reconciliados; 24 requisitos e dois perfis de aceitação preservam o escopo existente. Nenhuma operação de lifecycle foi habilitada.",
+      "validatedAt": "2026-12-03T21:51:52Z",
+      "reviewer": "ChatGPT — revisão documental e das evidências de automação",
+      "reviewedAt": "2026-12-03T21:51:52Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/c6159e2f544e16d37a07bdaad0e8f558842db335",
+        "https://github.com/Personed/Unify/actions/runs/47210743887",
+        "https://github.com/Personed/Unify/blob/c6159e2f544e16d37a07bdaad0e8f558842db335/docs/DEVELOPMENT_VALIDATION.md"
+      ]
+    },
+    "UNI-002": {
+      "status": "passed",
+      "commit": "c6159e2f544e16d37a07bdaad0e8f558842db335",
+      "environment": "Revisão de repositório e automação Python; GitHub Actions ubuntu-24.04. Nenhuma operação de aplicativo ou teste de ISO nesta entrega.",
+      "commands": [
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "GitHub Actions: sync --apply e status --github",
+        "Consulta GitHub: 47 issues únicas e nove marcos"
+      ],
+      "summary": "Fluxo publicado com 47 issues, nove marcos, labels, templates, prompt padrão e modelo de evidências. Workflow validate/sync/report aprovado; 18 testes da automação passaram. Aprovação limitada à organização do desenvolvimento.",
+      "validatedAt": "2026-12-03T21:51:52Z",
+      "reviewer": "ChatGPT — revisão documental e das evidências de automação",
+      "reviewedAt": "2026-12-03T21:51:52Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/c6159e2f544e16d37a07bdaad0e8f558842db335",
+        "https://github.com/Personed/Unify/actions/runs/47210743887",
+        "https://github.com/Personed/Unify/blob/c6159e2f544e16d37a07bdaad0e8f558842db335/docs/DEVELOPMENT_VALIDATION.md"
+      ]
+    }
+  },
   "gateEvidence": {
     "linkos": {},
     "v1": {}

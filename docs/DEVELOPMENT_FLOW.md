@@ -91,6 +91,22 @@ Milestones, issues e relatórios em Actions são suficientes para acompanhar est
 
 Cada evidência de tarefa deve apontar para o requisito/aceite, commit, comando ou procedimento, ambiente, resultado e logs; anexar artefatos e hashes quando pertinentes. Distinguir **passou**, **falhou**, **bloqueado** e **não executado**. A revisão identifica quem avaliou a prova e o que ela permite concluir.
 
+No JSON, `status` aceita `pending`, `passed` ou `failed`. Use `pending` para
+validação ainda não executada ou bloqueada e explique o motivo em `summary`;
+o bloqueio operacional também aparece na issue. Uma evidência `passed` exige
+`commit`, `environment`, `commands`, `summary`, `links`, `validatedAt`,
+`reviewer` e `reviewedAt`. Datas incluem fuso. Use URLs públicas sanitizadas
+para provas e não inclua segredos ou dados pessoais.
+
+`candidates.linkos` e `candidates.v1` permanecem `null` até haver uma candidata
+real. Cada candidata identifica `commit`, `artifactSha256` e `artifactUrl`.
+O digest pode identificar o manifesto que enumera os hashes dos artefatos do
+perfil. A candidata Link-OS também identifica `linkOsCommit` e `isoSha256`.
+Registros aprovados em `gateEvidence.<perfil>.<gate>` repetem commit/hash da
+candidata; UG-08 também repete os dois identificadores downstream. O verificador
+rejeita divergências. Revalidar o gate ao trocar a candidata, sem transportar
+automaticamente uma aprovação antiga.
+
 Gates exigem evidência própria da candidata e do perfil em `gateEvidence`. Código entregue ou issue fechada não basta. Identifique commit e digest do artefato; para composição Link-OS, acrescente revisão da distro, versão do pacote e hash da ISO. Capabilities sem execução real continuam indisponíveis. A candidata não muda silenciosamente depois de aprovada: alterações relevantes exigem nova avaliação e atualização das provas afetadas.
 
 UNI-001 e UNI-002 podem receber evidências de documentos, scripts, sincronização e revisão. Essas entregas completam o fluxo de trabalho; não aprovam gates de operações, serviço, GUI, pacote ou integração. Evidência histórica de inventário também não comprova escrita de aplicativos.

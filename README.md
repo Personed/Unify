@@ -65,6 +65,10 @@ O fluxo operacional está em [DEVELOPMENT_FLOW.md](docs/DEVELOPMENT_FLOW.md). O
 [issues do GitHub](https://github.com/Personed/Unify/issues). Cada tarefa possui
 dependências, critérios de aceite e evidências esperadas.
 
+Os [marcos do GitHub](https://github.com/Personed/Unify/milestones) agrupam as
+entregas M0–M8. O relatório do workflow separa tarefas encerradas de gates
+aprovados; as labels permitem filtrar prioridade, área, perfil e bloqueios.
+
 - [Prompt padrão para o Codex](docs/CODEX_PROMPT.md)
 - [Baseline auditada](docs/BASELINE.md)
 - [Contrato de integração Link-OS](docs/LINK_OS_INTEGRATION.md)
