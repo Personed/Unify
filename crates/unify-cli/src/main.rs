@@ -47,6 +47,8 @@ enum Action {
     },
     /// Lista os aplicativos do último inventário.
     List,
+    /// Exibe a disponibilidade e as capacidades de cada provider.
+    Providers,
     /// Pesquisa o inventário local por nome, identidade ou identificador nativo.
     Search { query: String },
     /// Exibe um aplicativo pelo ID exato mostrado em list.
@@ -146,6 +148,29 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                 return Ok(ExitCode::FAILURE);
             }
         }
+        Action::Providers => {
+            let providers = provider_statuses();
+            if cli.json {
+                write_json(out, &providers)?;
+            } else {
+                for provider in providers {
+                    writeln!(
+                        out,
+                        "{}\t{}\tdiscovery={}\tsearch={}\tupdate={}\tremove={}",
+                        provider.provider.as_str(),
+                        match provider.executable_installed {
+                            Some(true) => "executável presente",
+                            Some(false) => "executável ausente",
+                            None => "integrado",
+                        },
+                        provider.capabilities.discovery,
+                        operation_name(provider.capabilities.search),
+                        operation_name(provider.capabilities.update),
+                        operation_name(provider.capabilities.remove),
+                    )?;
+                }
+            }
+        }
         Action::List => {
             let apps = inventory.list()?;
             if cli.json {
@@ -207,6 +232,56 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
         }
     }
     Ok(ExitCode::SUCCESS)
+}
+
+#[derive(Serialize)]
+struct ProviderStatus {
+    provider: ProviderId,
+    executable_installed: Option<bool>,
+    capabilities: unify_core::Capabilities,
+}
+
+fn provider_statuses() -> Vec<ProviderStatus> {
+    let flatpak_available = NativeQuery::new(ProviderId::Flatpak, Scope::User).available()
+        || NativeQuery::new(ProviderId::Flatpak, Scope::System).available();
+    let native = [
+        (
+            ProviderId::Apt,
+            NativeQuery::new(ProviderId::Apt, Scope::System).available(),
+        ),
+        (
+            ProviderId::Dnf,
+            NativeQuery::new(ProviderId::Dnf, Scope::System).available(),
+        ),
+        (
+            ProviderId::Pacman,
+            NativeQuery::new(ProviderId::Pacman, Scope::System).available(),
+        ),
+        (ProviderId::Zypper, ZypperQuery.available()),
+        (ProviderId::Snap, SnapQuery.available()),
+        (ProviderId::Flatpak, flatpak_available),
+    ];
+    native
+        .into_iter()
+        .map(|(provider, executable_installed)| ProviderStatus {
+            provider,
+            executable_installed: Some(executable_installed),
+            capabilities: unify_core::Capabilities::READ_ONLY,
+        })
+        .chain(std::iter::once(ProviderStatus {
+            provider: ProviderId::AppImage,
+            executable_installed: None,
+            capabilities: unify_core::Capabilities::READ_ONLY,
+        }))
+        .collect()
+}
+
+fn operation_name(operation: unify_core::Operation) -> &'static str {
+    match operation {
+        unify_core::Operation::Unsupported => "não suportado",
+        unify_core::Operation::Unprivileged => "sem privilégio",
+        unify_core::Operation::RequiresAuthorization => "requer autorização",
+    }
 }
 
 fn scan(

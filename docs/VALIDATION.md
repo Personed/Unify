@@ -1,7 +1,7 @@
 # Validation
 
 ## Inspected revision
-Base revision c326a10, followed by validation fixes on commits fd8bb27, 44cf265, and 5a0d98c.
+Validation includes the inventory hardening and provider changes through 14bae0f, plus the current provider-status command changes.
 
 ## Existing reproducible evidence
 - cargo fmt --all -- --check
@@ -12,7 +12,7 @@ Base revision c326a10, followed by validation fixes on commits fd8bb27, 44cf265,
 - Real Flatpak local fixture build/export/install followed by Unify scan/info on Ubuntu 24.04.
 - Passive discovery of official appimagetool AppImage.
 
-On 2026-12-03, fmt, all-target/all-feature clippy, all-feature locked tests (21 passed), and the locked release build passed after the Snap provider was added. Shell syntax checks and actionlint passed. The local search integration test confirms case-insensitive name lookup against a scanned AppImage. A Snap parser fixture and named distro-variant fixtures pass. The real Snap daemon query and derivative distro scans remain unverified in native environments. A provider-capability test confirms every unimplemented action is explicitly Unsupported. The new symlink-parent regression test was first run against the old implementation and failed because it created the database through the symlink. It passed after the fix.
+On 2026-12-03, fmt, all-target/all-feature clippy, all-feature locked tests (22 passed), and the locked release build passed after the provider status command was added. Shell syntax checks and actionlint passed. The local search integration test confirms case-insensitive name lookup against a scanned AppImage. A Snap parser fixture and named distro-variant fixtures pass. The real Snap daemon query and derivative distro scans remain unverified in native environments. A provider-capability test confirms every unimplemented action is explicitly Unsupported, and the CLI integration test confirms the JSON status output reports those capabilities. The new symlink-parent regression test was first run against the old implementation and failed because it created the database through the symlink. It passed after the fix.
 
 The openSUSE Leap 16.0 base container ran the native Zypper query. Scan returned 115 installed packages and info successfully returned the Bash package record. Zypper exited with status 106 because blocked repository metadata was skipped, while still emitting its complete installed-only result.
 

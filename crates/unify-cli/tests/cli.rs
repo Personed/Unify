@@ -125,3 +125,34 @@ fn search_finds_installed_applications_by_case_insensitive_name() {
     assert_eq!(results.as_array().unwrap().len(), 1);
     assert_eq!(results[0]["application"]["name"], "CodeEditor");
 }
+
+#[test]
+fn providers_command_reports_read_only_capabilities_as_structured_data() {
+    let temp = tempfile::tempdir().unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_unify"))
+        .arg("--db")
+        .arg(temp.path().join("inventory.sqlite3"))
+        .arg("--json")
+        .arg("providers")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let providers: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let apt = providers
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|provider| provider["provider"] == "apt")
+        .unwrap();
+    assert!(apt["executable_installed"].is_boolean());
+    assert_eq!(apt["capabilities"]["discovery"], true);
+    assert_eq!(apt["capabilities"]["search"], "unsupported");
+    assert_eq!(apt["capabilities"]["check_updates"], "unsupported");
+    assert_eq!(apt["capabilities"]["install"], "unsupported");
+    assert_eq!(apt["capabilities"]["update"], "unsupported");
+    assert_eq!(apt["capabilities"]["remove"], "unsupported");
+    assert_eq!(apt["capabilities"]["diagnose"], "unsupported");
+    assert_eq!(apt["capabilities"]["repair"], "unsupported");
+    assert_eq!(apt["capabilities"]["rollback"], "unsupported");
+    assert_eq!(apt["capabilities"]["integrity"], "unsupported");
+}

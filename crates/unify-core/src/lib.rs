@@ -108,21 +108,23 @@ pub struct Application {
     pub evidence: IdentityEvidence,
 }
 
-#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Operation {
     Unsupported,
     Unprivileged,
     RequiresAuthorization,
 }
 
-#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum UpdateSemantics {
     Unsupported,
     BestEffort,
     Transactional,
 }
 
-#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize)]
 pub struct Capabilities {
     pub discovery: bool,
     pub search: Operation,

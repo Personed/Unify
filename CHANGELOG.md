@@ -8,4 +8,5 @@
 - Added a read-only Snap provider using the snap command's JSON inventory output.
 - Added named detection for Mint, Zorin, CachyOS, Manjaro, Fedora Atomic, and Fedora OSTree deployments.
 - Expanded provider capability declarations and explicitly disabled unsupported lifecycle operations.
+- Added the providers command to show installed executables and declared capabilities.
 - v1.0 work remains in progress.
