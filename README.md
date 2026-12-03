@@ -47,5 +47,6 @@ Passe os mesmos catálogos e manifestos explícitos nas próximas varreduras par
 - [Arquitetura](ARCHITECTURE.md)
 - [Política de segurança](SECURITY.md)
 - [Roadmap](ROADMAP.md)
+- [Plano mestre v1.0](docs/MASTER_PLAN.md)
 - [Contribuição](CONTRIBUTING.md)
 - [Instruções para agentes](AGENTS.md)

@@ -1,5 +1,19 @@
+use std::{
+    io::{BufRead, BufReader, Write},
+    process::{Command, Stdio},
+    sync::mpsc,
+    thread,
+    time::Duration,
+};
 use unify_core::{IdentityIndex, Installation, ProviderId, Scope, Source};
 use unify_inventory::Inventory;
+
+fn apt_editor() -> (Source, (unify_core::Application, Installation)) {
+    let source = Source::new(ProviderId::Apt, Scope::System);
+    let install = Installation::new(ProviderId::Apt, Scope::System, "editor", "editor:amd64");
+    let app = IdentityIndex::default().resolve(&install);
+    (source, (app, install))
+}
 
 #[test]
 fn aborted_replacement_preserves_previous_snapshot_across_connections() {
@@ -118,4 +132,108 @@ fn refuses_symlinked_parent_directories_before_opening_sqlite() {
 
     assert!(Inventory::open(&path).is_err());
     assert!(!real.join("inventory.sqlite3").exists());
+}
+
+#[test]
+fn concurrent_source_snapshots_serialize_and_observe_committed_state() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("inventory.sqlite3");
+    let (source, row) = apt_editor();
+
+    let mut first = Inventory::open(&path).unwrap();
+    let mut initial = first.begin_scan().unwrap();
+    initial
+        .replace(source, std::slice::from_ref(&row), 10)
+        .unwrap();
+    initial.commit().unwrap();
+
+    let mut first_snapshot = first.begin_scan().unwrap();
+    first_snapshot.replace(source, &[row], 20).unwrap();
+
+    let second_path = path.clone();
+    let (attempting_tx, attempting_rx) = mpsc::channel();
+    let (observed_tx, observed_rx) = mpsc::channel();
+    let second = thread::spawn(move || {
+        let mut second = Inventory::open(&second_path).unwrap();
+        attempting_tx.send(()).unwrap();
+        let snapshot = second.begin_scan().unwrap();
+        let last_success = snapshot.last_success(source).unwrap();
+        snapshot.commit().unwrap();
+        observed_tx.send(last_success).unwrap();
+    });
+
+    attempting_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert!(matches!(
+        observed_rx.recv_timeout(Duration::from_millis(100)),
+        Err(mpsc::RecvTimeoutError::Timeout)
+    ));
+
+    first_snapshot.commit().unwrap();
+    assert_eq!(
+        observed_rx.recv_timeout(Duration::from_secs(2)).unwrap(),
+        Some(20)
+    );
+    second.join().unwrap();
+}
+
+#[test]
+fn interrupted_writer_child_holds_an_uncommitted_snapshot() {
+    let Ok(path) = std::env::var("UNIFY_TEST_INTERRUPTED_WRITER_DB") else {
+        return;
+    };
+
+    let mut db = Inventory::open(std::path::Path::new(&path)).unwrap();
+    let (source, row) = apt_editor();
+    let mut snapshot = db.begin_scan().unwrap();
+    snapshot.replace(source, &[row], 99).unwrap();
+    println!("UNIFY_TEST_TRANSACTION_OPEN");
+    std::io::stdout().flush().unwrap();
+    loop {
+        thread::park_timeout(Duration::from_secs(60));
+    }
+}
+
+#[test]
+fn abrupt_process_termination_keeps_the_last_committed_snapshot() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("inventory.sqlite3");
+    let (source, row) = apt_editor();
+    let mut db = Inventory::open(&path).unwrap();
+    let mut initial = db.begin_scan().unwrap();
+    initial.replace(source, &[row], 10).unwrap();
+    initial.commit().unwrap();
+    drop(db);
+
+    let mut child = Command::new(std::env::current_exe().unwrap())
+        .arg("--exact")
+        .arg("--nocapture")
+        .arg("interrupted_writer_child_holds_an_uncommitted_snapshot")
+        .env("UNIFY_TEST_INTERRUPTED_WRITER_DB", &path)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let stdout = child.stdout.take().unwrap();
+    let mut output = BufReader::new(stdout);
+    let mut line = String::new();
+    loop {
+        line.clear();
+        let bytes = output.read_line(&mut line).unwrap();
+        assert!(
+            bytes > 0,
+            "writer child exited before opening its transaction"
+        );
+        if line.contains("UNIFY_TEST_TRANSACTION_OPEN") {
+            break;
+        }
+    }
+
+    child.kill().unwrap();
+    assert!(!child.wait().unwrap().success());
+    drop(output);
+
+    let db = Inventory::open(&path).unwrap();
+    let recovered = db.list().unwrap();
+    assert_eq!(recovered.len(), 1);
+    assert_eq!(recovered[0].installations[0].last_seen, 10);
 }

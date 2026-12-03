@@ -155,4 +155,37 @@ fn providers_command_reports_read_only_capabilities_as_structured_data() {
     assert_eq!(apt["capabilities"]["repair"], "unsupported");
     assert_eq!(apt["capabilities"]["rollback"], "unsupported");
     assert_eq!(apt["capabilities"]["integrity"], "unsupported");
+    assert_eq!(apt["capabilities"]["update_semantics"], "unsupported");
+}
+
+#[test]
+fn providers_text_displays_the_full_capability_contract() {
+    let temp = tempfile::tempdir().unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_unify"))
+        .arg("--db")
+        .arg(temp.path().join("inventory.sqlite3"))
+        .arg("providers")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let text = String::from_utf8(output.stdout).unwrap();
+    for field in [
+        "discovery=",
+        "search=",
+        "info=",
+        "check_updates=",
+        "install=",
+        "update=",
+        "remove=",
+        "diagnose=",
+        "repair=",
+        "rollback=",
+        "integrity=",
+        "update_semantics=",
+    ] {
+        assert!(
+            text.contains(field),
+            "missing {field} from providers output"
+        );
+    }
 }

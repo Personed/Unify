@@ -1,6 +1,6 @@
 # Unify Progress
 
-Review date: 2026-12-03. Changes are based on revision 14bae0f.
+Review date: 2026-12-03. Changes are based on revision 70d6a5d.
 
 ## Implemented with evidence
 - Rust workspace with core, providers, inventory, and CLI.
@@ -9,15 +9,16 @@ Review date: 2026-12-03. Changes are based on revision 14bae0f.
 - Passive AppImage header discovery.
 - AppStream and exact TOML identity mapping.
 - Parser, identity, CLI, persistence, rollback-retention tests.
+- Concurrent SQLite writer and forced process termination recovery tests for source snapshots.
 - Real bash inventory smoke on Fedora, Ubuntu, and Arch containers.
 - Real Flatpak fixture installed and inventoried in Ubuntu container.
 - GitHub Actions matrix for Ubuntu, Fedora, Arch.
-- `unify providers` reports executable presence and explicit provider capabilities in text and JSON.
-- Full fmt, all-features clippy, 22 locked all-features tests, and release build pass after the provider status command was added.
+- `unify providers` reports executable presence and the full explicit provider capability contract in text and JSON.
+- Full fmt, all-features clippy, 26 locked all-features tests, and release build pass after provider status and SQLite recovery tests were added.
 
 ## Partial
 - Native queries verified in base images. Full Fedora and Arch dependency provisioning has not been verified in this environment.
-- CI is configured, remote workflow has not been observed in this run.
+- CI is configured. Remote run `70d6a5d` passed Ubuntu and Fedora but failed Arch during the Flatpak fixture because Accounts D-Bus could not launch, and failed openSUSE because the image lacked `dbus-daemon`. The pending fix runs Flatpak end to end only on Ubuntu and starts the system bus only there; native inventory smoke still runs in every matrix entry.
 - AppStream reads local and explicit catalogs. There is no signed source registry.
 - The provider API now explicitly declares discovery, search, information, update checks, install, update, remove, diagnosis, repair, rollback, and integrity. Existing providers mark unsupported operations Unsupported. `unify providers` exposes this contract to users.
 - Local search by app name, identity, source, and native locator is implemented. It searches the saved inventory, not a remote catalog.
@@ -29,4 +30,4 @@ Review date: 2026-12-03. Changes are based on revision 14bae0f.
 See docs/superpowers/plans/2026-12-03-unify-v1.md. No install, update, import, repair, removal, daemon, or UI feature is ready for users.
 
 ## Next action
-Add concurrent scan and process-interruption recovery tests for SQLite source snapshots before implementing lifecycle writes.
+Add SQLite schema/state diagnostics and measure resource use on a reproducible inventory size before implementing lifecycle writes.

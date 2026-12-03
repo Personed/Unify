@@ -156,7 +156,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                 for provider in providers {
                     writeln!(
                         out,
-                        "{}\t{}\tdiscovery={}\tsearch={}\tupdate={}\tremove={}",
+                        "{}\t{}\tdiscovery={}\tsearch={}\tinfo={}\tcheck_updates={}\tinstall={}\tupdate={}\tremove={}\tdiagnose={}\trepair={}\trollback={}\tintegrity={}\tupdate_semantics={}",
                         provider.provider.as_str(),
                         match provider.executable_installed {
                             Some(true) => "executável presente",
@@ -165,8 +165,16 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                         },
                         provider.capabilities.discovery,
                         operation_name(provider.capabilities.search),
+                        operation_name(provider.capabilities.information),
+                        operation_name(provider.capabilities.check_updates),
+                        operation_name(provider.capabilities.install),
                         operation_name(provider.capabilities.update),
                         operation_name(provider.capabilities.remove),
+                        operation_name(provider.capabilities.diagnose),
+                        operation_name(provider.capabilities.repair),
+                        operation_name(provider.capabilities.rollback),
+                        operation_name(provider.capabilities.integrity),
+                        update_semantics_name(provider.capabilities.update_semantics),
                     )?;
                 }
             }
@@ -281,6 +289,14 @@ fn operation_name(operation: unify_core::Operation) -> &'static str {
         unify_core::Operation::Unsupported => "não suportado",
         unify_core::Operation::Unprivileged => "sem privilégio",
         unify_core::Operation::RequiresAuthorization => "requer autorização",
+    }
+}
+
+fn update_semantics_name(semantics: unify_core::UpdateSemantics) -> &'static str {
+    match semantics {
+        unify_core::UpdateSemantics::Unsupported => "não suportada",
+        unify_core::UpdateSemantics::BestEffort => "melhor esforço",
+        unify_core::UpdateSemantics::Transactional => "transacional",
     }
 }
 

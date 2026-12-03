@@ -9,4 +9,5 @@
 - Added named detection for Mint, Zorin, CachyOS, Manjaro, Fedora Atomic, and Fedora OSTree deployments.
 - Expanded provider capability declarations and explicitly disabled unsupported lifecycle operations.
 - Added the providers command to show installed executables and declared capabilities.
+- Added concurrent-writer and forced process-termination recovery coverage for SQLite source snapshots.
 - v1.0 work remains in progress.

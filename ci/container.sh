@@ -22,8 +22,10 @@ case "$distro" in
         ;;
 esac
 
-install -d -m 755 /run/dbus
-dbus-daemon --system --fork --nopidfile
+if [[ "$distro" == ubuntu ]]; then
+    install -d -m 755 /run/dbus
+    dbus-daemon --system --fork --nopidfile
+fi
 
 useradd -m unifyci
 install -d -o unifyci -g unifyci /home/unifyci/src
@@ -40,5 +42,9 @@ cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --locked -p unify-cli
-bash ci/smoke.sh "$1" "$PWD/target/debug/unify" flatpak
+smoke_mode=native
+if [[ "$1" == ubuntu ]]; then
+    smoke_mode=flatpak
+fi
+bash ci/smoke.sh "$1" "$PWD/target/debug/unify" "$smoke_mode"
 USER_TESTS
