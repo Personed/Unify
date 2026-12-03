@@ -38,7 +38,7 @@ Parser fixtures alone do not establish system support. The [release checklist](R
 
 ## Next action
 
-Add SQLite schema/state diagnostics and measure resource use on a reproducible inventory size before implementing lifecycle writes.
+Measure SQLite storage and process memory for a documented, reproducible inventory size before implementing lifecycle writes.
 
 ## Continuity and constraints
 

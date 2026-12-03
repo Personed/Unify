@@ -12,12 +12,15 @@ target/debug/unify scan
 target/debug/unify list
 target/debug/unify search editor
 target/debug/unify providers
+target/debug/unify doctor
 target/debug/unify info 'ID exibido em list'
 ```
 
 Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`.
 
 `unify providers` informa quais comandos de gerenciadores estão disponíveis e quais operações cada provider declara. A versão atual é somente leitura; instalação, atualização e remoção aparecem como não suportadas até que existam implementações reais.
+
+`unify doctor` executa `PRAGMA integrity_check` no inventário e informa versão do esquema, contagens e páginas SQLite. Ele não faz reparos nem verifica instalações de aplicativos.
 
 O scan consulta a base RPM usada pelo DNF no Fedora, a base dpkg usada pelo APT no Ubuntu, a base do Pacman no Arch, o Zypper no openSUSE, Snap quando o daemon responde e as instalações padrão de usuário e sistema do Flatpak, quando disponíveis. Os providers RPM, APT e Pacman também incluem pacotes instalados sem componente gráfico. Em sistemas Ubuntu/Debian, somente registros no estado `installed` entram no inventário.
 

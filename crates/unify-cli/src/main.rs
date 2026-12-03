@@ -49,6 +49,8 @@ enum Action {
     List,
     /// Exibe a disponibilidade e as capacidades de cada provider.
     Providers,
+    /// Verifica somente a integridade e o estado do inventário local.
+    Doctor,
     /// Pesquisa o inventário local por nome, identidade ou identificador nativo.
     Search { query: String },
     /// Exibe um aplicativo pelo ID exato mostrado em list.
@@ -177,6 +179,28 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                         update_semantics_name(provider.capabilities.update_semantics),
                     )?;
                 }
+            }
+        }
+        Action::Doctor => {
+            let diagnostics = inventory.diagnostics()?;
+            let integrity_ok =
+                diagnostics.integrity_check.len() == 1 && diagnostics.integrity_check[0] == "ok";
+            if cli.json {
+                write_json(out, &diagnostics)?;
+            } else {
+                writeln!(
+                    out,
+                    "SQLite: {} | esquema {} | {} instalações em {} fontes | {} páginas de {} bytes",
+                    printable(&diagnostics.integrity_check.join("; ")),
+                    diagnostics.schema_version,
+                    diagnostics.installation_count,
+                    diagnostics.source_count,
+                    diagnostics.page_count,
+                    diagnostics.page_size,
+                )?;
+            }
+            if !integrity_ok {
+                return Ok(ExitCode::FAILURE);
             }
         }
         Action::List => {

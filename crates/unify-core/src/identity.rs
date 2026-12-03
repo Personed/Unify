@@ -90,7 +90,7 @@ impl IdentityIndex {
             }
         } else if matches!(
             install.source.provider,
-            ProviderId::Apt | ProviderId::Dnf | ProviderId::Pacman
+            ProviderId::Apt | ProviderId::Dnf | ProviderId::Pacman | ProviderId::Zypper
         ) {
             match self.packages.get(&install.native_id) {
                 Some(ids) if ids.len() == 1 => (

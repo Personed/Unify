@@ -31,7 +31,9 @@ fn cli_merges_appstream_catalog_and_exact_appimage_manifest() {
     ]);
     assert!(
         output.status.success(),
-        "{}",
+        "status: {}; stdout: {}; stderr: {}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
     let output = run(&["info", "appstream:org.example.Editor"]);
@@ -188,4 +190,28 @@ fn providers_text_displays_the_full_capability_contract() {
             "missing {field} from providers output"
         );
     }
+}
+
+#[test]
+fn doctor_reports_real_sqlite_integrity_and_inventory_counts() {
+    let temp = tempfile::tempdir().unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_unify"))
+        .arg("--db")
+        .arg(temp.path().join("inventory.sqlite3"))
+        .arg("--json")
+        .arg("doctor")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["schema_version"], 1);
+    assert_eq!(report["integrity_check"], serde_json::json!(["ok"]));
+    assert_eq!(report["source_count"], 0);
+    assert_eq!(report["installation_count"], 0);
+    assert!(report["page_count"].as_u64().unwrap() > 0);
+    assert!(report["page_size"].as_u64().unwrap() > 0);
 }

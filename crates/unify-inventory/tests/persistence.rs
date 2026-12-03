@@ -57,6 +57,52 @@ fn refuses_a_schema_newer_than_this_binary() {
 }
 
 #[test]
+fn diagnostics_report_an_empty_inventory_without_modifying_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Inventory::open(&dir.path().join("inventory.sqlite3")).unwrap();
+
+    let diagnostics = db.diagnostics().unwrap();
+    assert_eq!(diagnostics.schema_version, 1);
+    assert_eq!(diagnostics.integrity_check, ["ok"]);
+    assert!(diagnostics.page_count > 0);
+    assert!(diagnostics.page_size > 0);
+    assert_eq!(diagnostics.source_count, 0);
+    assert_eq!(diagnostics.installation_count, 0);
+    assert_eq!(diagnostics, db.diagnostics().unwrap());
+
+    let json = serde_json::to_value(diagnostics).unwrap();
+    assert_eq!(json["schema_version"], 1);
+    assert_eq!(json["integrity_check"][0], "ok");
+    assert_eq!(json["source_count"], 0);
+    assert_eq!(json["installation_count"], 0);
+}
+
+#[test]
+fn diagnostics_count_sources_and_installations_in_a_populated_inventory() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = Inventory::open(&dir.path().join("inventory.sqlite3")).unwrap();
+    let source = Source::new(ProviderId::Apt, Scope::System);
+    let editor = Installation::new(ProviderId::Apt, Scope::System, "editor", "editor:amd64");
+    let viewer = Installation::new(ProviderId::Apt, Scope::System, "viewer", "viewer:amd64");
+    let index = IdentityIndex::default();
+    let rows = [
+        (index.resolve(&editor), editor),
+        (index.resolve(&viewer), viewer),
+    ];
+    let mut snapshot = db.begin_scan().unwrap();
+    snapshot.replace(source, &rows, 10).unwrap();
+    snapshot.commit().unwrap();
+
+    let diagnostics = db.diagnostics().unwrap();
+    assert_eq!(diagnostics.schema_version, 1);
+    assert_eq!(diagnostics.integrity_check, ["ok"]);
+    assert!(diagnostics.page_count > 0);
+    assert!(diagnostics.page_size > 0);
+    assert_eq!(diagnostics.source_count, 1);
+    assert_eq!(diagnostics.installation_count, 2);
+}
+
+#[test]
 fn failed_source_replacement_is_rolled_back_even_if_scan_commits() {
     let dir = tempfile::tempdir().unwrap();
     let mut db = Inventory::open(&dir.path().join("inventory.sqlite3")).unwrap();

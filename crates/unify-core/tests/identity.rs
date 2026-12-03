@@ -22,6 +22,22 @@ appstream_id = "org.example.Editor"
 }
 
 #[test]
+fn appstream_package_identity_applies_to_zypper_installations() {
+    let mut index = IdentityIndex::default();
+    index.add_package("bash", "org.example.Shell", Some("Shell"));
+    let mut install = Installation::new(ProviderId::Zypper, Scope::System, "bash", "bash.x86_64");
+    install.version = Some("5.2".into());
+
+    let application = index.resolve(&install);
+    assert_eq!(application.id, "appstream:org.example.Shell");
+    assert_eq!(application.name, "Shell");
+    assert_eq!(
+        application.evidence,
+        unify_core::IdentityEvidence::AppStreamPackage
+    );
+}
+
+#[test]
 fn ids_preserve_case_and_reject_path_syntax() {
     assert_eq!(
         appstream_id("org.example.Tool.desktop").unwrap(),

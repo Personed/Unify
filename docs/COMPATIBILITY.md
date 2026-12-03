@@ -9,7 +9,7 @@
 | Linux Mint, Zorin OS | APT selected from named os-release ID | Detection fixture only | Unavailable | Not verified |
 | Debian | APT/dpkg | Detection from os-release; native scan not verified | Unavailable | Not verified |
 | CachyOS, Manjaro | Pacman selected from named os-release ID | Detection fixture only | Unavailable | Not verified |
-| openSUSE | Zypper XML inventory reader implemented | Fixture tests and native Leap 16.0 container scan verified (115 installed package records and Bash detail query) | Unavailable | Not verified |
+| openSUSE | Zypper XML inventory reader implemented | Native Leap 16.0 container scan verified (115 installed packages); Bash detail query and local AppStream mapping verified | Unavailable | Not verified |
 | Fedora Atomic, rpm-ostree, bootc | Read/write model unevaluated | Unsupported | Unavailable | Not verified |
 
 Verification applies only to the operation listed. It does not imply complete lifecycle support.

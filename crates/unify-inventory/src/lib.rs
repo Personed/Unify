@@ -36,6 +36,16 @@ pub struct ObservedInstallation {
     pub last_seen: u64,
 }
 
+#[derive(Debug, Clone, Eq, PartialEq, Serialize)]
+pub struct InventoryDiagnostics {
+    pub schema_version: u64,
+    pub integrity_check: Vec<String>,
+    pub page_count: u64,
+    pub page_size: u64,
+    pub source_count: u64,
+    pub installation_count: u64,
+}
+
 impl Inventory {
     pub fn open(path: &Path) -> Result<Self> {
         let path = if path.is_absolute() {
@@ -93,6 +103,41 @@ impl Inventory {
         Ok(self.read(Some(id))?.pop())
     }
 
+    pub fn diagnostics(&self) -> Result<InventoryDiagnostics> {
+        let mut integrity_query = self.conn.prepare("PRAGMA integrity_check")?;
+        let integrity_check = integrity_query
+            .query_map([], |row| row.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let schema_version = self
+            .conn
+            .pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))?;
+        let page_count = self
+            .conn
+            .pragma_query_value(None, "page_count", |row| row.get::<_, i64>(0))?;
+        let page_size = self
+            .conn
+            .pragma_query_value(None, "page_size", |row| row.get::<_, i64>(0))?;
+        let source_count: i64 =
+            self.conn
+                .query_row("SELECT count(*) FROM inventory_sources", [], |row| {
+                    row.get(0)
+                })?;
+        let installation_count: i64 =
+            self.conn
+                .query_row("SELECT count(*) FROM inventory_installations", [], |row| {
+                    row.get(0)
+                })?;
+
+        Ok(InventoryDiagnostics {
+            schema_version: diagnostic_u64(schema_version)?,
+            integrity_check,
+            page_count: diagnostic_u64(page_count)?,
+            page_size: diagnostic_u64(page_size)?,
+            source_count: diagnostic_u64(source_count)?,
+            installation_count: diagnostic_u64(installation_count)?,
+        })
+    }
+
     fn read(&self, id: Option<&str>) -> Result<Vec<InstalledApplication>> {
         let mut query = self.conn.prepare(if id.is_some() {
             "SELECT application, installation, last_seen FROM inventory_installations
@@ -127,6 +172,10 @@ impl Inventory {
         }
         Ok(applications.into_values().collect())
     }
+}
+
+fn diagnostic_u64(value: i64) -> Result<u64> {
+    Ok(value.try_into()?)
 }
 
 pub struct Snapshot<'db>(Transaction<'db>);
