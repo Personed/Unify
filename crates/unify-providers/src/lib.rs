@@ -2,6 +2,7 @@ mod appimage;
 mod desktop_entries;
 mod distro;
 mod packages;
+mod process;
 mod snap;
 mod zypper;
 
