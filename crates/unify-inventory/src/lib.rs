@@ -268,7 +268,7 @@ fn migrate(conn: &mut Connection) -> Result<()> {
 
 fn evidence_rank(evidence: &IdentityEvidence) -> u8 {
     match evidence {
-        IdentityEvidence::NativeInstallation => 0,
+        IdentityEvidence::NativeInstallation | IdentityEvidence::DesktopEntry => 0,
         IdentityEvidence::FlatpakApplicationRef => 1,
         IdentityEvidence::AppStreamPackage => 2,
         IdentityEvidence::Manifest => 3,

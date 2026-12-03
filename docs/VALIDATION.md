@@ -1,7 +1,7 @@
 # Validation
 
 ## Inspected revision
-Validation includes the inventory hardening and provider changes through 8b4768f, plus the current profiling and desktop-entry discovery work.
+Validation includes committed provider changes through `fa459a3` and the desktop-entry discovery changes in this working revision.
 
 ## Existing reproducible evidence
 - cargo fmt --all -- --check
@@ -19,5 +19,13 @@ The openSUSE Leap 16.0 base container ran the native Zypper query. Scan returned
 
 The earlier GitHub runs exposed Flatpak/D-Bus container limitations and missing Zypper AppStream resolution. CI now runs the real Flatpak install fixture only on Ubuntu, uses native inventory smoke on Fedora, Arch, and openSUSE, and the latest four-matrix run passed.
 
+## Current desktop-entry milestone
+
+With desktop-entry discovery in the working tree, `cargo fmt --all -- --check`, `cargo clippy --locked --workspace --all-targets --all-features -- -D warnings`, `cargo test --workspace --all-features --locked` (33 tests), and `cargo build --workspace --release --locked` passed. The desktop-entry fixtures cover valid and escaped names, hidden and `NoDisplay` launchers, malformed and oversized files, nested directories, and symlink files and directories. The CLI integration test scanned user and system fixtures and confirmed that an `Exec` marker command was not run.
+
+On the current Debian host, `unify scan` with a temporary database and empty AppImage directory recorded 53 system desktop entries and 0 user entries. These rows use path-based local IDs and `desktop_entry` evidence; they do not establish package ownership or permission to remove anything. A fresh release-mode profile of 10,000 synthetic installations recorded 4,907,008 SQLite bytes (490 bytes per installation), 63 ms elapsed, and RSS from 1,568 KiB to 10,264 KiB (8,696 KiB delta). That single measurement includes construction and insertion while the synthetic rows remain in memory; it is not a performance guarantee.
+
+CI run `fa459a3` passed Ubuntu, Fedora, Arch, and openSUSE before desktop-entry discovery was added. The current desktop-entry changes still need their own CI run.
+
 ## Limits
-Flatpak was validated end to end on Ubuntu. This environment's proxy blocked Fedora and Arch mirror metadata with HTTP 403. The native inventory smoke used installed databases without refreshing them. The SQLite guard walks each existing path component without following symlinks, rejects group/world writable directories except root-owned sticky directories such as /tmp, canonicalizes the parent, and opens the database with O_NOFOLLOW. This protects cross-user path redirection. Same-UID hostile process races are outside the isolation boundary. Existing checks do not validate Unify lifecycle write flows.
+Flatpak was validated end to end on Ubuntu. This environment's proxy blocked Fedora and Arch mirror metadata with HTTP 403. The native inventory smoke used installed databases without refreshing them. The SQLite guard walks each existing path component without following symlinks, rejects group/world writable directories except root-owned sticky directories such as /tmp, canonicalizes the parent, and opens the database with O_NOFOLLOW. This protects cross-user path redirection. Same-UID hostile process races are outside the isolation boundary. Desktop-entry parsing is a bounded subset of the format and records launcher evidence only; it does not establish application provenance or package ownership. Existing checks do not validate Unify lifecycle write flows.

@@ -1,5 +1,14 @@
 use std::{fs, process::Command};
 
+fn isolated_unify(temp: &tempfile::TempDir) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_unify"));
+    command
+        .env("HOME", temp.path().join("home"))
+        .env("XDG_DATA_HOME", temp.path().join("xdg-data"))
+        .env("XDG_DATA_DIRS", temp.path().join("xdg-system"));
+    command
+}
+
 #[test]
 fn cli_merges_appstream_catalog_and_exact_appimage_manifest() {
     let temp = tempfile::tempdir().unwrap();
@@ -12,7 +21,7 @@ fn cli_merges_appstream_catalog_and_exact_appimage_manifest() {
     let catalog = temp.path().join("catalog.xml");
     fs::write(&catalog, "<components><component type='desktop-application'><id>org.example.Editor</id><name>Editor &amp; Notes</name></component></components>").unwrap();
     let run = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_unify"))
+        isolated_unify(&temp)
             .arg("--db")
             .arg(temp.path().join("inventory.sqlite3"))
             .arg("--json")
@@ -61,7 +70,7 @@ fn scan_failure_does_not_drop_last_appimage_observation() {
     let image = temp.path().join("Kept.AppImage");
     fs::write(&image, b"\x7fELF\x02\x01\x01\0AI\x02").unwrap();
     let run = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_unify"))
+        isolated_unify(&temp)
             .arg("--db")
             .arg(&db)
             .arg("--json")
@@ -109,7 +118,7 @@ fn search_finds_installed_applications_by_case_insensitive_name() {
     .unwrap();
 
     let run = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_unify"))
+        isolated_unify(&temp)
             .arg("--db")
             .arg(temp.path().join("inventory.sqlite3"))
             .arg("--json")
@@ -131,7 +140,7 @@ fn search_finds_installed_applications_by_case_insensitive_name() {
 #[test]
 fn providers_command_reports_read_only_capabilities_as_structured_data() {
     let temp = tempfile::tempdir().unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_unify"))
+    let output = isolated_unify(&temp)
         .arg("--db")
         .arg(temp.path().join("inventory.sqlite3"))
         .arg("--json")
@@ -163,7 +172,7 @@ fn providers_command_reports_read_only_capabilities_as_structured_data() {
 #[test]
 fn providers_text_displays_the_full_capability_contract() {
     let temp = tempfile::tempdir().unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_unify"))
+    let output = isolated_unify(&temp)
         .arg("--db")
         .arg(temp.path().join("inventory.sqlite3"))
         .arg("providers")
@@ -195,7 +204,7 @@ fn providers_text_displays_the_full_capability_contract() {
 #[test]
 fn doctor_reports_real_sqlite_integrity_and_inventory_counts() {
     let temp = tempfile::tempdir().unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_unify"))
+    let output = isolated_unify(&temp)
         .arg("--db")
         .arg(temp.path().join("inventory.sqlite3"))
         .arg("--json")
@@ -214,4 +223,97 @@ fn doctor_reports_real_sqlite_integrity_and_inventory_counts() {
     assert_eq!(report["installation_count"], 0);
     assert!(report["page_count"].as_u64().unwrap() > 0);
     assert!(report["page_size"].as_u64().unwrap() > 0);
+}
+
+#[test]
+fn scan_records_desktop_entries_without_executing_exec() {
+    let temp = tempfile::tempdir().unwrap();
+    let home = temp.path().join("home");
+    let data_home = temp.path().join("xdg-data");
+    let user_apps = data_home.join("applications");
+    let system_data = temp.path().join("system-data");
+    let system_apps = system_data.join("applications");
+    let images = temp.path().join("images");
+    for path in [&home, &user_apps, &system_apps, &images] {
+        fs::create_dir_all(path).unwrap();
+    }
+
+    let marker = temp.path().join("exec-was-run");
+    fs::write(
+        user_apps.join("org.example.Manual.desktop"),
+        format!(
+            "[Desktop Entry]\nType=Application\nName=Manual Editor\nExec=/usr/bin/touch {}\n",
+            marker.display()
+        ),
+    )
+    .unwrap();
+    fs::write(
+        system_apps.join("org.example.System.desktop"),
+        "[Desktop Entry]\nType=Application\nName=System Utility\nExec=/bin/false\n",
+    )
+    .unwrap();
+
+    let database = temp.path().join("inventory.sqlite3");
+    let output = isolated_unify(&temp)
+        .arg("--db")
+        .arg(&database)
+        .arg("--json")
+        .arg("scan")
+        .arg("--appimage-dir")
+        .arg(&images)
+        .env("HOME", &home)
+        .env("XDG_DATA_HOME", &data_home)
+        .env("XDG_DATA_DIRS", &system_data)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "status: {}; stdout: {}; stderr: {}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    let listed = isolated_unify(&temp)
+        .arg("--db")
+        .arg(&database)
+        .arg("--json")
+        .arg("list")
+        .env("HOME", &home)
+        .output()
+        .unwrap();
+    assert!(listed.status.success());
+    let apps: serde_json::Value = serde_json::from_slice(&listed.stdout).unwrap();
+    let app = apps
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["application"]["name"] == "Manual Editor")
+        .unwrap();
+    assert_eq!(
+        app["installations"][0]["identity_evidence"],
+        "desktop_entry"
+    );
+    assert_eq!(
+        app["installations"][0]["installation"]["source"],
+        serde_json::json!({"provider": "desktop_entry", "scope": "user"})
+    );
+    assert_eq!(
+        app["installations"][0]["installation"]["display_name"],
+        "Manual Editor"
+    );
+    assert!(
+        !marker.exists(),
+        "Exec must never be executed during discovery"
+    );
+    let system_app = apps
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["application"]["name"] == "System Utility")
+        .unwrap();
+    assert_eq!(
+        system_app["installations"][0]["installation"]["source"],
+        serde_json::json!({"provider": "desktop_entry", "scope": "system"})
+    );
 }

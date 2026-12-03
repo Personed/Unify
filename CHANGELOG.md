@@ -12,4 +12,5 @@
 - Added concurrent-writer and forced process-termination recovery coverage for SQLite source snapshots.
 - Added a read-only `unify doctor` command for SQLite integrity and inventory state.
 - Added a reproducible SQLite storage and RSS profiling example for synthetic inventories.
+- Added bounded, read-only XDG desktop-entry discovery for user and system scopes; launcher commands are never executed.
 - v1.0 work remains in progress.

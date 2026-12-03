@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Code\sEditor
+Exec=unify-desktop-fixture --open %U
+TryExec=command-that-must-not-be-resolved
+Terminal=false

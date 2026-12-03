@@ -88,6 +88,8 @@ impl IdentityIndex {
                 Some(id) => (id, IdentityEvidence::FlatpakApplicationRef),
                 None => (fallback_id(install), IdentityEvidence::NativeInstallation),
             }
+        } else if install.source.provider == ProviderId::DesktopEntry {
+            (fallback_id(install), IdentityEvidence::DesktopEntry)
         } else if matches!(
             install.source.provider,
             ProviderId::Apt | ProviderId::Dnf | ProviderId::Pacman | ProviderId::Zypper
@@ -104,10 +106,15 @@ impl IdentityIndex {
         };
 
         let default_name = install
-            .path
+            .display_name
             .as_deref()
-            .and_then(|path| path.file_stem())
-            .and_then(|name| name.to_str())
+            .or_else(|| {
+                install
+                    .path
+                    .as_deref()
+                    .and_then(|path| path.file_stem())
+                    .and_then(|name| name.to_str())
+            })
             .unwrap_or(&install.native_id);
         Application {
             name: self

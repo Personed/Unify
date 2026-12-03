@@ -13,7 +13,9 @@ use std::{
 };
 use unify_core::{IdentityIndex, Provider, ProviderId, Scope, Source};
 use unify_inventory::{InstalledApplication, Inventory};
-use unify_providers::{AppImages, Distribution, NativeQuery, SnapQuery, ZypperQuery};
+use unify_providers::{
+    AppImages, DesktopEntries, Distribution, NativeQuery, SnapQuery, ZypperQuery,
+};
 
 #[derive(Parser)]
 #[command(
@@ -300,11 +302,18 @@ fn provider_statuses() -> Vec<ProviderStatus> {
             executable_installed: Some(executable_installed),
             capabilities: unify_core::Capabilities::READ_ONLY,
         })
-        .chain(std::iter::once(ProviderStatus {
-            provider: ProviderId::AppImage,
-            executable_installed: None,
-            capabilities: unify_core::Capabilities::READ_ONLY,
-        }))
+        .chain([
+            ProviderStatus {
+                provider: ProviderId::DesktopEntry,
+                executable_installed: None,
+                capabilities: unify_core::Capabilities::READ_ONLY,
+            },
+            ProviderStatus {
+                provider: ProviderId::AppImage,
+                executable_installed: None,
+                capabilities: unify_core::Capabilities::READ_ONLY,
+            },
+        ])
         .collect()
 }
 
@@ -357,6 +366,15 @@ fn scan(
             unavailable.push(flatpak.source());
         }
     }
+    let (user_desktop, system_desktop) = desktop_entry_roots()?;
+    providers.push(Box::new(DesktopEntries::new(
+        Source::new(ProviderId::DesktopEntry, Scope::User),
+        vec![user_desktop],
+    )));
+    providers.push(Box::new(DesktopEntries::new(
+        Source::new(ProviderId::DesktopEntry, Scope::System),
+        system_desktop,
+    )));
     let explicit_roots = !appimage_dir.is_empty();
     let roots = if explicit_roots {
         appimage_dir
@@ -506,4 +524,27 @@ fn default_appimage_roots() -> Result<Vec<PathBuf>> {
         home.join("Downloads"),
         home.join(".local/bin"),
     ])
+}
+
+fn desktop_entry_roots() -> Result<(PathBuf, Vec<PathBuf>)> {
+    let user_home = home()?;
+    let user_data = absolute_env("XDG_DATA_HOME").unwrap_or(user_home.join(".local/share"));
+    let system_data: Vec<_> = env::var_os("XDG_DATA_DIRS")
+        .filter(|value| !value.is_empty())
+        .map(|value| env::split_paths(&value).collect())
+        .unwrap_or_default();
+    let system_data: Vec<_> = system_data
+        .into_iter()
+        .filter(|path| path.is_absolute())
+        .map(|path| path.join("applications"))
+        .collect();
+    let system_data = if system_data.is_empty() {
+        vec![
+            PathBuf::from("/usr/local/share/applications"),
+            PathBuf::from("/usr/share/applications"),
+        ]
+    } else {
+        system_data
+    };
+    Ok((user_data.join("applications"), system_data))
 }

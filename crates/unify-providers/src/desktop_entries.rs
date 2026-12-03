@@ -1,0 +1,329 @@
+use anyhow::{ensure, Context, Result};
+use rustix::{
+    fd::OwnedFd,
+    fs::{open, openat, statat, AtFlags, Dir, FileType, Mode, OFlags},
+    io::Errno,
+};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs::{self, File},
+    io::{self, Read},
+    os::unix::ffi::OsStringExt,
+    path::{Path, PathBuf},
+};
+use unify_core::{Capabilities, Installation, Provider, ProviderId, Source};
+
+const MAX_ENTRY_BYTES: u64 = 1024 * 1024;
+const MAX_DIRECTORY_COUNT: usize = 4096;
+const MAX_TREE_ENTRIES: usize = 100_000;
+const MAX_DESKTOP_ENTRIES: usize = 20_000;
+const MAX_TOTAL_DESKTOP_BYTES: u64 = 64 * 1024 * 1024;
+
+pub struct DesktopEntries {
+    source: Source,
+    directories: Vec<PathBuf>,
+}
+
+impl DesktopEntries {
+    pub fn new(source: Source, directories: Vec<PathBuf>) -> Self {
+        Self {
+            source,
+            directories,
+        }
+    }
+}
+
+impl Provider for DesktopEntries {
+    fn source(&self) -> Source {
+        self.source
+    }
+
+    fn capabilities(&self) -> Capabilities {
+        Capabilities::READ_ONLY
+    }
+
+    fn discover(&self) -> Result<Vec<Installation>> {
+        ensure!(
+            self.source.provider == ProviderId::DesktopEntry,
+            "fonte incompatível com provider de entradas desktop"
+        );
+
+        let mut installations = BTreeMap::new();
+        for directory in &self.directories {
+            let root = absolute_path(directory)?;
+            match fs::symlink_metadata(&root) {
+                Ok(metadata) => ensure!(
+                    metadata.file_type().is_dir(),
+                    "raiz de entradas desktop não é um diretório real: {}",
+                    root.display()
+                ),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+                Err(error) => {
+                    return Err(error)
+                        .with_context(|| format!("diretório desktop {}", root.display()))
+                }
+            }
+
+            let root = fs::canonicalize(&root)?;
+            let directory_fd = open(
+                &root,
+                OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                Mode::empty(),
+            )
+            .map_err(io::Error::from)
+            .with_context(|| format!("diretório desktop {}", root.display()))?;
+            discover_tree(root, directory_fd, self.source, &mut installations)?;
+        }
+
+        Ok(installations.into_values().collect())
+    }
+}
+
+fn discover_tree(
+    root: PathBuf,
+    root_fd: OwnedFd,
+    source: Source,
+    installations: &mut BTreeMap<String, Installation>,
+) -> Result<()> {
+    let mut pending = vec![(root, root_fd)];
+    let mut visited = BTreeSet::new();
+    let mut tree_entries = 0;
+    let mut desktop_entries = 0;
+    let mut total_desktop_bytes = 0_u64;
+
+    while let Some((directory, directory_fd)) = pending.pop() {
+        let mut entries = Dir::new(directory_fd)
+            .map_err(io::Error::from)
+            .with_context(|| format!("lendo diretório desktop {}", directory.display()))?;
+        let directory_stat = entries.stat().map_err(io::Error::from)?;
+        if !visited.insert((directory_stat.st_dev, directory_stat.st_ino)) {
+            continue;
+        }
+        ensure!(
+            visited.len() <= MAX_DIRECTORY_COUNT,
+            "a árvore de entradas desktop excedeu o limite de diretórios"
+        );
+
+        while let Some(entry) = entries.read() {
+            let entry = entry
+                .map_err(io::Error::from)
+                .with_context(|| format!("enumerando diretório {}", directory.display()))?;
+            tree_entries += 1;
+            ensure!(
+                tree_entries <= MAX_TREE_ENTRIES,
+                "a árvore de entradas desktop excedeu o limite de itens"
+            );
+            let name = entry.file_name();
+            let name_bytes = name.to_bytes();
+            if name_bytes == b"." || name_bytes == b".." {
+                continue;
+            }
+            let child_path = directory.join(std::ffi::OsString::from_vec(name_bytes.to_vec()));
+            let parent_fd = entries.fd().map_err(io::Error::from)?;
+            let metadata = match statat(parent_fd, name, AtFlags::SYMLINK_NOFOLLOW) {
+                Ok(metadata) => metadata,
+                Err(Errno::NOENT) => continue,
+                Err(error) => {
+                    return Err(io::Error::from(error))
+                        .with_context(|| format!("validando entrada em {}", child_path.display()))
+                }
+            };
+
+            match FileType::from_raw_mode(metadata.st_mode) {
+                FileType::Directory => {
+                    let child_fd = match openat(
+                        parent_fd,
+                        name,
+                        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                        Mode::empty(),
+                    ) {
+                        Ok(fd) => fd,
+                        Err(Errno::NOENT | Errno::LOOP) => continue,
+                        Err(error) => {
+                            return Err(io::Error::from(error)).with_context(|| {
+                                format!("abrindo diretório {}", child_path.display())
+                            })
+                        }
+                    };
+                    pending.push((child_path, child_fd));
+                }
+                FileType::RegularFile if name_bytes.ends_with(b".desktop") => {
+                    desktop_entries += 1;
+                    ensure!(
+                        desktop_entries <= MAX_DESKTOP_ENTRIES,
+                        "a árvore de entradas desktop excedeu o limite de arquivos .desktop"
+                    );
+                    if metadata.st_size < 0 || metadata.st_size as u64 > MAX_ENTRY_BYTES {
+                        continue;
+                    }
+                    total_desktop_bytes =
+                        total_desktop_bytes.saturating_add(metadata.st_size as u64);
+                    ensure!(
+                        total_desktop_bytes <= MAX_TOTAL_DESKTOP_BYTES,
+                        "a árvore de entradas desktop excedeu o limite total de bytes"
+                    );
+                    let file = match openat(
+                        parent_fd,
+                        name,
+                        OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC,
+                        Mode::empty(),
+                    ) {
+                        Ok(fd) => File::from(fd),
+                        Err(Errno::NOENT | Errno::LOOP) => continue,
+                        Err(error) => {
+                            return Err(io::Error::from(error)).with_context(|| {
+                                format!("abrindo entrada desktop em {}", child_path.display())
+                            })
+                        }
+                    };
+                    let file_metadata = file.metadata()?;
+                    if !file_metadata.is_file() || file_metadata.len() > MAX_ENTRY_BYTES {
+                        continue;
+                    }
+                    let Some(display_name) = read_display_name(file)? else {
+                        continue;
+                    };
+                    let Some(native_id) = child_path.to_str().map(str::to_owned) else {
+                        continue;
+                    };
+                    let mut installation = Installation::new(
+                        ProviderId::DesktopEntry,
+                        source.scope,
+                        &native_id,
+                        &native_id,
+                    );
+                    installation.path = Some(child_path);
+                    installation.display_name = Some(display_name);
+                    installations.insert(native_id, installation);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn absolute_path(path: &Path) -> Result<PathBuf> {
+    if path.is_absolute() {
+        Ok(path.to_path_buf())
+    } else {
+        Ok(std::env::current_dir()?.join(path))
+    }
+}
+
+fn read_display_name(mut file: File) -> Result<Option<String>> {
+    let capacity = file.metadata()?.len().min(MAX_ENTRY_BYTES) as usize;
+    let mut bytes = Vec::with_capacity(capacity);
+    let bytes_read = file
+        .by_ref()
+        .take(MAX_ENTRY_BYTES + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes_read as u64 > MAX_ENTRY_BYTES {
+        return Ok(None);
+    }
+    let Ok(input) = std::str::from_utf8(&bytes) else {
+        return Ok(None);
+    };
+    Ok(parse_desktop_entry(input))
+}
+
+fn parse_desktop_entry(input: &str) -> Option<String> {
+    let mut in_desktop_entry = false;
+    let mut saw_desktop_entry = false;
+    let mut desktop_type = None;
+    let mut name = None;
+    let mut exec = None;
+    let mut hidden = None;
+    let mut no_display = None;
+
+    for raw_line in input.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if line.starts_with('[') && line.ends_with(']') {
+            if in_desktop_entry {
+                break;
+            }
+            if line == "[Desktop Entry]" {
+                in_desktop_entry = true;
+                saw_desktop_entry = true;
+            }
+            continue;
+        }
+        if !in_desktop_entry {
+            continue;
+        }
+
+        let (key, value) = line.split_once('=')?;
+        let key = key.trim();
+        let value = value.trim().to_owned();
+        let field = match key {
+            "Type" => &mut desktop_type,
+            "Name" => &mut name,
+            "Exec" => &mut exec,
+            "Hidden" => &mut hidden,
+            "NoDisplay" => &mut no_display,
+            _ => continue,
+        };
+        if field.replace(value).is_some() {
+            return None;
+        }
+    }
+
+    if !saw_desktop_entry || desktop_type.as_deref() != Some("Application") {
+        return None;
+    }
+    if hidden.as_deref().and_then(parse_boolean) == Some(true)
+        || no_display.as_deref().and_then(parse_boolean) == Some(true)
+    {
+        return None;
+    }
+    if hidden
+        .as_deref()
+        .is_some_and(|value| parse_boolean(value).is_none())
+        || no_display
+            .as_deref()
+            .is_some_and(|value| parse_boolean(value).is_none())
+    {
+        return None;
+    }
+    if exec.as_deref().is_none_or(str::is_empty) {
+        return None;
+    }
+
+    let name = decode_value(name.as_deref()?)?;
+    let name = name.trim();
+    (!name.is_empty()).then(|| name.to_owned())
+}
+
+fn parse_boolean(value: &str) -> Option<bool> {
+    if value.eq_ignore_ascii_case("true") {
+        Some(true)
+    } else if value.eq_ignore_ascii_case("false") {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+fn decode_value(value: &str) -> Option<String> {
+    let mut decoded = String::with_capacity(value.len());
+    let mut characters = value.chars();
+    while let Some(character) = characters.next() {
+        if character != '\\' {
+            decoded.push(character);
+            continue;
+        }
+        decoded.push(match characters.next()? {
+            's' => ' ',
+            'n' => '\n',
+            't' => '\t',
+            'r' => '\r',
+            '\\' => '\\',
+            _ => return None,
+        });
+    }
+    Some(decoded)
+}

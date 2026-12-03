@@ -1,6 +1,8 @@
 use std::{fs, os::unix::fs::symlink};
-use unify_core::{Provider, ProviderId, Scope};
-use unify_providers::{parse_packages, AppImages, Distribution};
+use unify_core::{
+    IdentityEvidence, IdentityIndex, Installation, Provider, ProviderId, Scope, Source,
+};
+use unify_providers::{parse_packages, AppImages, DesktopEntries, Distribution};
 
 #[test]
 fn native_queries_preserve_versions_and_rpm_parallel_installations() {
@@ -151,4 +153,85 @@ fn native_query_declares_each_unsupported_lifecycle_operation_explicitly() {
     assert_eq!(capabilities.repair, Operation::Unsupported);
     assert_eq!(capabilities.rollback, Operation::Unsupported);
     assert_eq!(capabilities.integrity, Operation::Unsupported);
+}
+
+#[test]
+fn desktop_entries_discover_safe_local_installs_without_resolving_exec_fields() {
+    let root = tempfile::tempdir().unwrap();
+    let fixtures =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/desktop-entry");
+    let fixture = fixtures.join("valid.desktop");
+    fs::copy(&fixture, root.path().join("Editor.desktop")).unwrap();
+    fs::copy(&fixture, root.path().join("Editor-copy.desktop")).unwrap();
+    fs::create_dir(root.path().join("nested")).unwrap();
+    fs::copy(&fixture, root.path().join("nested/Deep.desktop")).unwrap();
+    fs::copy(
+        fixtures.join("hidden.desktop"),
+        root.path().join("Hidden.desktop"),
+    )
+    .unwrap();
+    fs::copy(
+        fixtures.join("nodisplay.desktop"),
+        root.path().join("NoDisplay.desktop"),
+    )
+    .unwrap();
+    fs::copy(
+        fixtures.join("malformed.desktop"),
+        root.path().join("Malformed.desktop"),
+    )
+    .unwrap();
+    symlink("Editor.desktop", root.path().join("Symlink.desktop")).unwrap();
+    let external = tempfile::tempdir().unwrap();
+    fs::copy(&fixture, external.path().join("External.desktop")).unwrap();
+    symlink(external.path(), root.path().join("LinkedDirectory")).unwrap();
+
+    let mut oversized =
+        b"[Desktop Entry]\nType=Application\nName=Oversized\nExec=never-run\n#".to_vec();
+    oversized.resize(1024 * 1024 + 1, b'x');
+    fs::write(root.path().join("Oversized.desktop"), oversized).unwrap();
+
+    let source = Source::new(ProviderId::DesktopEntry, Scope::User);
+    let provider = DesktopEntries::new(source, vec![root.path().to_path_buf()]);
+    assert_eq!(provider.source(), source);
+    assert_eq!(
+        serde_json::to_value(source.provider).unwrap(),
+        "desktop_entry"
+    );
+    let installations = provider.discover().unwrap();
+    assert_eq!(installations.len(), 3);
+    assert!(installations
+        .iter()
+        .all(|installation| installation.display_name.as_deref() == Some("Code Editor")));
+    assert!(installations.iter().all(|installation| {
+        installation
+            .path
+            .as_deref()
+            .is_some_and(|path| path.is_absolute())
+            && installation.native_id == installation.path.as_ref().unwrap().to_str().unwrap()
+            && installation.locator == installation.native_id
+    }));
+    assert_ne!(installations[0].native_id, installations[1].native_id);
+
+    let index = IdentityIndex::default();
+    let applications = installations
+        .iter()
+        .map(|installation| index.resolve(installation))
+        .collect::<Vec<_>>();
+    assert!(applications
+        .iter()
+        .all(|application| application.evidence == IdentityEvidence::DesktopEntry));
+    assert!(applications
+        .iter()
+        .all(|application| application.name == "Code Editor"));
+    assert_ne!(applications[0].id, applications[1].id);
+}
+
+#[test]
+fn old_serialized_installations_deserialize_without_a_display_name() {
+    let installation = Installation::new(ProviderId::Apt, Scope::System, "editor", "editor:amd64");
+    let mut serialized = serde_json::to_value(installation).unwrap();
+    assert!(!serialized.as_object().unwrap().contains_key("display_name"));
+    serialized.as_object_mut().unwrap().remove("display_name");
+    let deserialized: Installation = serde_json::from_value(serialized).unwrap();
+    assert_eq!(deserialized.display_name, None);
 }

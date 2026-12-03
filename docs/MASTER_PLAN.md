@@ -6,7 +6,7 @@ Deliver a stable, installable Linux application lifecycle manager with a Rust ba
 
 ## Current state
 
-The repository currently provides a read-only inventory CLI, persistent SQLite source snapshots, AppStream and exact-manifest identity evidence, and read-only discovery for several native package providers, Flatpak, Snap, Zypper, and AppImages. `scan`, `list`, `info`, `search`, and `providers` are implemented. The current implementation and its evidence are summarized in [PROGRESS.md](PROGRESS.md) and [VALIDATION.md](VALIDATION.md).
+The repository currently provides a read-only inventory CLI, persistent SQLite source snapshots, AppStream and exact-manifest identity evidence, and read-only discovery for several native package providers, Flatpak, Snap, Zypper, AppImages, and XDG desktop launchers. `scan`, `list`, `info`, `search`, and `providers` are implemented. The current implementation and its evidence are summarized in [PROGRESS.md](PROGRESS.md) and [VALIDATION.md](VALIDATION.md).
 
 The v1.0 objective remains in progress. Install, update, import, removal, repair, rollback, privileged service, background maintenance, GUI, and distribution packages are not ready for users.
 
@@ -38,7 +38,7 @@ Parser fixtures alone do not establish system support. The [release checklist](R
 
 ## Next action
 
-Finish safe desktop-entry discovery with the read-only provider, then test the CLI scan against real user and system entries.
+Persist identity provenance and trust, then add exact, non-heuristic AppStream reconciliation for desktop entries. Launcher metadata must remain distinct from verified package ownership.
 
 ## Continuity and constraints
 

@@ -15,6 +15,8 @@ pub enum ProviderId {
     Snap,
     Flatpak,
     AppImage,
+    #[serde(rename = "desktop_entry")]
+    DesktopEntry,
 }
 
 impl ProviderId {
@@ -27,6 +29,7 @@ impl ProviderId {
             Self::Snap => "snap",
             Self::Flatpak => "flatpak",
             Self::AppImage => "appimage",
+            Self::DesktopEntry => "desktop_entry",
         }
     }
 }
@@ -72,6 +75,8 @@ pub struct Installation {
     pub architecture: Option<String>,
     pub origin: Option<String>,
     pub path: Option<PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
 }
 
 impl Installation {
@@ -84,6 +89,7 @@ impl Installation {
             architecture: None,
             origin: None,
             path: None,
+            display_name: None,
         }
     }
 
@@ -98,6 +104,7 @@ pub enum IdentityEvidence {
     Manifest,
     AppStreamPackage,
     FlatpakApplicationRef,
+    DesktopEntry,
     NativeInstallation,
 }
 

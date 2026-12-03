@@ -25,6 +25,7 @@ impl NativeQuery {
             ProviderId::Snap => "/usr/bin/snap",
             ProviderId::Flatpak => "/usr/bin/flatpak",
             ProviderId::AppImage => "",
+            ProviderId::DesktopEntry => "",
         }
     }
 

@@ -26,6 +26,8 @@ O scan consulta a base RPM usada pelo DNF no Fedora, a base dpkg usada pelo APT 
 
 Por padrão, a busca de AppImages examina o primeiro nível de `~/Applications`, `~/Downloads` e `~/.local/bin`. Passe um ou mais `--appimage-dir DIRETÓRIO` para substituir esse conjunto. A descoberta inspeciona a assinatura ELF/AppImage de arquivos regulares com extensão `.AppImage`, sem executar ou montar arquivos. O catálogo AppStream local fornece nomes e vínculos exatos de pacotes quando disponíveis. `--appstream` acrescenta catálogos XML ou DEP-11 YAML, incluindo gzip.
 
+O scan também lê lançadores `.desktop` em `XDG_DATA_HOME/applications` e em cada `XDG_DATA_DIRS/applications`. Ele percorre diretórios sem seguir links simbólicos e nunca executa nem resolve `Exec` ou `TryExec`. Um lançador é evidência local de descoberta, não prova de que o aplicativo está instalado ou de qual origem o instalou; cada caminho mantém uma identidade local separada. Essa descoberta não habilita instalação ou remoção.
+
 ### Manifesto de identidade
 
 Todos os mapeamentos vinculam um provedor e um escopo a um `native_id` exato. Obtenha esse valor com `unify info --json`. Um AppImage usa o caminho absoluto observado com codificação de percentuais para bytes fora do conjunto ASCII seguro.
