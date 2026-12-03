@@ -44,6 +44,32 @@
         "https://github.com/Personed/Unify/actions/runs/47210743887",
         "https://github.com/Personed/Unify/blob/c6159e2f544e16d37a07bdaad0e8f558842db335/docs/DEVELOPMENT_VALIDATION.md"
       ]
+    },
+    "UNI-007": {
+      "status": "passed",
+      "commit": "6d2aaba5fe69df20a635b7465e9ac086601deed7",
+      "environment": "Ubuntu 24.04 do agente e GitHub Actions em contêineres descartáveis ubuntu:24.04, debian:13-slim, fedora:44, archlinux:base e opensuse/leap:16.0. Consultas de leitura e testes controlados; nenhuma transação mutável de pacote foi executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked -p unify-providers --lib",
+        "cargo test --locked -p unify-cli --bin unify",
+        "20 repetições locais dos testes do executor de processos",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "GitHub Actions backend: cargo test --locked --workspace e ci/smoke.sh nas cinco distribuições"
+      ],
+      "summary": "Executor comum de leitura passou a limitar prazo, stdout/stderr e ambiente, drenar pipes em paralelo e encerrar a árvore de processos das consultas. Testes controlados cobriram sucesso, falha, timeout, excesso em stdout/stderr e descendentes; teste de scan comprovou retenção do último snapshot após falha. Comparação com o comportamento anterior: chamadas Command::output sem timeout/cap foram substituídas nos providers de comando, preservando locks SQLite. CI real validou smoke APT/dpkg, RPM/DNF, Pacman e Zypper; Ubuntu também executou fixture Flatpak. A incompatibilidade preexistente do snap 2.76 da VM com --format=json permanece fora desta fatia.",
+      "validatedAt": "2026-12-03T22:22:06Z",
+      "reviewer": "Devin — revisão da implementação, dos testes controlados e da matriz de CI",
+      "reviewedAt": "2026-12-03T22:22:06Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/6d2aaba5fe69df20a635b7465e9ac086601deed7",
+        "https://github.com/Personed/Unify/pull/48",
+        "https://github.com/Personed/Unify/actions/runs/47216153618",
+        "https://github.com/Personed/Unify/actions/runs/47216153583"
+      ]
     }
   },
   "gateEvidence": {
