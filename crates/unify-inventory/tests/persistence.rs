@@ -103,3 +103,19 @@ fn groups_origins_without_losing_the_installation_specific_evidence() {
         ProviderId::Flatpak
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn refuses_symlinked_parent_directories_before_opening_sqlite() {
+    use std::os::unix::fs::symlink;
+
+    let dir = tempfile::tempdir().unwrap();
+    let real = dir.path().join("real");
+    std::fs::create_dir(&real).unwrap();
+    let alias = dir.path().join("alias");
+    symlink(&real, &alias).unwrap();
+    let path = alias.join("inventory.sqlite3");
+
+    assert!(Inventory::open(&path).is_err());
+    assert!(!real.join("inventory.sqlite3").exists());
+}

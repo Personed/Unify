@@ -10,9 +10,9 @@ use rustix::{
 use serde::Serialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fs::{DirBuilder, File},
-    os::unix::fs::{DirBuilderExt, MetadataExt},
-    path::Path,
+    fs::{self, File},
+    os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt},
+    path::{Component, Path, PathBuf},
     time::Duration,
 };
 use unify_core::{Application, IdentityEvidence, Installation, Source};
@@ -38,16 +38,24 @@ pub struct ObservedInstallation {
 
 impl Inventory {
     pub fn open(path: &Path) -> Result<Self> {
+        let path = if path.is_absolute() {
+            path.to_path_buf()
+        } else {
+            std::env::current_dir()?.join(path)
+        };
         let parent = path
             .parent()
             .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or(Path::new("."));
-        DirBuilder::new()
-            .mode(0o700)
-            .recursive(true)
-            .create(parent)?;
+            .unwrap_or(Path::new("/"));
+        create_and_validate_parent(parent)?;
+        let parent = fs::canonicalize(parent)?;
+        validate_parent(&parent)?;
+        let filename = path
+            .file_name()
+            .context("caminho do inventário sem nome de arquivo")?;
+        let path = parent.join(filename);
         let file = open(
-            path,
+            &path,
             OFlags::RDWR | OFlags::CREATE | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC,
             Mode::RUSR | Mode::WUSR,
         )
@@ -64,7 +72,7 @@ impl Inventory {
         let flags = OpenFlags::SQLITE_OPEN_READ_WRITE
             | OpenFlags::SQLITE_OPEN_NO_MUTEX
             | OpenFlags::SQLITE_OPEN_NOFOLLOW;
-        let mut conn = Connection::open_with_flags(path, flags)?;
+        let mut conn = Connection::open_with_flags(&path, flags)?;
         conn.busy_timeout(Duration::from_secs(10))?;
         conn.pragma_update(None, "trusted_schema", false)?;
         migrate(&mut conn)?;
@@ -216,4 +224,84 @@ fn evidence_rank(evidence: &IdentityEvidence) -> u8 {
         IdentityEvidence::AppStreamPackage => 2,
         IdentityEvidence::Manifest => 3,
     }
+}
+
+fn create_and_validate_parent(parent: &Path) -> Result<()> {
+    ensure!(
+        parent.is_absolute(),
+        "diretório do inventário deve ser absoluto"
+    );
+    let mut current = PathBuf::from("/");
+    for component in parent.components() {
+        match component {
+            Component::RootDir => continue,
+            Component::Normal(name) => current.push(name),
+            Component::CurDir => continue,
+            Component::ParentDir | Component::Prefix(_) => {
+                anyhow::bail!("componentes de caminho não normalizados no inventário")
+            }
+        }
+
+        match fs::symlink_metadata(&current) {
+            Ok(metadata) => {
+                ensure!(
+                    metadata.file_type().is_dir(),
+                    "ancestral do inventário não é um diretório real: {}",
+                    current.display()
+                );
+                validate_directory(&metadata, &current)?;
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                match fs::DirBuilder::new().mode(0o700).create(&current) {
+                    Ok(()) => {}
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+                    Err(error) => {
+                        return Err(error)
+                            .with_context(|| format!("criando diretório {}", current.display()))
+                    }
+                }
+                let metadata = fs::symlink_metadata(&current)
+                    .with_context(|| format!("validando diretório {}", current.display()))?;
+                ensure!(
+                    metadata.file_type().is_dir(),
+                    "ancestral do inventário não é um diretório real: {}",
+                    current.display()
+                );
+                validate_directory(&metadata, &current)?;
+            }
+            Err(error) => {
+                return Err(error)
+                    .with_context(|| format!("validando diretório {}", current.display()))
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_parent(parent: &Path) -> Result<()> {
+    let metadata = fs::symlink_metadata(parent)?;
+    ensure!(
+        metadata.file_type().is_dir(),
+        "pai do inventário deve ser diretório real"
+    );
+    validate_directory(&metadata, parent)
+}
+
+fn validate_directory(metadata: &fs::Metadata, path: &Path) -> Result<()> {
+    let owned_by_user = metadata.uid() == rustix::process::geteuid().as_raw();
+    let trusted_system_directory =
+        metadata.uid() == 0 && metadata.permissions().mode() & 0o022 == 0;
+    let sticky_shared_directory =
+        metadata.uid() == 0 && metadata.permissions().mode() & 0o1000 != 0;
+    ensure!(
+        owned_by_user || trusted_system_directory || sticky_shared_directory,
+        "proprietário não confiável no diretório do inventário: {}",
+        path.display()
+    );
+    ensure!(
+        metadata.permissions().mode() & 0o022 == 0 || sticky_shared_directory,
+        "diretório do inventário gravável por grupo ou outros: {}",
+        path.display()
+    );
+    Ok(())
 }

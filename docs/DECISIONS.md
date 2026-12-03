@@ -1,0 +1,8 @@
+# Technical Decisions
+
+- 2026-12-03: Keep write operations disabled until a provider and its authorization path have real tests.
+- 2026-12-03: AppStream app identity and installation identity are separate. Ambiguous evidence keeps a local ID.
+- 2026-12-03: Delegate dependency resolution to the installation's native provider.
+- 2026-12-03: Never execute discovered AppImages.
+- 2026-12-03: Project license remains unresolved. External reference licenses do not license this repository.
+- 2026-12-03: GUI follows validated backend contracts.

@@ -1,0 +1,14 @@
+# Observed Compatibility
+
+| System | Native provider | Container inventory scan | Unify writes | Flatpak end to end |
+| --- | --- | --- | --- | --- |
+| Ubuntu 24.04 | APT/dpkg | Verified | Unavailable | Verified |
+| Fedora 44 | DNF/RPM | Verified in base image | Unavailable | Not verified |
+| Arch Linux base | Pacman | Verified in base image | Unavailable | Not verified |
+| Debian | APT/dpkg, no independent CI job yet | Partial | Unavailable | Not verified |
+| Linux Mint, Zorin OS | Detection depends on os-release ID/ID_LIKE | Not verified | Unavailable | Not verified |
+| CachyOS, Manjaro | Pacman format may match, no matrix tests | Not verified | Unavailable | Not verified |
+| openSUSE | Zypper absent | Unsupported | Unavailable | Not verified |
+| Fedora Atomic, rpm-ostree, bootc | Read/write model unevaluated | Unsupported | Unavailable | Not verified |
+
+Verification applies only to the operation listed. It does not imply complete lifecycle support.
