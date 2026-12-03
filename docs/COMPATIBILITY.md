@@ -2,7 +2,7 @@
 
 | System | Native provider | Container inventory scan | Unify writes | Flatpak end to end |
 | --- | --- | --- | --- | --- |
-| Ubuntu 24.04 | APT/dpkg, optional Snap | APT verified, Snap parser fixture only | Unavailable | Verified |
+| Ubuntu 24.04 | APT/dpkg, optional Snap | APT verified, Snap JSON and identity fixtures only | Unavailable | Verified |
 | Fedora 44 | DNF/RPM | Verified in base image | Unavailable | Not verified |
 | Arch Linux base | Pacman | Verified in base image | Unavailable | Not verified |
 | Linux Mint, Zorin OS | APT selected from named os-release ID | Detection fixture only | Unavailable | Not verified |
@@ -13,6 +13,6 @@
 
 Verification applies only to the operation listed. It does not imply complete lifecycle support.
 
-Desktop-entry discovery was exercised on the current Debian host and recorded 53 system launchers, no user-scope launchers, and 11 exact AppStream launchable matches. This confirms read-only XDG scanning and local catalog matching on that host; it does not verify APT package ownership or lifecycle operations. The five-distro CI matrix includes Debian 13; its GitHub run is pending.
+Desktop-entry discovery was exercised on the current Debian host and recorded 53 system launchers, no user-scope launchers, and 11 exact AppStream launchable matches. This confirms read-only XDG scanning and local catalog matching on that host; it does not verify APT package ownership or lifecycle operations. GitHub Actions run [47041486954](https://github.com/Personed/Unify/actions/runs/47041486954) passed on Ubuntu, Debian 13, Fedora, Arch, and openSUSE.
 
-Snap is detected whenever /usr/bin/snap exists. This checkout has only parser-fixture evidence for Snap. The daemon query is not yet validated against a host installation.
+Snap is detected whenever /usr/bin/snap exists. Its parser and exact unique AppStream `pkgname` identity association have fixture evidence, but the daemon query is not yet validated against a host installation. Catalog identity matching does not establish package ownership or authorize changes.

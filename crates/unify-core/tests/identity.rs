@@ -45,6 +45,39 @@ fn appstream_package_identity_applies_to_zypper_installations() {
 }
 
 #[test]
+fn snap_identity_uses_only_a_unique_exact_appstream_package_name() {
+    let mut index = IdentityIndex::default();
+    index.add_package("code", "com.visualstudio.code", Some("Visual Studio Code"));
+    let snap = Installation::new(ProviderId::Snap, Scope::System, "code", "code@172");
+
+    let mapped = index.resolve(&snap);
+    assert_eq!(mapped.id, "appstream:com.visualstudio.code");
+    assert_eq!(mapped.name, "Visual Studio Code");
+    assert_eq!(
+        mapped.evidence,
+        unify_core::IdentityEvidence::AppStreamPackage
+    );
+    assert_eq!(mapped.identity_trust, IdentityTrust::CatalogMatched);
+
+    let similar = Installation::new(
+        ProviderId::Snap,
+        Scope::System,
+        "code-insiders",
+        "code-insiders@173",
+    );
+    assert_eq!(index.resolve(&similar).id, fallback_id(&similar));
+
+    index.add_package("code", "org.example.OtherEditor", Some("Other Editor"));
+    let ambiguous = index.resolve(&snap);
+    assert_eq!(ambiguous.id, fallback_id(&snap));
+    assert_eq!(
+        ambiguous.evidence,
+        unify_core::IdentityEvidence::NativeInstallation
+    );
+    assert_eq!(ambiguous.identity_trust, IdentityTrust::Unverified);
+}
+
+#[test]
 fn flatpak_identity_is_provider_reported_and_desktop_entry_stays_unverified() {
     let index = IdentityIndex::default();
     let flatpak = Installation::new(

@@ -38,7 +38,7 @@ Parser fixtures alone do not establish system support. The [release checklist](R
 
 ## Next action
 
-Expand Snap and known manual-install discovery with ambiguity reporting. Launcher metadata remains distinct from verified package ownership.
+Add bounded discovery for known manual-install locations with explicit ambiguity reporting. Launcher metadata remains distinct from verified package ownership.
 
 ## Continuity and constraints
 

@@ -141,8 +141,14 @@ impl IdentityIndex {
             }
         } else if matches!(
             install.source.provider,
-            ProviderId::Apt | ProviderId::Dnf | ProviderId::Pacman | ProviderId::Zypper
+            ProviderId::Apt
+                | ProviderId::Dnf
+                | ProviderId::Pacman
+                | ProviderId::Zypper
+                | ProviderId::Snap
         ) {
+            // AppStream pkgname is only a catalog identity hint. Even a unique
+            // match does not establish filesystem ownership or authorize writes.
             match self.packages.get(&install.native_id) {
                 Some(ids) if ids.len() == 1 => (
                     ids.first().expect("conjunto com uma entrada").clone(),
