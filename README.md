@@ -57,3 +57,22 @@ Passe os mesmos catálogos e manifestos explícitos nas próximas varreduras par
 - [Plano mestre v1.0](docs/MASTER_PLAN.md)
 - [Contribuição](CONTRIBUTING.md)
 - [Instruções para agentes](AGENTS.md)
+
+## Desenvolvimento até a integração com Link-OS
+
+O fluxo operacional está em [DEVELOPMENT_FLOW.md](docs/DEVELOPMENT_FLOW.md). O
+[backlog](docs/BACKLOG.md) relaciona 47 tarefas a nove marcos e às
+[issues do GitHub](https://github.com/Personed/Unify/issues). Cada tarefa possui
+dependências, critérios de aceite e evidências esperadas.
+
+- [Prompt padrão para o Codex](docs/CODEX_PROMPT.md)
+- [Baseline auditada](docs/BASELINE.md)
+- [Contrato de integração Link-OS](docs/LINK_OS_INTEGRATION.md)
+- [Critérios de release](docs/RELEASE_CHECKLIST.md)
+- [Workflow de acompanhamento](https://github.com/Personed/Unify/actions/workflows/project.yml)
+
+Há dois perfis de aceitação: **candidata de integração Link-OS** e **v1.0
+multidistribuição**. Tarefas fechadas não comprovam prontidão. Cada perfil exige
+gates aprovados com revisão, ambiente, commit e artefato identificados. O estado
+atual continua sendo um inventário somente leitura; a documentação futura não
+habilita operações, serviço ou GUI.

@@ -1,0 +1,30 @@
+name: Defeito
+description: Relatar comportamento incorreto com revisão e ambiente identificados
+title: "[Bug] "
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Comportamento observado e esperado
+      description: Informe o que aconteceu e o que deveria acontecer.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Revisão e ambiente
+      description: Commit/versão, distribuição, arquitetura, provider, escopo e pacote/ISO se aplicável.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reprodução e evidência
+      description: Passos reproduzíveis, logs sanitizados e links. Não inclua tokens ou dados pessoais.
+    validations:
+      required: true
+  - type: input
+    id: related
+    attributes:
+      label: Requisito, tarefa ou gate relacionado
+      placeholder: "UNI-020, UR-009, UG-03"

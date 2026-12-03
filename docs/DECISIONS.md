@@ -9,3 +9,21 @@
 - 2026-12-03: Persist identity evidence and a per-installation trust class. The class describes the evidence channel only; it is not a signature or authenticity verdict and cannot authorize writes.
 - 2026-12-03: Match desktop entries to AppStream only through a unique exact `desktop-id` launchable. Missing or conflicting launchables keep a path-local identity.
 - 2026-12-03: Match Snap package names to AppStream only through a unique exact `pkgname`. This is catalog identity evidence only; it does not prove package ownership or authorize writes.
+
+## Link-OS integration planning — 2026-12-03
+
+The maintainer requested a complete development flow to make Unify ready for Link-OS integration. The following decisions define that planning baseline; they do not mark the described capabilities as implemented or validated.
+
+- Prioritize a verifiable Link-OS acceptance profile while preserving the broader multidistribution v1.0 objective. Track its requirements and evidence explicitly; do not silently remove existing v1.0 commitments or claim universal support from an Arch result.
+- Stabilize the current read-only contract and bounded query execution before expanding mutable operations. UNI-007 is the first small implementation slice: query timeout/output limits and snapshot retention, without changing SQLite locking in the same patch. Manual-install discovery remains in the backlog.
+- Preserve the ordering guarantee of concurrent inventory snapshots. Shorter SQLite transactions in UNI-008 require generation/reservation or equivalent stale-result rejection, with overlapping-scan evidence.
+- Keep read-query cancellation separate from mutable native transaction policy. A UI timeout or disconnected client does not authorize killing a commit or removing a native lock.
+- Bind operation plans to exact installation targets, caller scope, native state, origins and expiration. Changes to the plan invalidate its previous confirmation; Polkit authorization and approval of the operation's consequences remain distinct.
+- Keep a durable operation journal separate from observed inventory. After an ambiguous interruption, reconcile with the native manager before retrying. No cross-provider atomicity or generic rollback is promised.
+- Version JSON and D-Bus contracts before stable consumers depend on them. The future privileged service authenticates the caller from the bus and accepts typed operations rather than arbitrary commands. CLI, scanner and GTK4/libadwaita UI remain unprivileged.
+- Preserve Pacman's complete-system update semantics for Link-OS and Flatpak's explicit remote/ref/installation/user/system boundaries. AUR and incompatible immutable-system writes stay unavailable until their own scope and validation exist.
+- Separate identity, artifact authenticity, installation ownership and authorization. A signed declarative registry does not execute commands; imported AppImages become managed only through an explicit, verifiable ownership record.
+- Link-OS owns distro packaging and delivery of its selected Unify revision. The Pacman-installed copy is updated through Pacman; Unify does not overwrite files owned by its own distribution package.
+- Keep project licensing unresolved until the maintainer chooses it. This planning update does not select a license or authorize publication of distributable application artifacts.
+
+The detailed proposed behavior is in [SDD.md](../SDD.md), its component boundaries in [ARCHITECTURE.md](../ARCHITECTURE.md), and the release security requirements in [SECURITY.md](../SECURITY.md). Existing inventory evidence remains separate from future lifecycle, service and UI acceptance.

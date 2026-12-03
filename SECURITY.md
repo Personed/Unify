@@ -1,5 +1,7 @@
 # Segurança do Unify
 
+Este documento separa proteções já implementadas no inventário de requisitos para operações futuras. Os requisitos futuros não constituem uma auditoria concluída nem habilitam capabilities. A revisão de segurança rastreada por UNI-044 deve vincular cada conclusão ao código, à versão e às evidências da execução real.
+
 ## Fronteiras da primeira fase
 
 - A CLI exige um usuário comum com UID e GID reais e efetivos iguais. O processo escreve no inventário do usuário. As consultas aos gerenciadores são de leitura.
@@ -15,6 +17,79 @@
 ## Critérios para operações futuras
 
 O processo de inventário permanecerá sem elevação. Operações que exigirem poderes de sistema passarão por um componente de autorização separado, com IPC tipado, validação de origem e de instalação nativa, revalidação após aquisição dos locks e registro de decisões. Pacotes e AppImages só poderão ser removidos por uma evidência verificável de posse e uma seleção explícita. Dados do usuário serão preservados por padrão. Uma ação futura que os afete terá consentimento específico e critérios de recuperação. A execução deverá usar a transação da ferramenta nativa quando ela existir.
+
+### Evidências que não são intercambiáveis
+
+| Evidência | O que pode estabelecer | O que não autoriza por si só |
+| --- | --- | --- |
+| ID AppStream, manifesto ou classe de identidade | Correspondência entre registros de um aplicativo lógico | Remoção de arquivo, confiança no fornecedor ou operação de sistema |
+| Digest | Igualdade dos bytes com um valor esperado | Autenticidade de um valor obtido de uma fonte não confiável |
+| Assinatura verificada | Autenticidade segundo a chave, escopo e política aceitos | Compatibilidade, inocuidade do software ou posse da instalação |
+| Registro nativo ou manifesto de gestão protegido | Instância instalada e arquivos sob gestão, dentro do alcance comprovado | Consentimento do usuário ou poderes sobre outro escopo |
+| Identidade D-Bus e autorização Polkit | Chamador autenticado e permissão para a ação específica | Aprovação de um plano diferente ou execução de argumentos arbitrários |
+
+### Consultas limitadas e ordenação — UNI-007 e UNI-008
+
+Hoje os providers de comandos usam execução direta e argumentos fixos, mas ainda precisam de limites explícitos de duração e saída. O executor de leitura deve controlar ambiente, stdout/stderr, prazo e recolhimento de subprocessos. A consulta que excede um limite falha preservando o snapshot; saída truncada nunca é publicada como inventário completo.
+
+A reserva de escrita mantida durante o scan evita publicação fora de ordem. Encurtar sua duração exige preservar essa garantia com testes de scans concorrentes e resultados obsoletos. Não remover o lock apenas para contornar o sintoma de uma consulta travada.
+
+Esses mecanismos não autorizam interromper transações mutáveis arbitrariamente. Timeouts de cliente, de apresentação ou de conexão não significam que o gerenciador pode ser morto com segurança.
+
+### Planos e fronteira privilegiada — UNI-013, UNI-015 e UNI-016
+
+- O plano vincula IDs de operação e ações ao alvo nativo completo, provider, escopo, instância/UID, origem, pré-condições e prazo de validade. Seleção baseada somente no nome ou ID do aplicativo é insuficiente.
+- A execução confirma o estado e a capacidade atuais. Mudança de alvo, versão, origem, dependências, permissões ou impacto invalida a confirmação do plano anterior. O executor deve rejeitar planos expirados ou incompatíveis.
+- O serviço determina o chamador pelas credenciais do barramento. UID, caminho e autorização alegados pelo payload não são autoridades. Operações entre usuários e alterações de sistema exigem políticas explícitas.
+- D-Bus usa tipos e versões definidos, limites de mensagens, erros estruturados e uma lista de operações permitidas. Não expõe shell, flags livres, templates de comandos, caminhos de executáveis ou ambiente arbitrário.
+- Nomes, refs e caminhos recebidos são dados. A implementação valida a gramática do provider e impede que se tornem opções extras, comandos ou destinos fora da instalação selecionada.
+- Polkit decide autorização da ação; a interface confirma consequências ao usuário. Um token de plano não substitui nenhum desses controles. Desconexão, expiração e cancelamento da autenticação precisam de resultados definidos.
+- Scanner, CLI e GUI permanecem sem elevação. O usuário não deve precisar executar a interface como root para compensar uma falha de autorização ou de integração do serviço.
+
+### Locks, journal e interrupção — UNI-014, UNI-017 e UNI-018
+
+O journal protegido do serviço registra pedidos, chamadores, planos e transições antes e depois dos pontos relevantes de execução. O journal de usuário fica limitado ao UID responsável. Bancos ou logs editáveis pelo cliente não comprovam que uma ação privilegiada foi autorizada ou concluída.
+
+Serializar operações próprias não substitui os locks nativos. O serviço deve respeitar operações iniciadas por Pacman, Flatpak ou outras ferramentas. Não apagar locks por idade aparente, nem alegar que a aquisição de um lock do Unify bloqueou clientes externos.
+
+Cancelamento deve depender da fase: retirar uma ação em fila, cancelar uma etapa suportada pelo backend ou aguardar/reconciliar um commit em andamento. Durante uma transação mutável, somente um mecanismo seguro e documentado do provider pode interromper a operação. A GUI pode fechar sem destruir a fila nem mudar o resultado para cancelado.
+
+Depois de falha de processo, reinício ou perda da resposta, o resultado pode ser desconhecido. Reconciliar com o gerenciador antes de repetir a escrita. Não reconstruir sucesso a partir de logs incompletos nem prometer rollback por causa de uma transação SQLite. Resultados parciais entre providers devem permanecer visíveis.
+
+### Registro, download e importação — UNI-022, UNI-023 e UNI-025
+
+O registro de fontes é declarativo e versionado. Conteúdo de catálogo nunca concede execução arbitrária. A política deve definir raízes de confiança, chaves permitidas, rotação, revogação, validade e rejeição de metadados antigos. Uma assinatura fora do escopo aceito não é suficiente para liberar uma fonte.
+
+Requisições, redirecionamentos e downloads respeitam a política de origens e HTTPS, com limites de tamanho. Conteúdo expirado, revogado, incompatível ou não verificável bloqueia a operação dependente dele e apresenta o motivo. Cache offline não elimina essas regras. Assinaturas de pacote e controles do gerenciador nativo devem ser preservados.
+
+Importações inspecionam metadados sem executar scripts, AppImages ou comandos referenciados. Quando um formato exige extração, o provider precisa delimitar tamanho descompactado, quantidade de entradas, destinos, links e tipos de arquivos, e testar travessia e substituição de caminhos. Formato não suportado continua indisponível. Instalar pacotes nativos passa pelo gerenciador nativo e sua autorização.
+
+### AppImages e dados pessoais — UNI-026 a UNI-028
+
+Descoberta passiva não adota um arquivo. A importação explícita deve registrar posse e escopo em estado protegido do UID correspondente. O endereço para operações conserva os bytes originais do caminho; o texto de exibição pode ser uma representação e não deve direcionar remoções.
+
+Atualizações gerenciadas validam o artefato antes da ativação, usam staging controlado e só anunciam troca atômica onde houver essa garantia. Testar symlink, arquivo especial, travessia, alteração entre inspeção e uso, interrupção e disco cheio. Journal e metadados devem permitir identificar a versão ativa após recuperação.
+
+Remover software preserva dados pessoais por padrão. Exclusão de dados e reparo são ações separadas, com alvo, impacto e consentimento específicos. Uma AppImage encontrada, um lançador ou um diretório com nome parecido não basta para atribuir posse. A recuperação deve recusar alterações ambíguas em vez de apagar arquivos para obter um estado aparentemente limpo.
+
+### Providers e sistemas suportados
+
+Pacman conserva a autoridade sobre resolução, assinaturas, locks e atualização completa da base Arch. Não anunciar atualização parcial após sincronização de bancos como fluxo suportado. AUR permanece fora das operações habilitadas até ter contrato e validação próprios. APT/DNF/Zypper/Snap e sistemas imutáveis só recebem capacidades de escrita comprovadas no modelo correspondente.
+
+Flatpak distingue remoto, ref e instalação de usuário/sistema. Adicionar remotos ou alterar confiança é uma ação explícita. Um aplicativo em outro escopo não pode ser modificado porque compartilha o mesmo ID AppStream. Capability de rollback, reparo ou cancelamento só existe depois de o provider definir e provar sua garantia.
+
+### Matriz de verificação antes de liberar escritas — UNI-018 e UNI-044
+
+Os testes de parser e do inventário continuam necessários, mas devem ser complementados com a execução de operações em ambientes descartáveis com gerenciadores, D-Bus, Polkit e systemd reais. A matriz deve relacionar provider, operação, escopo, sistema/versão, revisão e evidência, cobrindo:
+
+- Chamador autorizado, negado, desconectado, autenticação cancelada e tentativa de acessar outro UID/escopo.
+- Plano expirado, alterado, duplicado ou baseado em estado que mudou antes da execução.
+- Lock externo, operações simultâneas, fechamento do cliente e reinício do serviço.
+- Rede indisponível, metadados vencidos/revogados, download incompleto, digest ou assinatura inválidos.
+- Interrupção antes e depois de pontos de commit, disco cheio, resultado desconhecido e reconciliação sem repetir uma escrita indevidamente.
+- Dados pessoais preservados, alvo exato removido e arquivos externos mantidos.
+
+A liberação exige um caminho completo validado; ausência de prova mantém a capability indisponível. Logs e exportações de diagnóstico devem limitar saídas, escapar controles e omitir credenciais e caminhos pessoais desnecessários. A GUI deve apresentar o motivo de indisponibilidade e os passos de recuperação realmente suportados.
 
 ## Relato
 

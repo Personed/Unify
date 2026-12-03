@@ -1,0 +1,24 @@
+name: Decisão de projeto
+description: Registrar uma decisão de escopo, contrato ou distribuição
+title: "[Decisão] "
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto e problema
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas e impactos
+      description: Inclua efeitos nos perfis Link-OS e v1, requisitos, segurança e compatibilidade.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decisão e responsável
+      description: Marque como proposta enquanto não houver decisão. A licença depende do mantenedor.
+    validations:
+      required: true

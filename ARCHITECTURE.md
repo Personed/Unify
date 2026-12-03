@@ -1,5 +1,9 @@
 # Arquitetura
 
+## Implementação atual
+
+Esta seção descreve o inventário existente na revisão `661f3eb252d4fff7c2e3d732d9470da0ca3768c3`. O desenho de evolução abaixo é uma especificação de trabalho, não uma declaração de funcionalidades entregues.
+
 ```mermaid
 flowchart TD
     CLI[unify-cli]
@@ -33,6 +37,70 @@ flowchart TD
 O trait `Provider` informa sua `Source`, declara `Capabilities` e produz um snapshot completo de instalações para aquela fonte. O contrato declara descoberta, busca, informação, consulta de atualizações, instalação, atualização, remoção, diagnóstico, reparação, rollback e integridade. Os providers atuais expõem apenas descoberta. Cada outra capability é Unsupported até uma operação correspondente estar implementada e validada.
 
 O scanner roda como usuário comum. Uma futura camada de escrita deve receber operações estruturadas e validadas, ter autorização separada e revalidar a instalação selecionada durante a execução. O provider nativo seguirá responsável pelo estado da instalação, pelos locks e pela transação que oferece. Uma transação SQLite do inventário cobre apenas observações locais. Cada provider documentará o alcance de seus commits e do rollback. Operações entre providers não terão garantias de atomicidade global.
+
+## Evolução proposta para operações reais
+
+O [SDD](SDD.md) especifica os contratos e os limites de cada fatia. O objetivo é preservar módulos Rust pequenos e dependências explícitas. Nomes de módulos ou crates novos só devem ser consolidados junto da implementação de um contrato real; este desenho não exige criar esqueletos sem comportamento.
+
+```mermaid
+flowchart TD
+    CLI["CLI sem elevação"]
+    UI["GUI GTK4/libadwaita"]
+    Client["Cliente de operações tipadas"]
+    User["Operações do usuário"]
+    IPC["D-Bus versionado"]
+    Service["Serviço de sistema"]
+    Policy["Identidade e Polkit"]
+    Native["Providers e gerenciadores nativos"]
+    UserJournal["Journal privado do usuário"]
+    SystemJournal["Journal protegido do serviço"]
+    CLI --> Client
+    UI --> Client
+    Client --> User
+    Client --> IPC
+    IPC --> Service
+    Service --> Policy
+    Service --> Native
+    User --> Native
+    User --> UserJournal
+    Service --> SystemJournal
+```
+
+| Componente proposto | Responsabilidade e dependências |
+| --- | --- |
+| Tipos de domínio | Alvos, planos, ações, capacidades, estados, erros e versões. Permanecem independentes da GUI e do transporte D-Bus. |
+| Executor de consultas | Limites de tempo e saída para leitura, ambiente controlado e resultados estruturados. Não implementa a política de cancelamento de commits nativos. |
+| Providers | Descoberta, catálogo, planejamento e execução das operações realmente suportadas. Delegam resolução, transações e locks aos gerenciadores responsáveis. |
+| Coordenação de operações | Validade do plano, fila, idempotência, journal, eventos e reconciliação. A instância de usuário e a instância de sistema possuem estados e autoridades separados. |
+| IPC e cliente | Protocolo versionado, transporte de pedidos estruturados e reconexão. Não transforma uma string recebida em um comando privilegiado. |
+| Serviço de sistema | Identifica o chamador pelo barramento, aplica Polkit e política local, revalida o alvo e executa apenas ações permitidas no escopo de sistema. |
+| Registro de fontes | Esquema declarativo, validação de confiança e compatibilidade. Fornece dados aos providers, sem autoridade para autorizar comandos arbitrários. |
+| CLI e GUI | Apresentação de planos, seleção, confirmação e acompanhamento; ambas usam o mesmo comportamento de backend validado. |
+
+### Limites de estado e autoridade
+
+O inventário é uma visão observada, com timestamp e evidência. Mesmo íntegro, pode estar desatualizado e não concede autoridade para escrita. O planejamento consulta o provider; a execução revalida o estado real e a autorização. O ID AppStream identifica o aplicativo lógico. Uma operação usa o endereço completo da instalação, incluindo provider, escopo, localizador/ref e instância/UID pertinentes.
+
+O journal registra decisões e execução; não substitui a base nativa. Após uma queda com resultado desconhecido, o serviço consulta o gerenciador para reconciliar a operação. Um rollback de SQLite não é um rollback de Pacman, Flatpak ou AppImage. Conjuntos de ações entre providers podem terminar parcialmente e precisam conservar esse resultado.
+
+O lock SQLite longo do scan atual garante a ordenação dos snapshots. A UNI-007 limita consultas sem modificar essa propriedade. Qualquer otimização posterior da UNI-008 deve provar que scans sobrepostos não publicam observações antigas por cima de novas.
+
+### Sequência de implementação
+
+1. Estabilizar JSON e a execução limitada de leitura (UNI-006, UNI-007), validando a concorrência antes de alterar o scan (UNI-008).
+2. Definir planos e pré-condições (UNI-013), journal/fila (UNI-014) e transporte/autorização (UNI-015, UNI-016).
+3. Validar o serviço e a matriz de falhas em ambientes com serviços reais (UNI-017, UNI-018).
+4. Entregar fatias completas de Pacman e Flatpak, com catálogo, operações e provas de estado final (UNI-019 a UNI-021).
+5. Completar registro de fontes, importações e AppImages gerenciadas (UNI-022, UNI-023, UNI-025 a UNI-027), mantendo descoberta e posse separadas.
+6. Expor diagnóstico/reparo e CLI reais, então conectar GTK4/libadwaita aos contratos validados (UNI-028 a UNI-030). A revisão UNI-044 verifica as fronteiras antes da promoção do perfil.
+
+Contratos independentes podem avançar em paralelo, mas uma capability mutável só é habilitada depois da autorização e dos testes do caminho correspondente. Os demais providers do objetivo multidistribuição continuam no backlog; detecção de uma distribuição não comprova seu ciclo de vida.
+
+### Integração com o Link-OS
+
+O Unify mantém backend, serviço, GUI, protocolos e migrações. O Link-OS fixa a revisão, empacota para Arch, entrega dependências e configurações, publica pelo repositório da distro e valida a integração com Hyprland/Caelestia. A atualização da cópia instalada por Pacman pertence ao Pacman; um atualizador interno não deve sobrescrever arquivos pertencentes ao pacote.
+
+O perfil de integração precisa de evidências em VM para o pacote e as operações anunciadas. A primeira ISO da distro e a conclusão do Unify mantêm critérios próprios; uma aprovação de inventário não vale como aprovação de gestão de aplicativos. A disponibilidade de uma GUI depende da validação do backend, conforme [AGENTS.md](AGENTS.md).
 
 ## Referências técnicas
 

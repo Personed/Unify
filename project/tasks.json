@@ -1,0 +1,1613 @@
+{
+  "schemaVersion": 1,
+  "tasks": [
+    {
+      "id": "UNI-001",
+      "phase": "M0",
+      "priority": "P0",
+      "title": "Consolidar requisitos, baseline e escopos de aceitação",
+      "description": "Reconciliar os documentos existentes com a revisão 661f3eb252d4fff7c2e3d732d9470da0ca3768c3. Preservar a v1.0 multidistribuição e definir o perfil de integração Link-OS sem apresentar planos como implementação.",
+      "dependencyIds": [],
+      "acceptance": [
+        "PRD, SDD, arquitetura, roadmap e plano mestre distinguem baseline e proposta.",
+        "A CI 47041897502 e seus limites estão registrados com o commit exato.",
+        "Requisitos têm IDs e ligação ao backlog; os dois perfis têm critérios de saída independentes."
+      ],
+      "evidenceRequired": [
+        "Documentos publicados e diff revisado.",
+        "Links para fontes e CI consultadas; nenhum resultado de runtime inventado."
+      ],
+      "initialStatus": "todo",
+      "area": "planning",
+      "gateIds": [],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-024"
+      ]
+    },
+    {
+      "id": "UNI-002",
+      "phase": "M0",
+      "priority": "P0",
+      "title": "Publicar fluxo operacional, issues e prompt de continuidade",
+      "description": "Implantar catálogo versionado, marcos, labels, issues idempotentes, evidências, checagens e instruções para agentes. GitHub Issues é a lista operacional; documentos descrevem requisitos e decisões.",
+      "dependencyIds": [
+        "UNI-001"
+      ],
+      "acceptance": [
+        "Cada tarefa tem ID estável, dependências, aceite, evidências e marco.",
+        "Sincronização repetida não duplica issues nem sobrescreve estado ou anotações existentes.",
+        "Há validação de referências, ciclos e prontidão; fechamento isolado não aprova gates.",
+        "Prompt padrão seleciona tarefa desbloqueada e atualiza evidência de forma honesta."
+      ],
+      "evidenceRequired": [
+        "Workflow e script verificados, issues criadas e links disponíveis.",
+        "Testes de idempotência e dos critérios de prontidão; relatório de validação."
+      ],
+      "initialStatus": "todo",
+      "area": "planning",
+      "gateIds": [],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-024"
+      ]
+    },
+    {
+      "id": "UNI-003",
+      "phase": "M0",
+      "priority": "P0",
+      "title": "Registrar a decisão do mantenedor sobre a licença do Unify",
+      "description": "Solicitar e registrar a escolha explícita do mantenedor. A ausência de licença não deve ser resolvida copiando a licença de projetos de referência. Implementação e testes independentes continuam; publicação de artefatos aguarda a decisão.",
+      "dependencyIds": [
+        "UNI-001"
+      ],
+      "acceptance": [
+        "Mantenedor registra os termos escolhidos e seu alcance.",
+        "LICENSE, metadados Cargo e avisos são atualizados de acordo com a decisão.",
+        "Checklist de distribuição referencia a decisão e os avisos aplicáveis das dependências."
+      ],
+      "evidenceRequired": [
+        "Decisão explícita do mantenedor vinculada à issue.",
+        "Commit com termos e metadados coerentes."
+      ],
+      "initialStatus": "blocked",
+      "area": "release",
+      "blockedReason": "Aguardando decisão explícita do mantenedor sobre a licença.",
+      "gateIds": [
+        "UG-07"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-021"
+      ]
+    },
+    {
+      "id": "UNI-004",
+      "phase": "M0",
+      "priority": "P0",
+      "title": "Preparar ambientes descartáveis e diagnóstico prévio de infraestrutura",
+      "description": "Definir execução de testes unitários, contêineres de inventário e VMs com systemd/D-Bus/Polkit reais. Diagnosticar proxy, mirrors, ferramentas, espaço e capacidades antes de operações longas. Não usar o PC principal.",
+      "dependencyIds": [
+        "UNI-001"
+      ],
+      "acceptance": [
+        "Preflight identifica 403 de proxy e outros impedimentos com mensagens úteis, respeitando a política de rede.",
+        "Ambientes e comandos reproduzíveis têm versões/imagens registradas.",
+        "Testes de serviços rodam em VM ou ambiente comprovadamente capaz; runners privilegiados não executam PRs não confiáveis.",
+        "Preparação de desenvolvimento é separada da publicação de produção."
+      ],
+      "evidenceRequired": [
+        "Definições dos ambientes e logs de preflight.",
+        "Execução de preparação em ambiente autorizado; limitações registradas."
+      ],
+      "initialStatus": "todo",
+      "area": "infra",
+      "gateIds": [],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-024"
+      ]
+    },
+    {
+      "id": "UNI-005",
+      "phase": "M0",
+      "priority": "P1",
+      "title": "Fixar a matriz de suporte e os perfis candidatos de release",
+      "description": "Definir versão, arquitetura, provider, operação e escopo para cada promessa de suporte. Separar o perfil Link-OS/Arch da v1.0 multidistribuição e distinguir detecção, inventário e ciclo de vida.",
+      "dependencyIds": [
+        "UNI-001"
+      ],
+      "acceptance": [
+        "Matriz inclui as bases já usadas na CI e identifica explicitamente variantes com apenas fixtures.",
+        "Perfil Link-OS cobre Pacman, Flatpak usuário/sistema e AppImages gerenciadas em x86_64.",
+        "Registro de 50 aplicações oficiais e DEB/RPM/PKGBUILD/portátil permanecem no escopo v1.",
+        "Mudanças de escopo exigem decisão rastreável e não são inferidas de testes ausentes."
+      ],
+      "evidenceRequired": [
+        "Matriz versionada e decisão dos perfis.",
+        "Vínculos requisitos → tarefas → gates."
+      ],
+      "initialStatus": "todo",
+      "area": "planning",
+      "gateIds": [
+        "UG-10"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-005"
+      ]
+    },
+    {
+      "id": "UNI-006",
+      "phase": "M1",
+      "priority": "P0",
+      "title": "Versionar contratos JSON, capacidades e erros públicos",
+      "description": "Estabilizar o contrato que CLI, GUI e Link-OS consumirão: aplicativos, instalações, fontes, disponibilidade, escopo, erros e compatibilidade. Não usar classe de identidade como autorização.",
+      "dependencyIds": [
+        "UNI-001"
+      ],
+      "acceptance": [
+        "JSON tem versão, erros estruturados e códigos de saída documentados, inclusive falhas fatais.",
+        "Capacidade implementada, ferramenta ausente, serviço indisponível e autorização negada são estados distintos.",
+        "Migrações e compatibilidade com consumidores são cobertas por exemplos e testes.",
+        "Ref, arquitetura, origem e escopo preservam alvos inequívocos."
+      ],
+      "evidenceRequired": [
+        "Esquemas/exemplos e testes de contrato.",
+        "Migração/compatibilidade documentada com revisão testada."
+      ],
+      "initialStatus": "todo",
+      "area": "core",
+      "gateIds": [
+        "UG-01"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-002",
+        "UR-004"
+      ]
+    },
+    {
+      "id": "UNI-007",
+      "phase": "M1",
+      "priority": "P0",
+      "title": "Limitar subprocessos das consultas de inventário",
+      "description": "Substituir chamadas de leitura sem limites por um executor com timeout, limites de saída e política de ambiente. A reserva SQLite longa já evita commits em ordem invertida; não a remover nesta fatia.",
+      "dependencyIds": [
+        "UNI-001"
+      ],
+      "acceptance": [
+        "Consultas travadas e saída excessiva terminam com erro tipado e sem publicar snapshot incompleto.",
+        "stdout e stderr são drenados com limites; processo e descendentes são tratados sem vazamento.",
+        "Executáveis e argumentos continuam explícitos; ambiente herdado é definido.",
+        "Timeout destrutivo não é reutilizado como cancelamento de uma transação nativa de escrita."
+      ],
+      "evidenceRequired": [
+        "Testes de subprocesso travado, saída excessiva, falha e sucesso.",
+        "Teste de retenção do snapshot e comparação do comportamento anterior."
+      ],
+      "initialStatus": "todo",
+      "area": "core",
+      "gateIds": [
+        "UG-01"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-001"
+      ]
+    },
+    {
+      "id": "UNI-008",
+      "phase": "M1",
+      "priority": "P0",
+      "title": "Reduzir contenção do scan preservando ordem e consistência",
+      "description": "Avaliar a duração da reserva de escrita SQLite após limitar as consultas. Qualquer redução deve manter a garantia de que uma observação antiga não sobrescreve uma mais nova.",
+      "dependencyIds": [
+        "UNI-006",
+        "UNI-007"
+      ],
+      "acceptance": [
+        "Concorrência entre scans mantém ordem de publicação por fonte e consistência entre registros.",
+        "Metadados e consultas demoradas não mantêm locks desnecessários; estratégia é registrada em decisão.",
+        "Falha de uma fonte preserva o último snapshot completo, e falha de persistência preserva atomicidade documentada.",
+        "Leitores e migrações têm comportamento definido durante scans e reinícios."
+      ],
+      "evidenceRequired": [
+        "Testes determinísticos de dois scans terminando em ordem inversa.",
+        "Medição de contenção e testes de falha/reinício."
+      ],
+      "initialStatus": "todo",
+      "area": "core",
+      "gateIds": [
+        "UG-01"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-003"
+      ]
+    },
+    {
+      "id": "UNI-009",
+      "phase": "M1",
+      "priority": "P1",
+      "title": "Completar descoberta limitada de instalações manuais",
+      "description": "Adicionar metadados seguros de fornecedores e locais conhecidos sem executar arquivos descobertos. Preservar distinção entre lançamento, identidade e posse verificável.",
+      "dependencyIds": [
+        "UNI-006",
+        "UNI-007"
+      ],
+      "acceptance": [
+        "Raízes, profundidade, quantidade e bytes possuem limites.",
+        "Symlinks, arquivos especiais, formatos malformados e ambiguidade são tratados explicitamente.",
+        "Nenhum Exec/TryExec ou AppImage descoberto é executado.",
+        "Descoberta não habilita remoção de arquivos sem importação e posse comprovadas."
+      ],
+      "evidenceRequired": [
+        "Fixtures de caminhos, ambiguidades e conteúdo malformado.",
+        "Teste de não execução e scan real limitado em ambiente descartável."
+      ],
+      "initialStatus": "todo",
+      "area": "inventory",
+      "gateIds": [
+        "UG-09"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-001",
+        "UR-002"
+      ]
+    },
+    {
+      "id": "UNI-010",
+      "phase": "M1",
+      "priority": "P1",
+      "title": "Implementar detecção de mudanças e reconciliação limitada",
+      "description": "Atualizar o inventário por eventos e reconciliação, com recuperação de eventos perdidos e consumo limitado. Evitar varredura contínua ou daemon privilegiado para leitura do usuário.",
+      "dependencyIds": [
+        "UNI-008",
+        "UNI-009"
+      ],
+      "acceptance": [
+        "Eventos são agrupados e limitados; perdas provocam reconciliação controlada.",
+        "Remoções, renomes e alterações externas aparecem sem perder snapshots por falha transitória.",
+        "CPU, memória, frequência e cancelamento do observador têm limites observáveis.",
+        "Modo sem observador continua funcional e explícito."
+      ],
+      "evidenceRequired": [
+        "Testes de eventos perdidos, rajadas e mudanças concorrentes.",
+        "Perfil de uso ocioso e de reconciliação."
+      ],
+      "initialStatus": "todo",
+      "area": "inventory",
+      "gateIds": [
+        "UG-09"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-003"
+      ]
+    },
+    {
+      "id": "UNI-011",
+      "phase": "M1",
+      "priority": "P1",
+      "title": "Validar inventário e comandos contra gerenciadores reais",
+      "description": "Completar provas por distribuição, incluindo Snap com daemon real e completude do resultado Zypper. Não confundir fixtures, detecção ou instalação de fixture pelo gerenciador com operações do Unify.",
+      "dependencyIds": [
+        "UNI-004",
+        "UNI-005",
+        "UNI-006",
+        "UNI-007"
+      ],
+      "acceptance": [
+        "Cada linha anunciada como verificada identifica distribuição, versão, arquitetura, operação e commit.",
+        "Comando/formato Snap é conferido no daemon real e corrigido se necessário.",
+        "Aceitação de status não zero do Zypper demonstra snapshot completo antes de substituí-lo.",
+        "Flatpak e demais providers mantêm fonte/escopo e sinalizam indisponibilidade."
+      ],
+      "evidenceRequired": [
+        "Logs de inventário real e comparação com o gerenciador.",
+        "Matriz atualizada com casos não verificados explícitos."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-10"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-001",
+        "UR-005"
+      ]
+    },
+    {
+      "id": "UNI-012",
+      "phase": "M1",
+      "priority": "P0",
+      "title": "Bloquear operações incompatíveis em sistemas imutáveis",
+      "description": "Usar a detecção existente para impedir que providers de escrita tradicionais atuem indevidamente sobre rpm-ostree, bootc e variantes imutáveis. Suporte dedicado permanece condicionado a implementação e teste próprios.",
+      "dependencyIds": [
+        "UNI-005",
+        "UNI-006"
+      ],
+      "acceptance": [
+        "Capabilities explicam por que a ação nativa está indisponível.",
+        "Detecção e testes cobrem sistemas conhecidos e ambiguidades sem assumir mutabilidade pelo nome.",
+        "Nenhuma operação DNF/RPM tradicional é habilitada por engano na base imutável.",
+        "Providers independentes só são oferecidos nos escopos efetivamente suportados."
+      ],
+      "evidenceRequired": [
+        "Fixtures e provas em imagens reais declaradas.",
+        "Matriz e exemplos de recusa segura."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-01"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-005"
+      ]
+    },
+    {
+      "id": "UNI-013",
+      "phase": "M2",
+      "priority": "P0",
+      "title": "Implementar intenção, plano e revalidação de operações",
+      "description": "Introduzir contratos tipados para planejar ações sobre instalações exatas antes de executá-las. O plano deve representar efeitos e dependências resolvidos pelo gerenciador nativo.",
+      "dependencyIds": [
+        "UNI-006",
+        "UNI-008"
+      ],
+      "acceptance": [
+        "Plano contém alvo, provider, origem, escopo, versões, efeitos, pré-condições e identificador.",
+        "Plano expirado ou estado alterado exige replanejamento e nova confirmação quando os efeitos mudam.",
+        "Alvos ambíguos e dados não confiáveis não viram argumentos arbitrários.",
+        "Planejamento não modifica instalações e distingue estimativa de garantia do provider."
+      ],
+      "evidenceRequired": [
+        "Testes de plano obsoleto, conflito, ambiguidade e revalidação.",
+        "Exemplos de planos para os providers do perfil Link-OS."
+      ],
+      "initialStatus": "todo",
+      "area": "operations",
+      "gateIds": [
+        "UG-02"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-004",
+        "UR-006"
+      ]
+    },
+    {
+      "id": "UNI-014",
+      "phase": "M2",
+      "priority": "P0",
+      "title": "Implementar journal, fila e coordenação de locks",
+      "description": "Persistir operações com estados recuperáveis, identificadores idempotentes e coordenação com os locks nativos. Não prometer atomicidade global entre providers.",
+      "dependencyIds": [
+        "UNI-013"
+      ],
+      "acceptance": [
+        "Fila impede operações conflitantes e respeita lock externo sem apagar locks indiscriminadamente.",
+        "Reenvio após perda de conexão não repete uma operação já iniciada.",
+        "Journal distingue resultado desconhecido, falha parcial e sucesso confirmado por nova consulta.",
+        "Cancelamento é definido por fase e capacidade, preservando transações em andamento."
+      ],
+      "evidenceRequired": [
+        "Testes de concorrência, idempotência e crash em pontos controlados.",
+        "Tabela de estados e recuperação por provider."
+      ],
+      "initialStatus": "todo",
+      "area": "operations",
+      "gateIds": [
+        "UG-02"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-007"
+      ]
+    },
+    {
+      "id": "UNI-015",
+      "phase": "M2",
+      "priority": "P0",
+      "title": "Implementar IPC D-Bus tipado e versionado",
+      "description": "Definir o contrato entre clientes sem privilégio e serviço, com planejamento, execução, eventos, consulta de estado e cancelamento limitado.",
+      "dependencyIds": [
+        "UNI-006",
+        "UNI-013"
+      ],
+      "acceptance": [
+        "Mensagens têm tipos, limites, versão e erros documentados.",
+        "Identidade do chamador vem do barramento, sem confiar em UID declarado pelo cliente.",
+        "Clientes recebem ID persistente e podem reconectar para consultar resultado.",
+        "Não há endpoint para shell, comando ou caminho arbitrário privilegiado."
+      ],
+      "evidenceRequired": [
+        "Especificação IPC e testes de contrato.",
+        "Integração com barramento real e clientes malformados."
+      ],
+      "initialStatus": "todo",
+      "area": "service",
+      "gateIds": [
+        "UG-02"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-004",
+        "UR-008"
+      ]
+    },
+    {
+      "id": "UNI-016",
+      "phase": "M2",
+      "priority": "P0",
+      "title": "Implementar autorização Polkit por ação e chamador",
+      "description": "Autorizar cada operação de sistema no serviço, vinculando autorização ao chamador e ao plano efetivamente executado. Scanner e GUI permanecem sem elevação.",
+      "dependencyIds": [
+        "UNI-004",
+        "UNI-015"
+      ],
+      "acceptance": [
+        "Autorização permitida, negada, cancelada e agente ausente têm resultados distintos.",
+        "Plano ou alvo alterado não reutiliza aprovação anterior indevidamente.",
+        "Serviço revalida identidade nativa e não confia no SQLite/manifesto do usuário para autorizar escrita.",
+        "Testes incluem chamadas diretas, sessão não autorizada e tentativa de alterar outro usuário."
+      ],
+      "evidenceRequired": [
+        "Políticas e testes positivos/negativos com D-Bus e Polkit reais.",
+        "Relatório da fronteira de privilégios."
+      ],
+      "initialStatus": "todo",
+      "area": "security",
+      "gateIds": [
+        "UG-02"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-008"
+      ]
+    },
+    {
+      "id": "UNI-017",
+      "phase": "M2",
+      "priority": "P0",
+      "title": "Implementar serviço systemd e recuperação de execução",
+      "description": "Adicionar serviço mínimo para ações privilegiadas e recuperação do journal. Manter trabalhos por usuário fora da autoridade de sistema quando apropriado.",
+      "dependencyIds": [
+        "UNI-004",
+        "UNI-014",
+        "UNI-016"
+      ],
+      "acceptance": [
+        "Serviço inicia, reinicia e recupera operações sem assumir sucesso após crash.",
+        "Privilégios, diretórios, logs e limites são definidos; leituras comuns não exigem root.",
+        "Desconexão do cliente não interrompe arbitrariamente a transação nativa.",
+        "Agente de autenticação ausente e serviço indisponível produzem diagnóstico acionável."
+      ],
+      "evidenceRequired": [
+        "Unidade systemd e configuração de serviço verificadas.",
+        "Logs de VM com reinício, autorização e recuperação."
+      ],
+      "initialStatus": "todo",
+      "area": "service",
+      "gateIds": [
+        "UG-02"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-008"
+      ]
+    },
+    {
+      "id": "UNI-018",
+      "phase": "M2",
+      "priority": "P0",
+      "title": "Automatizar cenários reais de falha e preservação de dados",
+      "description": "Criar um harness de falhas para VMs/discos descartáveis. Esta tarefa entrega os cenários e comprova o mecanismo de injeção com fixtures controladas; cada tarefa de provider deve executar e aprovar a matriz real antes de habilitar sua capability.",
+      "dependencyIds": [
+        "UNI-004",
+        "UNI-014",
+        "UNI-017"
+      ],
+      "acceptance": [
+        "Harness permite injetar lock externo, rede interrompida, disco cheio, plano obsoleto, autorização negada e reinício de forma controlada.",
+        "Asserções de estado nativo e dados do usuário antes/depois são demonstradas com fixtures controladas; a prova de cada operação real pertence à tarefa do provider.",
+        "Falha parcial ou resultado desconhecido não aparece como sucesso.",
+        "Cancelamento só atua nas fases suportadas e as evidências identificam o artefato."
+      ],
+      "evidenceRequired": [
+        "Harness e cenários reproduzíveis, com testes do mecanismo de injeção.",
+        "Matriz de execuções requeridas pelas tarefas de provider; harness pronto não equivale a provider aprovado."
+      ],
+      "initialStatus": "todo",
+      "area": "quality",
+      "gateIds": [
+        "UG-02"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-007"
+      ]
+    },
+    {
+      "id": "UNI-019",
+      "phase": "M3",
+      "priority": "P0",
+      "title": "Implementar catálogo e planejamento Pacman",
+      "description": "Consultar aplicações/pacotes disponíveis, detalhes e atualizações oficiais; planejar as ações Arch sem implementar um resolvedor próprio nem induzir atualização parcial.",
+      "dependencyIds": [
+        "UNI-004",
+        "UNI-013"
+      ],
+      "acceptance": [
+        "Busca disponível é distinguida da busca do inventário instalado.",
+        "Origem, arquitetura, versão e dependências/efeitos nativos aparecem no plano.",
+        "Atualização da base é tratada como transação completa; índices e estado obsoletos são detectados.",
+        "AUR não é inferido como capacidade do provider Pacman."
+      ],
+      "evidenceRequired": [
+        "Consultas e planos comparados com Pacman em Arch descartável.",
+        "Testes de conflito, ausência de fonte e banco obsoleto."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-03"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-006",
+        "UR-009"
+      ]
+    },
+    {
+      "id": "UNI-020",
+      "phase": "M3",
+      "priority": "P0",
+      "title": "Implementar ciclo de vida Pacman no Arch",
+      "description": "Executar instalação, atualização completa e remoção selecionada via contrato autorizado. Atualizar capacidades somente após testes reais do Unify operando o Pacman.",
+      "dependencyIds": [
+        "UNI-014",
+        "UNI-017",
+        "UNI-018",
+        "UNI-019"
+      ],
+      "acceptance": [
+        "Unify instala, atualiza e remove um pacote de teste real, reconsultando o resultado.",
+        "Atualização da base segue semântica completa equivalente a pacman -Syu e exibe seu alcance.",
+        "Locks externos, conflitos, falha parcial e replanejamento preservam o estado documentado.",
+        "Dados pessoais são preservados e remoção exige instalação exata e efeitos confirmados."
+      ],
+      "evidenceRequired": [
+        "E2E em VM Arch, com journal e comparação Pacman.",
+        "Resultados do harness de falhas e preservação de dados."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-03"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-009"
+      ]
+    },
+    {
+      "id": "UNI-021",
+      "phase": "M3",
+      "priority": "P0",
+      "title": "Implementar ciclo de vida Flatpak por origem e escopo",
+      "description": "Implementar busca, plano, instalação, atualização e remoção via Flatpak real, mantendo ref completa, remote, branch, arquitetura e instalação de usuário/sistema.",
+      "dependencyIds": [
+        "UNI-013",
+        "UNI-014",
+        "UNI-017",
+        "UNI-018"
+      ],
+      "acceptance": [
+        "Unify executa os fluxos reais em usuário e sistema com seleção inequívoca.",
+        "Remote novo ou mudança de permissões/efeitos requer confirmação apropriada.",
+        "Ausência de serviço, autenticação, falhas e runtimes são tratados sem sucesso fictício.",
+        "Remoção preserva dados do aplicativo por padrão; instalações nomeadas ficam explicitamente declaradas."
+      ],
+      "evidenceRequired": [
+        "E2E Flatpak no Arch e nas plataformas anunciadas.",
+        "Testes de escopo, autorização, falhas e preservação."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-04"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-010"
+      ]
+    },
+    {
+      "id": "UNI-022",
+      "phase": "M4",
+      "priority": "P1",
+      "title": "Definir registro declarativo e versionado de fontes",
+      "description": "Criar esquema de fontes de aplicações com origem, identidade, formato, arquitetura, compatibilidade e metadados de verificação. Manifestos não contêm comandos arbitrários.",
+      "dependencyIds": [
+        "UNI-006"
+      ],
+      "acceptance": [
+        "Validação rejeita campos inválidos, ambiguidades e comandos executáveis.",
+        "Aplicação, fonte/canal e artefato possuem identidades distintas.",
+        "Compatibilidade e limites de leitura/download estão explícitos.",
+        "Formato e evolução do esquema têm fixtures e documentação."
+      ],
+      "evidenceRequired": [
+        "Esquema, exemplos válidos/inválidos e testes.",
+        "Decisão sobre representação e compatibilidade."
+      ],
+      "initialStatus": "todo",
+      "area": "registry",
+      "gateIds": [
+        "UG-05"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-002",
+        "UR-011"
+      ]
+    },
+    {
+      "id": "UNI-023",
+      "phase": "M4",
+      "priority": "P0",
+      "title": "Implementar confiança, atualização e revogação do registro",
+      "description": "Verificar o registro e seus artefatos com raiz de confiança definida, assinatura, validade, rotação e revogação. Um hash sozinho não prova quem publicou o arquivo.",
+      "dependencyIds": [
+        "UNI-022"
+      ],
+      "acceptance": [
+        "Bootstrap da chave e atualização de confiança são documentados e testados.",
+        "Assinatura inválida, expiração, revogação e tentativa de regressão indevida são recusadas.",
+        "Política offline e limites/redirecionamentos de download são explícitos.",
+        "Confiança da fonte não substitui autorização ou posse da instalação."
+      ],
+      "evidenceRequired": [
+        "Fixtures de rotação/revogação/expiração e ataque de metadados.",
+        "Registro verificável e procedimento de manutenção."
+      ],
+      "initialStatus": "todo",
+      "area": "security",
+      "gateIds": [
+        "UG-05"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-011"
+      ]
+    },
+    {
+      "id": "UNI-024",
+      "phase": "M4",
+      "priority": "P1",
+      "title": "Curar ao menos 50 aplicações de fontes oficiais verificadas",
+      "description": "Cumprir o requisito existente da v1.0 com aplicações únicas e evidência de origem oficial. Canais, versões e formatos duplicados não aumentam a contagem de aplicações.",
+      "dependencyIds": [
+        "UNI-022",
+        "UNI-023"
+      ],
+      "acceptance": [
+        "Há pelo menos 50 aplicações únicas com identidade e fontes oficiais verificadas.",
+        "Cada entrada informa formatos/arquiteturas, compatibilidade, licença declarada pelo fornecedor e verificação disponível.",
+        "Curadoria possui método reproduzível, datas e responsável; fonte não comprovada fica pendente.",
+        "Verificador valida schema e metadados sem instalar aplicações indiscriminadamente."
+      ],
+      "evidenceRequired": [
+        "Registro versionado e relatório de curadoria.",
+        "Validação automática e amostra revisada com fontes primárias."
+      ],
+      "initialStatus": "todo",
+      "area": "registry",
+      "gateIds": [
+        "UG-09"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-011"
+      ]
+    },
+    {
+      "id": "UNI-025",
+      "phase": "M4",
+      "priority": "P1",
+      "title": "Implementar importação de pacotes externos pelo provider nativo",
+      "description": "Importar formatos nativos compatíveis com a distribuição, verificando origem, conteúdo, integridade e efeitos antes da transação. Não executar scripts arbitrários para identificar arquivos.",
+      "dependencyIds": [
+        "UNI-013",
+        "UNI-017",
+        "UNI-020",
+        "UNI-023"
+      ],
+      "acceptance": [
+        "Pacote incompatível é recusado antes de alterar o sistema.",
+        "Plano explicita pacote local, origem, confiança, dependências e scripts executados pelo gerenciador.",
+        "Arquivo não pode ser substituído entre verificação e execução sem detecção.",
+        "Usuário confirma a origem externa e o resultado é reconsultado no gerenciador."
+      ],
+      "evidenceRequired": [
+        "Arquivos de teste reais e casos de substituição/formato inválido.",
+        "E2E de importação em ambientes descartáveis suportados."
+      ],
+      "initialStatus": "todo",
+      "area": "operations",
+      "gateIds": [
+        "UG-05"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-013"
+      ]
+    },
+    {
+      "id": "UNI-026",
+      "phase": "M4",
+      "priority": "P1",
+      "title": "Implementar importação e posse de AppImages gerenciadas",
+      "description": "Distinguir arquivo apenas descoberto de aplicativo importado explicitamente para gerenciamento. Manter registro de posse e caminhos exatos seguros.",
+      "dependencyIds": [
+        "UNI-013",
+        "UNI-022",
+        "UNI-023"
+      ],
+      "acceptance": [
+        "Importação tem plano, confirmação, origem e identificação exata do arquivo.",
+        "Caminhos com bytes não UTF-8, symlinks e trocas concorrentes são tratados sem usar nomes de exibição como alvo.",
+        "Lançadores são criados/removidos apenas quando pertencem à instalação gerenciada.",
+        "Remoção preserva dados pessoais e arquivos descobertos não importados."
+      ],
+      "evidenceRequired": [
+        "Testes de importação/remoção, posse e caminhos adversos.",
+        "E2E com arquivo AppImage de teste sem execução durante descoberta."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-05"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-012"
+      ]
+    },
+    {
+      "id": "UNI-027",
+      "phase": "M4",
+      "priority": "P1",
+      "title": "Implementar atualização recuperável de AppImages",
+      "description": "Baixar para staging, verificar artefato e substituir com garantias adequadas ao sistema de arquivos. Documentar limites de rollback e retenção.",
+      "dependencyIds": [
+        "UNI-014",
+        "UNI-018",
+        "UNI-026"
+      ],
+      "acceptance": [
+        "Artefato incompleto ou inválido nunca substitui a versão ativa.",
+        "Interrupção antes/durante/depois da troca tem recuperação testada.",
+        "Atualização preserva permissões, lançadores e dados do usuário.",
+        "Rollback só é anunciado quando a versão anterior e a estratégia suportam a garantia."
+      ],
+      "evidenceRequired": [
+        "Testes de falha em pontos de troca e recuperação.",
+        "Logs de atualização real com hashes das versões."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-05"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-012"
+      ]
+    },
+    {
+      "id": "UNI-028",
+      "phase": "M4",
+      "priority": "P1",
+      "title": "Implementar diagnóstico e reparos limitados por provider",
+      "description": "Ampliar diagnóstico além do SQLite e oferecer somente reparos documentados com plano e autorização. Uma transação do inventário não é rollback de aplicações.",
+      "dependencyIds": [
+        "UNI-020",
+        "UNI-021",
+        "UNI-027"
+      ],
+      "acceptance": [
+        "Diagnóstico distingue inventário, instalação, fonte e serviço.",
+        "Reparos alteram apenas alvos/efeitos mostrados no plano e usam mecanismos nativos.",
+        "Operação sem garantia de rollback informa essa limitação; nenhum rollback global é anunciado.",
+        "Providers ainda sem reparo permanecem explicitamente indisponíveis."
+      ],
+      "evidenceRequired": [
+        "Matriz de diagnóstico/reparo/rollback por provider.",
+        "Testes reais de problemas suportados e preservação de dados."
+      ],
+      "initialStatus": "todo",
+      "area": "operations",
+      "gateIds": [
+        "UG-06"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-014"
+      ]
+    },
+    {
+      "id": "UNI-029",
+      "phase": "M5",
+      "priority": "P1",
+      "title": "Completar CLI de gerenciamento sobre os contratos validados",
+      "description": "Expor comandos reais de catálogo, planejamento, execução e acompanhamento. CLI e GUI devem consumir os mesmos contratos e resultados.",
+      "dependencyIds": [
+        "UNI-006",
+        "UNI-015",
+        "UNI-020",
+        "UNI-021",
+        "UNI-027"
+      ],
+      "acceptance": [
+        "Seleção de origem/escopo/instalação é explícita e sem ambiguidades.",
+        "JSON, erros, progresso, reconexão e modo não interativo têm contratos testados.",
+        "Confirmações respeitam plano e fase de execução; comandos indisponíveis explicam o motivo.",
+        "Não há atalho de CLI que contorne o serviço/autorização para ações de sistema."
+      ],
+      "evidenceRequired": [
+        "Testes de ponta a ponta da CLI nas operações implementadas.",
+        "Documentação de comandos e exemplos reais."
+      ],
+      "initialStatus": "todo",
+      "area": "cli",
+      "gateIds": [
+        "UG-06"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-016"
+      ]
+    },
+    {
+      "id": "UNI-030",
+      "phase": "M5",
+      "priority": "P1",
+      "title": "Implementar interface GTK4/libadwaita com operações reais",
+      "description": "Construir a central nativa em Rust sobre backend já validado, preservando GTK4/libadwaita. Catálogo, instalado, atualizações, detalhes e histórico apresentam capacidades reais.",
+      "dependencyIds": [
+        "UNI-017",
+        "UNI-020",
+        "UNI-021",
+        "UNI-027",
+        "UNI-029"
+      ],
+      "acceptance": [
+        "Busca, detalhes, origem/escopo, planos, autorização e progresso funcionam sem fluxos simulados.",
+        "UI permanece responsiva e não executa como root.",
+        "Ações ausentes ou bloqueadas apresentam motivo e não fingem operação.",
+        "Falha parcial, reconexão, atualização da base e cancelamento limitado são comunicados claramente."
+      ],
+      "evidenceRequired": [
+        "Testes GUI ligados a operações reais em VM Wayland.",
+        "Capturas e logs dos fluxos de sucesso, erro e autorização."
+      ],
+      "initialStatus": "todo",
+      "area": "ui",
+      "gateIds": [
+        "UG-06"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-017"
+      ]
+    },
+    {
+      "id": "UNI-031",
+      "phase": "M5",
+      "priority": "P1",
+      "title": "Validar acessibilidade, localização e integração Wayland",
+      "description": "Validar a experiência GTK4 em teclado, tecnologias assistivas, escalas e sessões alvo, com português e textos consistentes.",
+      "dependencyIds": [
+        "UNI-030"
+      ],
+      "acceptance": [
+        "Navegação por teclado, foco, nomes acessíveis e estados são verificáveis.",
+        "Interface funciona nas escalas/tamanhos declarados e em Hyprland/Wayland.",
+        "Português e textos de origem, escopo, confirmação e erro são consistentes.",
+        "Agente Polkit, notificações, desktop entry e abertura de aplicativo têm integração correta."
+      ],
+      "evidenceRequired": [
+        "Roteiro de aceitação e evidências de acessibilidade.",
+        "Matriz de sessão/escala com limitações explícitas."
+      ],
+      "initialStatus": "todo",
+      "area": "ui",
+      "gateIds": [
+        "UG-06"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-018"
+      ]
+    },
+    {
+      "id": "UNI-032",
+      "phase": "M5",
+      "priority": "P1",
+      "title": "Definir e comprovar orçamento de desempenho",
+      "description": "Medir inicialização, busca, scan, memória e CPU ociosa com protocolo reproduzível. Rust é uma escolha técnica; desempenho deve ser comprovado.",
+      "dependencyIds": [
+        "UNI-008",
+        "UNI-030"
+      ],
+      "acceptance": [
+        "Cenários e metas propostas são definidos antes de aprovar o resultado.",
+        "Registrar máquina/VM, dataset, repetição, mediana/percentis e build usado.",
+        "Comparar cold/warm start, inventários pequenos/grandes e sessão ociosa; o modo sem observador é qualificável. Se UNI-010 estiver implementada, medir também o observador.",
+        "Hardware Ryzen 5 4600G/16GB/RX580 permanece alvo futuro; não usar o PC principal nesta fase."
+      ],
+      "evidenceRequired": [
+        "Script de benchmark, dados brutos e relatório.",
+        "Metas aprovadas ou limitações/bloqueios documentados."
+      ],
+      "initialStatus": "todo",
+      "area": "quality",
+      "gateIds": [
+        "UG-06"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-019"
+      ]
+    },
+    {
+      "id": "UNI-033",
+      "phase": "M6",
+      "priority": "P1",
+      "title": "Implementar ciclo de vida APT nas versões declaradas",
+      "description": "Implementar planejamento e operações APT usando suas garantias e estado nativo, incluindo arquitetura e configuração de pacotes.",
+      "dependencyIds": [
+        "UNI-005",
+        "UNI-011",
+        "UNI-014",
+        "UNI-017",
+        "UNI-018"
+      ],
+      "acceptance": [
+        "Instalação, atualização e remoção são executadas pelo Unify em Ubuntu/Debian declarados.",
+        "Conflitos, configuração, locks e falhas entram no plano/resultado.",
+        "Dados de usuário são preservados por padrão.",
+        "Capability só é publicada após E2E real do provider."
+      ],
+      "evidenceRequired": [
+        "E2E nas versões da matriz e harness de falhas.",
+        "Comparação com dpkg/APT e documentação das garantias."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-10"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-015"
+      ]
+    },
+    {
+      "id": "UNI-034",
+      "phase": "M6",
+      "priority": "P1",
+      "title": "Implementar ciclo de vida DNF/RPM nas versões declaradas",
+      "description": "Implementar operações na base Fedora mutável usando a interface nativa escolhida e documentada. A detecção de Fedora Atomic não habilita escrita DNF na base.",
+      "dependencyIds": [
+        "UNI-005",
+        "UNI-011",
+        "UNI-012",
+        "UNI-014",
+        "UNI-017",
+        "UNI-018"
+      ],
+      "acceptance": [
+        "Planos e execução preservam NEVRA, origem e efeitos do resolvedor.",
+        "Fluxos reais de instalar/atualizar/remover passam na matriz declarada.",
+        "Locks, falhas e dados preservados são testados.",
+        "Sistemas imutáveis recusam o caminho incompatível."
+      ],
+      "evidenceRequired": [
+        "E2E Fedora e falhas controladas.",
+        "Decisão de interface nativa e matriz de capacidades."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-10"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-015"
+      ]
+    },
+    {
+      "id": "UNI-035",
+      "phase": "M6",
+      "priority": "P1",
+      "title": "Implementar ciclo de vida Zypper nas versões declaradas",
+      "description": "Implementar planejamento e execução Zypper, com resultados estruturados e sem interpretar respostas parciais como sucesso completo.",
+      "dependencyIds": [
+        "UNI-005",
+        "UNI-011",
+        "UNI-014",
+        "UNI-017",
+        "UNI-018"
+      ],
+      "acceptance": [
+        "Instalação, atualização e remoção reais preservam edição, arquitetura e repositório.",
+        "Códigos de saída e resultados incompletos são classificados corretamente.",
+        "Conflitos, locks e preservação de dados são cobertos.",
+        "Somente sistemas/versões efetivamente testados são anunciados."
+      ],
+      "evidenceRequired": [
+        "E2E openSUSE e comparação com estado nativo.",
+        "Casos de erro/resultado parcial e matriz atualizada."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-10"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-015"
+      ]
+    },
+    {
+      "id": "UNI-036",
+      "phase": "M6",
+      "priority": "P1",
+      "title": "Implementar e validar ciclo de vida Snap com daemon real",
+      "description": "Conferir a interface disponível e implementar as operações anunciadas contra snapd real. Parser de fixture não comprova suporte de lifecycle.",
+      "dependencyIds": [
+        "UNI-005",
+        "UNI-011",
+        "UNI-014",
+        "UNI-017",
+        "UNI-018"
+      ],
+      "acceptance": [
+        "Instalação, refresh, remoção e acompanhamento têm alvos/canais explícitos.",
+        "Tarefas assíncronas e restrições do daemon aparecem no estado da operação.",
+        "Autorização, indisponibilidade e preservação dos dados são verificadas.",
+        "Capacidades não suportadas permanecem desabilitadas com motivo."
+      ],
+      "evidenceRequired": [
+        "Logs de host/VM com snapd e operações do Unify.",
+        "Testes de falhas e compatibilidade da interface usada."
+      ],
+      "initialStatus": "todo",
+      "area": "providers",
+      "gateIds": [
+        "UG-10"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-015"
+      ]
+    },
+    {
+      "id": "UNI-037",
+      "phase": "M6",
+      "priority": "P2",
+      "title": "Qualificar variantes e restrições da matriz anunciada",
+      "description": "Validar as variantes declaradas ou manter explicitamente apenas detecção/sem suporte de escrita. Não promover fixtures de os-release a promessa de compatibilidade.",
+      "dependencyIds": [
+        "UNI-005",
+        "UNI-011",
+        "UNI-012",
+        "UNI-033",
+        "UNI-034",
+        "UNI-035"
+      ],
+      "acceptance": [
+        "Cada variante anunciada tem prova no ambiente e versão correspondentes.",
+        "Diferenças de repositório, imutabilidade e gerenciamento da base são respeitadas.",
+        "Perfis não testados ficam como não verificados ou não suportados, sem alias enganoso.",
+        "A matriz final tem decisão explícita sobre o escopo de release."
+      ],
+      "evidenceRequired": [
+        "Relatórios por variante e matriz final.",
+        "Decisões para exclusões ou limitações, sem apagar requisitos silenciosamente."
+      ],
+      "initialStatus": "todo",
+      "area": "quality",
+      "gateIds": [
+        "UG-10"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-005",
+        "UR-015"
+      ]
+    },
+    {
+      "id": "UNI-038",
+      "phase": "M7",
+      "priority": "P1",
+      "title": "Produzir e validar o pacote Arch completo",
+      "description": "Empacotar CLI, GUI, serviço, políticas, desktop entry e AppStream com fontes fixadas e builds reproduzíveis no sentido documentado. Distribuição pública aguarda UNI-003.",
+      "dependencyIds": [
+        "UNI-017",
+        "UNI-029",
+        "UNI-030"
+      ],
+      "acceptance": [
+        "PKGBUILD fixa fontes/versão e declara dependências reais.",
+        "Instalação, atualização de versão anterior, migração e remoção passam em Arch limpo.",
+        "Pacote preserva banco/dados do usuário e aplicativos gerenciados ao remover Unify.",
+        "Binários, units, políticas e metadados têm donos e caminhos corretos."
+      ],
+      "evidenceRequired": [
+        "Pacotes/hashes e logs de ciclo de vida.",
+        "Teste de migração e repositório assinado; artefatos públicos só após licença."
+      ],
+      "initialStatus": "todo",
+      "area": "packaging",
+      "gateIds": [
+        "UG-07"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-020"
+      ]
+    },
+    {
+      "id": "UNI-039",
+      "phase": "M7",
+      "priority": "P1",
+      "title": "Produzir e validar pacotes DEB",
+      "description": "Empacotar componentes e integrações para as bases Debian/Ubuntu declaradas. Definir manutenção do serviço e migrações sem scripts destrutivos.",
+      "dependencyIds": [
+        "UNI-017",
+        "UNI-029",
+        "UNI-030",
+        "UNI-033"
+      ],
+      "acceptance": [
+        "Pacote instala, inicia quando apropriado, atualiza e remove nas versões declaradas.",
+        "Dados pessoais e aplicações gerenciadas são preservados.",
+        "Metadados, dependências, políticas e arquivos de serviço são validados.",
+        "O atualizador do sistema mantém a propriedade dos arquivos do Unify."
+      ],
+      "evidenceRequired": [
+        "Artefatos/hashes e logs de instalação/upgrade/remoção.",
+        "Testes em Debian e Ubuntu com serviços reais."
+      ],
+      "initialStatus": "todo",
+      "area": "packaging",
+      "gateIds": [
+        "UG-11"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-020"
+      ]
+    },
+    {
+      "id": "UNI-040",
+      "phase": "M7",
+      "priority": "P1",
+      "title": "Produzir e validar pacotes RPM",
+      "description": "Empacotar para Fedora/openSUSE conforme diferenças das bases declaradas. Não assumir que um único RPM serve sem validação em ambas.",
+      "dependencyIds": [
+        "UNI-017",
+        "UNI-029",
+        "UNI-030",
+        "UNI-034",
+        "UNI-035"
+      ],
+      "acceptance": [
+        "Dependências e integração systemd/Polkit são adequadas a cada base.",
+        "Instalação, migração, atualização e remoção preservam dados.",
+        "Artefatos e compatibilidade são identificados por distribuição/versão.",
+        "Atualização do Unify respeita o gerenciador responsável."
+      ],
+      "evidenceRequired": [
+        "RPMs/hashes e logs por base.",
+        "Verificação de arquivos, dependências e migrações."
+      ],
+      "initialStatus": "todo",
+      "area": "packaging",
+      "gateIds": [
+        "UG-11"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-020"
+      ]
+    },
+    {
+      "id": "UNI-041",
+      "phase": "M7",
+      "priority": "P1",
+      "title": "Definir e validar o artefato portátil",
+      "description": "Entregar o formato portátil previsto na v1.0 com limites explícitos. Definir como cliente e serviço privilegiado compatível são instalados, autenticados e atualizados; não tratar portabilidade como dispensa de privilégio.",
+      "dependencyIds": [
+        "UNI-017",
+        "UNI-029",
+        "UNI-030"
+      ],
+      "acceptance": [
+        "Formato e runtime necessários são registrados em decisão.",
+        "Sem serviço compatível, ações de sistema ficam indisponíveis com diagnóstico.",
+        "Instalação/remoção/upgrade do helper, quando usados, têm autorização e propriedade claras.",
+        "Não há autoatualizador concorrente sobrescrevendo arquivos de pacotes nativos."
+      ],
+      "evidenceRequired": [
+        "Artefato/hashes e testes em ambientes declarados.",
+        "Documento de limites e ciclo de vida do serviço."
+      ],
+      "initialStatus": "todo",
+      "area": "packaging",
+      "gateIds": [
+        "UG-11"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-020"
+      ]
+    },
+    {
+      "id": "UNI-042",
+      "phase": "M7",
+      "priority": "P0",
+      "title": "Implementar pipeline de candidatos e release verificável",
+      "description": "Publicar somente artefatos permitidos pela licença e pelos gates do perfil. Gerar versões coerentes, checksums, assinaturas, SBOM/proveniência e notas compatíveis com a entrega.",
+      "dependencyIds": [
+        "UNI-003",
+        "UNI-038"
+      ],
+      "acceptance": [
+        "Build de PR é separado de assinatura/publicação; segredos não chegam a código não confiável.",
+        "Tags/versões, fontes e artefatos são rastreáveis; perfil candidato fica explícito.",
+        "Checksums, assinaturas e SBOM/proveniência acompanham a publicação.",
+        "Publicação estável exige os gates finais; candidato Arch não é rotulado v1 completa."
+      ],
+      "evidenceRequired": [
+        "Workflow, execução real e links de artefatos.",
+        "Manifesto de artefatos e verificação das assinaturas."
+      ],
+      "initialStatus": "todo",
+      "area": "release",
+      "gateIds": [
+        "UG-07"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-021"
+      ]
+    },
+    {
+      "id": "UNI-043",
+      "phase": "M8",
+      "priority": "P0",
+      "title": "Qualificar a integração do Unify em uma composição Link-OS",
+      "description": "Validar a candidata no live e no sistema instalado, com Hyprland/Caelestia, Pacman e Polkit reais. Produzir evidências upstream consumíveis pelas issues LOS-036/037/038 sem duplicá-las.",
+      "dependencyIds": [
+        "UNI-018",
+        "UNI-020",
+        "UNI-021",
+        "UNI-027",
+        "UNI-031",
+        "UNI-032",
+        "UNI-038",
+        "UNI-042",
+        "UNI-044",
+        "UNI-047"
+      ],
+      "acceptance": [
+        "Fixar commit Unify, commit Link-OS e SHA-256 da ISO e dos artefatos testados.",
+        "Testar lançamento, autorização, operações reais, reinício, falhas e migração em VM descartável.",
+        "Atualização do próprio Unify é feita pelo pacman; não há segundo dono dos arquivos.",
+        "Relatório distingue live/instalado e limita operações mutáveis do live; adoção padrão é decisão downstream."
+      ],
+      "evidenceRequired": [
+        "Relatório de integração com logs/capturas e hashes.",
+        "Links recíprocos com LOS-036/037/038 e aceite do perfil."
+      ],
+      "initialStatus": "todo",
+      "area": "integration",
+      "externalDependencies": [
+        {
+          "url": "https://github.com/Personed/Link-OS/issues/12",
+          "reason": "Sistema instalado inicializável em VM."
+        },
+        {
+          "url": "https://github.com/Personed/Link-OS/issues/36",
+          "reason": "Auditoria downstream da revisão candidata."
+        },
+        {
+          "url": "https://github.com/Personed/Link-OS/issues/37",
+          "reason": "Pacote da candidata disponível para a composição."
+        }
+      ],
+      "relatedIssues": [
+        "https://github.com/Personed/Link-OS/issues/38"
+      ],
+      "gateIds": [
+        "UG-08"
+      ],
+      "requiredFor": [
+        "linkos"
+      ],
+      "requirementIds": [
+        "UR-022"
+      ]
+    },
+    {
+      "id": "UNI-044",
+      "phase": "M8",
+      "priority": "P0",
+      "title": "Revisar segurança, recuperação e fronteiras de privilégio",
+      "description": "Revisar o código e a evidência de operações implementadas antes da promoção. Focar IPC, Polkit, parsing, paths, TOCTOU, confiança, importação e recuperação.",
+      "dependencyIds": [
+        "UNI-018",
+        "UNI-023",
+        "UNI-030",
+        "UNI-038"
+      ],
+      "acceptance": [
+        "Chamador, plano, alvo e autorização são revalidados corretamente.",
+        "Casos de entrada malformada, path traversal, symlink, troca de arquivo e fonte inválida têm resposta segura.",
+        "Não existem bloqueadores críticos abertos nos fluxos anunciados.",
+        "Garantias reais e limitações de cancelamento/rollback estão documentadas e testadas."
+      ],
+      "evidenceRequired": [
+        "Relatório de revisão com achados e resolução.",
+        "Logs de testes adversos no artefato candidato."
+      ],
+      "initialStatus": "todo",
+      "area": "security",
+      "gateIds": [
+        "UG-08",
+        "UG-12"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-021"
+      ]
+    },
+    {
+      "id": "UNI-045",
+      "phase": "M8",
+      "priority": "P0",
+      "title": "Qualificar a candidata v1 na matriz multidistribuição",
+      "description": "Executar a matriz completa no artefato exato, incluindo providers, serviços, UI e pacotes. Reutilizar o harness sem substituir provas reais por fixtures.",
+      "dependencyIds": [
+        "UNI-005",
+        "UNI-011",
+        "UNI-024",
+        "UNI-028",
+        "UNI-033",
+        "UNI-034",
+        "UNI-035",
+        "UNI-036",
+        "UNI-037",
+        "UNI-039",
+        "UNI-040",
+        "UNI-041",
+        "UNI-042",
+        "UNI-044",
+        "UNI-047"
+      ],
+      "acceptance": [
+        "Todas as combinações prometidas possuem evidência reproduzível na candidata.",
+        "Instalação, upgrade, remoção, recuperação e dados preservados passam por formato/distribuição.",
+        "Registro cumpre as 50 aplicações oficiais únicas verificadas.",
+        "Falhas, exceções e versões não suportadas permanecem visíveis e impedem promessas indevidas."
+      ],
+      "evidenceRequired": [
+        "Matriz assinada/revisada de resultados e links dos runs.",
+        "Hashes dos artefatos e registro de bloqueadores resolvidos."
+      ],
+      "initialStatus": "todo",
+      "area": "quality",
+      "gateIds": [
+        "UG-12"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-021"
+      ]
+    },
+    {
+      "id": "UNI-046",
+      "phase": "M8",
+      "priority": "P0",
+      "title": "Concluir aceite e promoção da release estável",
+      "description": "Revisar o checklist v1 e a decisão de promoção usando os resultados da candidata. O aceite Link-OS permanece um resultado separado no gate de integração.",
+      "dependencyIds": [
+        "UNI-045"
+      ],
+      "acceptance": [
+        "Todos os gates obrigatórios da v1 estão aprovados na revisão/artefatos escolhidos.",
+        "Licença, notas, documentação e compatibilidade correspondem aos binários.",
+        "Mantenedor registra aceite de promoção e limitações conhecidas.",
+        "Publicação e procedimento de recuperação são verificáveis; nenhuma porcentagem substitui os gates."
+      ],
+      "evidenceRequired": [
+        "Checklist final com revisão e aceite do mantenedor.",
+        "Release e artefatos verificáveis, após autorização de publicação."
+      ],
+      "initialStatus": "todo",
+      "area": "release",
+      "gateIds": [
+        "UG-12"
+      ],
+      "requiredFor": [
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-021"
+      ]
+    },
+    {
+      "id": "UNI-047",
+      "phase": "M8",
+      "priority": "P1",
+      "title": "Documentar uso, administração e recuperação",
+      "description": "Preparar guias do usuário e do administrador para as funções implementadas, mantendo arquitetura e fluxo de desenvolvimento separados da experiência do produto.",
+      "dependencyIds": [
+        "UNI-028",
+        "UNI-029",
+        "UNI-030"
+      ],
+      "acceptance": [
+        "Guia cobre fontes, escopos, instalação, atualização, remoção e preservação de dados.",
+        "Runbooks cobrem indisponibilidade, locks, plano obsoleto, falha parcial e recuperação.",
+        "Documentar atualização do próprio Unify, backup/migração e limites por provider.",
+        "Exemplos são executados em ambiente descartável e refletem a versão candidata."
+      ],
+      "evidenceRequired": [
+        "Guias versionados e validação dos comandos/fluxos.",
+        "Referências cruzadas à matriz de capacidades e à release."
+      ],
+      "initialStatus": "todo",
+      "area": "docs",
+      "gateIds": [
+        "UG-06"
+      ],
+      "requiredFor": [
+        "linkos",
+        "v1"
+      ],
+      "requirementIds": [
+        "UR-023"
+      ]
+    }
+  ]
+}

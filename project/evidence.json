@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "candidates": {
+    "linkos": null,
+    "v1": null
+  },
+  "taskEvidence": {},
+  "gateEvidence": {
+    "linkos": {},
+    "v1": {}
+  },
+  "baseline": {
+    "commit": "661f3eb252d4fff7c2e3d732d9470da0ca3768c3",
+    "observedAt": "2026-12-03T21:40:01Z",
+    "ciUrl": "https://github.com/Personed/Unify/actions/runs/47041897502",
+    "scope": "Inventário e contratos somente leitura. CI consultada pelo GitHub; nenhum teste de lifecycle Unify, serviço ou GUI demonstrado."
+  }
+}

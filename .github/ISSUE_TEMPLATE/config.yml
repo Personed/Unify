@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Fluxo de desenvolvimento
+    url: https://github.com/Personed/Unify/blob/main/docs/DEVELOPMENT_FLOW.md
+    about: Critérios, dependências, evidências e continuidade com Codex.
+  - name: Backlog
+    url: https://github.com/Personed/Unify/blob/main/docs/BACKLOG.md
+    about: Procure a tarefa existente antes de criar outra.

@@ -1,6 +1,27 @@
-# Unify Progress
+# Progresso do Unify
 
-Review date: 2026-12-03. The five-distribution Debian 13 matrix at `d17a3ad` passed GitHub Actions run `47041486954`; the current working tree adds exact unique AppStream package-name matching for Snap.
+## Estado observado para o novo fluxo
+
+O baseline é [`661f3eb252d4fff7c2e3d732d9470da0ca3768c3`](https://github.com/Personed/Unify/commit/661f3eb252d4fff7c2e3d732d9470da0ca3768c3), cuja CI remota [47041897502](https://github.com/Personed/Unify/actions/runs/47041897502) terminou com sucesso na matriz existente de cinco distribuições. Esta revisão do planejamento consultou código, documentos e resultados remotos; não executou novamente os testes locais relatados abaixo.
+
+O produto continua uma CLI de inventário com SQLite e operações de leitura. Ciclo de vida, serviço privilegiado, registro assinado, GUI e qualificação de release continuam pendentes. A CI não comprova essas capacidades futuras.
+
+| Trilha | Estado e limite |
+| --- | --- |
+| Inventário existente | Implementado no baseline, com evidências históricas e CI remota de escopo definido. Ainda recebe reforços de execução limitada e concorrência. |
+| Fluxo de desenvolvimento | Organizado pelo [PRD](../PRD.md), [roadmap](../ROADMAP.md), plano mestre e tarefas `UNI-001` a `UNI-047`. Documentação concluída não aprova gates de runtime. |
+| Candidato Link-OS | Pendente de operações Pacman/Flatpak/AppImage gerenciado, serviço, GUI, pacote completo e validação integrada. |
+| Unify v1.0 multidistribuição | Pendente dos requisitos globais, incluindo matriz declarada, registro assinado com 50 aplicações oficiais e formatos de distribuição. |
+
+O [baseline detalhado](BASELINE.md) distingue fatos, evidência remota e histórico. Novos resultados incluem commit, ambiente, comando/procedimento e artefato quando aplicável. Issues fechadas e porcentagem de trabalho não substituem avaliação de gates.
+
+## Próxima ação operacional
+
+Após estabelecer o fluxo, executar **UNI-007**, limitando tempo e saída das consultas. Avaliar **UNI-008** para reduzir bloqueios sem perder a ordenação dos snapshots. A descoberta manual, antes indicada como próxima funcionalidade, permanece em **UNI-009**. O [roadmap](../ROADMAP.md) explica a dependência; nenhuma dessas mudanças está implementada por esta revisão documental.
+
+## Histórico preservado do ciclo anterior
+
+Os registros abaixo são mantidos como histórico. A revisão original tinha data de 2026-12-03, citava `d17a3ad` e o run `47041486954`, e descrevia o vínculo exato de Snap como alteração da árvore de trabalho. Essa alteração está no baseline `661f3eb`; expressões históricas como “working tree” abaixo não identificam uma revisão atual sem commit. Resultados locais, números de testes e medições conservam seus limites originais.
 
 ## Implemented with evidence
 - Rust workspace with core, providers, inventory, and CLI.
@@ -38,5 +59,5 @@ Review date: 2026-12-03. The five-distribution Debian 13 matrix at `d17a3ad` pas
 ## Pending
 See docs/superpowers/plans/2026-12-03-unify-v1.md. No install, update, import, repair, removal, daemon, or UI feature is ready for users.
 
-## Next action
-Add bounded discovery for known manual-install locations with explicit ambiguity reporting, while keeping launcher evidence distinct from verified package ownership.
+## Next action recorded in the previous cycle
+Add bounded discovery for known manual-install locations with explicit ambiguity reporting, while keeping launcher evidence distinct from verified package ownership. This remains tracked as UNI-009; the current operational order is documented above.

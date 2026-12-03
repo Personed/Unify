@@ -1,0 +1,25 @@
+name: Tarefa adicional
+description: Propor uma entrega verificável sem duplicar o catálogo
+title: "[Tarefa] "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objetivo e relação com o escopo
+      description: Confira docs/BACKLOG.md e as issues existentes. O ID UNI é atribuído no catálogo.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite
+      description: Liste resultados observáveis que demonstram a conclusão.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependências, ambiente e evidências
+      description: Informe tarefas necessárias, ambiente descartável e provas esperadas.
+    validations:
+      required: true

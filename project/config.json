@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "repository": "Personed/Unify",
+  "baselineCommit": "661f3eb252d4fff7c2e3d732d9470da0ca3768c3",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "Fundamentos e execução",
+      "description": "Baseline, decisões, infraestrutura e fluxo operacional."
+    },
+    {
+      "id": "M1",
+      "title": "Inventário e contratos",
+      "description": "Leituras limitadas, consistência e contratos públicos."
+    },
+    {
+      "id": "M2",
+      "title": "Planejamento e autorização",
+      "description": "Planos, journal, locks, IPC, Polkit e recuperação."
+    },
+    {
+      "id": "M3",
+      "title": "Pacman e Flatpak",
+      "description": "Ciclo de vida real dos providers centrais do Link-OS."
+    },
+    {
+      "id": "M4",
+      "title": "Fontes e AppImages",
+      "description": "Registro confiável, importação, posse e atualização."
+    },
+    {
+      "id": "M5",
+      "title": "CLI e interface",
+      "description": "Experiência nativa funcional, acessível e medida."
+    },
+    {
+      "id": "M6",
+      "title": "Multidistribuição",
+      "description": "Providers e compatibilidade da v1 ampla."
+    },
+    {
+      "id": "M7",
+      "title": "Empacotamento e releases",
+      "description": "Artefatos rastreáveis e ciclo de vida dos pacotes."
+    },
+    {
+      "id": "M8",
+      "title": "Qualificação e integração",
+      "description": "Evidência, documentação e aceite dos perfis."
+    }
+  ],
+  "gates": [
+    {
+      "id": "UG-01",
+      "title": "Inventário e contratos confiáveis",
+      "taskIds": [
+        "UNI-006",
+        "UNI-007",
+        "UNI-008",
+        "UNI-012"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-02",
+      "title": "Execução autorizada e recuperável",
+      "taskIds": [
+        "UNI-013",
+        "UNI-014",
+        "UNI-015",
+        "UNI-016",
+        "UNI-017",
+        "UNI-018"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-03",
+      "title": "Pacman funcional",
+      "taskIds": [
+        "UNI-019",
+        "UNI-020"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-04",
+      "title": "Flatpak funcional",
+      "taskIds": [
+        "UNI-021"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-05",
+      "title": "Fontes e aplicações externas verificadas",
+      "taskIds": [
+        "UNI-022",
+        "UNI-023",
+        "UNI-025",
+        "UNI-026",
+        "UNI-027"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-06",
+      "title": "CLI e interface prontas",
+      "taskIds": [
+        "UNI-028",
+        "UNI-029",
+        "UNI-030",
+        "UNI-031",
+        "UNI-032",
+        "UNI-047"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-07",
+      "title": "Pacote Arch distribuível",
+      "taskIds": [
+        "UNI-003",
+        "UNI-038",
+        "UNI-042"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-08",
+      "title": "Integração Link-OS comprovada",
+      "taskIds": [
+        "UNI-043",
+        "UNI-044"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": true
+    },
+    {
+      "id": "UG-09",
+      "title": "Catálogo e descoberta completos da v1",
+      "taskIds": [
+        "UNI-009",
+        "UNI-010",
+        "UNI-024"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-10",
+      "title": "Compatibilidade multidistribuição",
+      "taskIds": [
+        "UNI-005",
+        "UNI-011",
+        "UNI-033",
+        "UNI-034",
+        "UNI-035",
+        "UNI-036",
+        "UNI-037"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-11",
+      "title": "Formatos de distribuição da v1",
+      "taskIds": [
+        "UNI-039",
+        "UNI-040",
+        "UNI-041"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    },
+    {
+      "id": "UG-12",
+      "title": "Aceite da candidata v1",
+      "taskIds": [
+        "UNI-044",
+        "UNI-045",
+        "UNI-046"
+      ],
+      "requiresArtifact": true,
+      "requiresLinkOsArtifact": false
+    }
+  ],
+  "profiles": [
+    {
+      "id": "linkos",
+      "title": "Candidata de integração Link-OS",
+      "gateIds": [
+        "UG-01",
+        "UG-02",
+        "UG-03",
+        "UG-04",
+        "UG-05",
+        "UG-06",
+        "UG-07",
+        "UG-08"
+      ],
+      "description": "Arch x86_64, Pacman, Flatpak usuário/sistema, AppImages gerenciadas, GUI/serviço e composição Link-OS em VM."
+    },
+    {
+      "id": "v1",
+      "title": "Unify v1.0 multidistribuição",
+      "gateIds": [
+        "UG-01",
+        "UG-02",
+        "UG-03",
+        "UG-04",
+        "UG-05",
+        "UG-06",
+        "UG-07",
+        "UG-09",
+        "UG-10",
+        "UG-11",
+        "UG-12"
+      ],
+      "description": "Escopo amplo do plano mestre, com fontes oficiais, providers declarados e formatos de distribuição; integração downstream tem aceite separado."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "UR-001",
+      "title": "Inventário passivo e limitado"
+    },
+    {
+      "id": "UR-002",
+      "title": "Identidade e instalação separadas"
+    },
+    {
+      "id": "UR-003",
+      "title": "Persistência consistente"
+    },
+    {
+      "id": "UR-004",
+      "title": "Contratos versionados"
+    },
+    {
+      "id": "UR-005",
+      "title": "Compatibilidade verificável"
+    },
+    {
+      "id": "UR-006",
+      "title": "Planejamento antes da execução"
+    },
+    {
+      "id": "UR-007",
+      "title": "Operações coordenadas e recuperáveis"
+    },
+    {
+      "id": "UR-008",
+      "title": "Autorização mínima"
+    },
+    {
+      "id": "UR-009",
+      "title": "Ciclo de vida Pacman"
+    },
+    {
+      "id": "UR-010",
+      "title": "Ciclo de vida Flatpak"
+    },
+    {
+      "id": "UR-011",
+      "title": "Registro de fontes confiável"
+    },
+    {
+      "id": "UR-012",
+      "title": "AppImages gerenciadas"
+    },
+    {
+      "id": "UR-013",
+      "title": "Importação de pacotes externos"
+    },
+    {
+      "id": "UR-014",
+      "title": "Diagnóstico, reparo e rollback honestos"
+    },
+    {
+      "id": "UR-015",
+      "title": "Ciclo de vida multidistribuição"
+    },
+    {
+      "id": "UR-016",
+      "title": "CLI completa"
+    },
+    {
+      "id": "UR-017",
+      "title": "Interface GTK4/libadwaita funcional"
+    },
+    {
+      "id": "UR-018",
+      "title": "Acessibilidade e localização"
+    },
+    {
+      "id": "UR-019",
+      "title": "Desempenho mensurado"
+    },
+    {
+      "id": "UR-020",
+      "title": "Pacotes instaláveis e atualizáveis"
+    },
+    {
+      "id": "UR-021",
+      "title": "Release verificável"
+    },
+    {
+      "id": "UR-022",
+      "title": "Contrato Link-OS"
+    },
+    {
+      "id": "UR-023",
+      "title": "Uso e suporte documentados"
+    },
+    {
+      "id": "UR-024",
+      "title": "Progresso rastreável"
+    }
+  ]
+}

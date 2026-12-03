@@ -1,0 +1,94 @@
+name: Unify development flow
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'project/**'
+      - 'scripts/project.py'
+      - 'tests/project/**'
+      - 'docs/**'
+      - '*.md'
+      - '.github/workflows/project.yml'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/pull_request_template.md'
+  pull_request:
+  issues:
+    types: [closed, reopened, labeled, unlabeled, milestoned, demilestoned]
+  workflow_dispatch:
+    inputs:
+      sync:
+        description: Criar labels, marcos e tarefas ausentes a partir de main
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: unify-development-flow-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2, same pin as backend CI
+        with:
+          persist-credentials: false
+      - name: Validate task graph and evidence
+        run: |
+          python3 scripts/project.py check
+          python3 -m unittest discover -s tests/project -v
+      - name: Verify generated backlog
+        run: |
+          python3 scripts/project.py render
+          git diff --exit-code -- docs/BACKLOG.md
+
+  sync:
+    needs: validate
+    if: >-
+      github.repository == 'Personed/Unify' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' && inputs.sync))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Create only missing labels, milestones and issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/project.py sync --apply
+
+  report:
+    needs: [validate, sync]
+    if: >-
+      always() && !cancelled() &&
+      github.repository == 'Personed/Unify' &&
+      github.ref == 'refs/heads/main' &&
+      (needs.validate.result == 'success' ||
+       github.event_name == 'issues') &&
+      (needs.sync.result == 'success' || needs.sync.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Report real issue state and separate readiness profiles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/project.py status --github >> "$GITHUB_STEP_SUMMARY"

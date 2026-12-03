@@ -1,5 +1,11 @@
 # Design do software
 
+## Estado e escopo deste documento
+
+As seções **Modelo e resolução**, **Consultas**, **Persistência** e **Semântica da CLI** descrevem a implementação de inventário observada no commit `661f3eb252d4fff7c2e3d732d9470da0ca3768c3`. As seções posteriores especificam trabalho futuro. Um contrato descrito aqui não habilita uma capability nem comprova que a operação foi implementada ou testada.
+
+O fluxo prioriza um perfil de integração verificável com o Link-OS, preservando o objetivo multidistribuição do [plano mestre](docs/MASTER_PLAN.md). Rust, GTK4/libadwaita, gerenciadores nativos como autoridade e a validação do backend antes da GUI continuam sendo as decisões de base. Os identificadores `UNI-XXX` relacionam o design ao backlog operacional.
+
 ## Modelo e resolução
 
 `Application` reúne um ID, um nome de exibição e a evidência de resolução. `Installation` guarda provider e escopo, ID nativo, localizador, versão, arquitetura, origem e caminho, conforme informados pela fonte. O registro observado conserva o timestamp Unix e a evidência daquela instalação. O localizador do dpkg é `pacote:arquitetura`. O RPM conserva o NEVRA para distinguir instalações simultâneas. Zypper registra edição, arquitetura e repositório. O Pacman usa o nome do pacote. O Flatpak usa a ref completa por escopo. O AppImage usa o caminho absoluto canonizado na raiz e codificado byte a byte.
@@ -35,3 +41,101 @@ O scan adquire a reserva de escrita antes das consultas, durante até 10 segundo
 ## Semântica da CLI
 
 `scan` retorna código 1 para falhas de fontes ou erros fatais. Flatpak ausente é reportado como indisponível. `list` pode retornar uma lista vazia. `info` exige um ID exato e retorna 1 para ID desconhecido. `search` procura por substring sem diferenciar maiúsculas em nome, ID, pacote, localizador e origem das instalações locais. Os comandos aceitam `--json`.
+
+## Contratos de leitura a estabilizar — UNI-006 a UNI-008
+
+**JSON e capacidades — UNI-006.** Definir uma versão explícita para respostas, erros e eventos consumidos pela CLI, serviço e GUI. O contrato deve distinguir capacidade implementada, disponibilidade do backend, autorização necessária e indisponibilidade temporária, incluindo motivo. A presença de um executável não comprova que seu serviço ou uma operação funciona. Hoje os erros fatais podem ser texto em stderr mesmo com `--json`; a evolução deve definir esse comportamento e uma política de compatibilidade, com fixtures de consumidores. Até essa estabilização, consumidores devem fixar a revisão e validar a estrutura recebida. Uma mudança de envelope exige migração documentada; não converter silenciosamente saídas existentes em um formato incompatível.
+
+**Executor de consultas — UNI-007.** Introduzir um executor comum para comandos nativos de leitura, com caminho absoluto, argumentos estruturados, ambiente controlado, stdin fechado, prazo por consulta e limites de stdout/stderr. As duas saídas devem ser drenadas sem deadlock. Timeout, excesso de saída, erro de decodificação e falha do processo são resultados explícitos: não produzem um snapshot vazio de sucesso. O executor deve recolher o processo e tratar descendentes que mantenham pipes abertos. Os testes usam subprocessos controlados que travam, excedem limites e encerram com erro; consultas reais continuam necessárias para comprovar suporte do provider.
+
+Essa primeira fatia não altera a duração do lock SQLite. Ela torna finito o trabalho de leitura já feito sob a reserva de escrita e deve provar que uma fonte interrompida preserva sua última observação. O cancelamento automático por prazo é restrito a consultas declaradas como leitura; não é a política de execução de transações mutáveis.
+
+**Concorrência do scan — UNI-008.** A reserva longa atual é deliberada: impede que um scan antigo publique suas observações depois de um scan mais recente. Se as consultas forem retiradas de dentro da transação, a solução deve usar gerações/reservas e rejeição de resultados obsoletos, ou outra estratégia com a mesma propriedade demonstrada. Testar dois scans sobrepostos, fonte lenta, fonte com falha, writer concorrente e interrupção entre coleta e commit. Encurtar o lock sem essa prova é uma regressão, mesmo que melhore um benchmark isolado.
+
+## Planejamento tipado e execução — UNI-013
+
+O trait atual de provider contém descoberta e declaração de capabilities. Os contratos seguintes são propostos para sua evolução; ainda não existem métodos de instalação, atualização ou remoção.
+
+| Contrato proposto | Conteúdo mínimo e finalidade |
+| --- | --- |
+| Intenção | Tipo de operação, alvo solicitado, escopo e preferências explícitas. Não contém shell, flags arbitrárias nem comandos fornecidos pelo catálogo. |
+| Alvo | Provider, escopo, identificador/localizador nativo e instância da instalação. Conforme o backend, inclui ref, arquitetura, branch, origem, instalação Flatpak e UID proprietário. O ID AppStream agrupa aplicativos e não substitui esse endereço. |
+| Plano | ID opaco, versão do contrato, ações com IDs estáveis, pré-condições, impacto em dependências e dados, origem dos artefatos, necessidade de autorização, limites de cancelamento e recuperação. |
+| Validade | Momento de criação, expiração, versão/configuração do provider e referências verificáveis ao estado consultado, repositórios e artefatos selecionados. |
+| Resultado | ID da operação, estados e eventos, ações concluídas/falhas/pendentes, condição observada após execução e próximos passos suportados. |
+
+O provider produz o plano usando o gerenciador nativo. O Unify não implementa outro resolvedor de dependências. A interface apresenta as mudanças efetivas, inclusive dependências, substituições e escopo de sistema. A confirmação do usuário é vinculada ao conteúdo do plano, não somente ao nome do aplicativo.
+
+Antes de executar, o executor valida o chamador, expiração, capacidade, origem e estado atual do alvo. Após adquirir a coordenação necessária e dentro da garantia de exclusão que a interface nativa permitir, revalida as pré-condições. Mudança no plano ou no impacto invalida a confirmação anterior e exige novo plano e confirmação. A autorização Polkit continua sujeita à política e ao chamador reais; um ID de plano não é uma credencial reutilizável.
+
+Planos devem expor limitações de simulação. Uma estimativa não pode ser anunciada como transação exata quando o backend pode resolver algo diferente no momento da execução. Se a interface escolhida não permitir satisfazer uma pré-condição de segurança, a ação permanece indisponível até existir uma implementação que a cumpra.
+
+## Fila, journal e recuperação — UNI-014, UNI-017 e UNI-018
+
+O inventário SQLite conserva observações. Um journal de operações separado registra intenção, plano aprovado, chamador, ações, transições e evidências de execução. O estado de sistema fica sob controle do serviço; o estado de usuário permanece privado ao UID correspondente. O serviço não aceita o banco do usuário como prova de posse, autorização ou resultado.
+
+Estados conceituais: **planejada**, **aguardando autorização**, **em fila**, **executando**, **reconciliando**, **concluída**, **falhou**, **cancelada antes de executar** e **resultado desconhecido**. Uma queda entre o commit nativo e a gravação do resultado pode deixar o journal em estado desconhecido. Nesse caso, uma nova consulta ao gerenciador deve reconciliar o estado; repetir automaticamente a escrita pode duplicar ou alterar uma operação já concluída.
+
+IDs de operação e chaves de idempotência impedem submissões duplicadas dentro de um escopo e chamador definidos. Eles não substituem a leitura do estado real. O journal deve suportar reinício do serviço, reconexão do cliente e consulta de progresso sem depender da vida da janela.
+
+O Unify coordena sua fila, mas respeita os locks do gerenciador nativo e outras ferramentas do sistema. Não remove arquivos de lock arbitrariamente e não trata um lock antigo aparente como prova de que seu proprietário morreu. A política de espera e falha deve ser limitada, visível e específica do backend.
+
+Cancelamento tem semântica por fase. Uma ação ainda na fila pode ser retirada. Uma etapa de download pode oferecer cancelamento se o backend o suportar. Uma transação nativa em commit só pode ser cancelada por um mecanismo e ponto seguro documentados pelo backend. Fechar a GUI ou vencer um prazo de apresentação não autoriza matar o processo, remover locks ou prometer rollback. O executor de consultas da UNI-007 não deve ser aplicado indiscriminadamente a essas escritas.
+
+Não há atomicidade global entre providers. Um conjunto de atualizações pode terminar parcialmente. A resposta deve identificar o que mudou e preservar a possibilidade de continuar ou reconciliar. Compensação e rollback só aparecem como capabilities quando o provider define seu alcance e tem prova de recuperação.
+
+## IPC e autorização — UNI-015 e UNI-016
+
+Definir uma interface D-Bus versionada, com mensagens tipadas, limites de tamanho, erros estáveis e negociação explícita de capacidades. Separar consulta/planejamento, submissão de operação, acompanhamento e pedido de cancelamento. Métodos privilegiados não recebem comandos, flags livres, caminhos de banco privados nem variáveis de ambiente a executar.
+
+O serviço resolve a identidade do chamador por credenciais fornecidas pelo barramento e aplica autorização Polkit à ação e ao escopo. UID informado no payload nunca prevalece sobre a identidade autenticada. Autorizar a manutenção de um aplicativo de usuário não concede acesso a outros usuários nem à instalação de sistema. A confirmação do impacto e a autorização de privilégios são controles distintos.
+
+Testes em VM com D-Bus e Polkit reais devem cobrir autorização concedida, negada, cancelada e expirada; chamador desconectado; usuário diferente; plano alterado; mensagens inválidas; reinício durante operação e indisponibilidade do agente de autenticação. O serviço deve falhar de maneira compreensível sem instruir o usuário a iniciar a GUI como root. A unidade systemd deve usar somente os privilégios e acessos que os providers efetivamente necessitam.
+
+## Semântica dos providers prioritários
+
+### Pacman — UNI-019 e UNI-020
+
+Busca de catálogo e informação de pacotes disponíveis são capacidades diferentes da busca no inventário atual. Origem, versão, arquitetura, dependências e resolução são fornecidas pelo Pacman ou por sua interface nativa escolhida e registrada em decisão técnica.
+
+No Link-OS, a atualização da base Arch corresponde a uma atualização completa do sistema. O Unify não oferece uma sequência que sincroniza bancos novos e depois apresenta uma atualização parcial como operação suportada. Instalações, remoções e atualizações devem mostrar o plano efetivamente resolvido e respeitar assinaturas, configuração de repositórios e locks do Pacman. Hooks e falhas de instalação não recebem uma promessa genérica de rollback; o estado final é reconciliado pela base nativa.
+
+AUR fica fora das operações habilitadas até ter escopo, modelo de confiança, processo de build e critérios de validação próprios. Um pacote estrangeiro encontrado no inventário não implica suporte a sua reconstrução ou atualização.
+
+### Flatpak — UNI-021
+
+Endereçar a ref completa, arquitetura, branch, remoto e instalação de destino. Usuário e sistema são escopos diferentes, com autorização distinta. Instalações nomeadas só entram na capability quando seu identificador e testes forem suportados; não escolher silenciosamente a instalação padrão para um alvo desconhecido.
+
+Instalação, atualização e remoção delegam ao Flatpak, incluindo resolução de runtimes e dependências. Alterar ou adicionar remotos é uma mudança explícita de configuração e confiança. O plano deve conservar a origem escolhida e revelar alterações relevantes de permissões quando disponíveis. Remoção preserva dados do usuário por padrão; qualquer exclusão de dados é uma ação separada, claramente selecionada e testada.
+
+### Outras distribuições e importações — UNI-025
+
+APT, DNF, Zypper e Snap preservam seus modelos nativos; detecção ou parser validado não habilita escrita. Sistemas imutáveis, rpm-ostree e bootc não recebem ações de gerenciadores mutáveis só porque ferramentas compatíveis estão instaladas. Enquanto não existir um contrato específico validado, as capacidades incompatíveis ficam indisponíveis com motivo.
+
+Importar um arquivo de pacote exige identificar formato, arquitetura, provider, origem e alcance da operação. Inspecionar metadados não deve executar scripts do pacote. A instalação, quando suportada, passa pelo gerenciador nativo e sua autorização; não extrair conteúdo diretamente sobre o sistema para simular uma instalação. Arquivos genéricos ou formatos desconhecidos não ganham um instalador implícito.
+
+## Registro declarativo e confiança — UNI-022 e UNI-023
+
+O registro futuro usa esquema versionado com identidade, origens autorizadas, formato, arquitetura, compatibilidade, versões e verificadores. Não contém shell, comandos pós-instalação arbitrários nem templates de argumentos privilegiados. Cada referência aponta a uma operação suportada por um provider.
+
+A política de confiança deve definir raízes e chaves aceitas, escopo das assinaturas, rotação, revogação, expiração e proteção contra reintrodução de metadados antigos. Um checksum confere bytes; sua autenticidade depende da origem confiável do valor. Assinatura de metadados, assinatura de artefato, identidade AppStream e posse da instalação são evidências diferentes e devem permanecer separadas no modelo.
+
+Downloads e redirecionamentos devem respeitar a política de origens, HTTPS e limites de conteúdo. Metadados vencidos, revogados ou não verificáveis bloqueiam as novas operações que dependem deles, mantendo o inventário legível e um motivo explícito. Cache e funcionamento offline precisam de validade documentada; indisponibilidade da rede não autoriza ignorar expiração ou assinatura.
+
+## AppImages gerenciadas — UNI-026 e UNI-027
+
+Preservar a descoberta passiva existente. Um arquivo encontrado permanece externo até uma importação explícita produzir um registro de gestão verificável. O manifesto de posse deve distinguir raiz gerenciada, UID, caminho/localizador exato, versão, digest, origem e lançadores criados pelo Unify. Uma correspondência AppStream ou um nome de arquivo não comprova posse.
+
+A importação valida tipo, formato, tamanho, arquitetura e política de integridade/procedência sem executar a AppImage. Usar o localizador que conserva os bytes originais do caminho; o caminho UTF-8 de exibição não é uma autoridade para operações em arquivos. Symlinks, travessia de caminhos, arquivos especiais, mudanças concorrentes e substituição do arquivo após inspeção precisam de testes próprios.
+
+Atualizações usam staging em localização controlada, verificação antes de ativar e troca atômica somente quando as condições do sistema de arquivos a garantirem. Journal, sincronização dos arquivos/diretórios e reconciliação devem permitir determinar qual versão foi ativada depois de uma interrupção. Se versões antigas forem mantidas para rollback, a política de retenção e o alcance da restauração devem ser explícitos; dados pessoais não são revertidos implicitamente.
+
+Remover uma AppImage gerenciada afeta apenas os arquivos e lançadores cuja posse foi comprovada, com a seleção aprovada. Arquivos descobertos, modificados externamente ou de outro UID exigem reconciliação; não usar correspondência de nome para eliminá-los.
+
+## Diagnóstico, CLI e GUI — UNI-028 a UNI-030
+
+O `doctor` atual verifica apenas o SQLite. Diagnóstico e reparo de instalações serão capacidades próprias por provider, com ações tipadas, impacto, autorização e verificação posterior. Não há comando universal de reparo que remova arquivos ou reconstrua estado sem evidência do gerenciador.
+
+A CLI deve disponibilizar cada operação somente depois de seu contrato funcionar. A GUI Rust com GTK4/libadwaita usa esses mesmos contratos, permanece sem elevação e mostra origem, escopo, estado observado e consequências da seleção. Ações indisponíveis têm motivo; nenhuma tela simula sucesso de uma operação ainda não implementada.
+
+Desconexão da GUI preserva operações em andamento e permite reconexão por ID. O progresso diferencia etapas reais de uma percentagem estimada, e resultados parciais não são apresentados como sucesso completo. A revisão de segurança UNI-044 e a matriz de falhas UNI-018 precisam exercitar o caminho real da seleção até a reconciliação final antes de liberar operações para o perfil Link-OS.
