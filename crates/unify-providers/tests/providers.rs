@@ -74,3 +74,28 @@ fn appimage_signature_ignores_symlinks_and_filename_only_matches() {
     assert_eq!(inventory.len(), 1);
     assert!(inventory[0].locator.ends_with("Editor.AppImage"));
 }
+
+#[test]
+fn zypper_xml_records_only_installed_packages_and_keeps_edition_arch_origin() {
+    let packages = unify_providers::parse_zypper(include_str!("fixtures/zypper.xml")).unwrap();
+    assert_eq!(packages.len(), 2);
+    assert_eq!(packages[0].native_id, "bash");
+    assert_eq!(packages[0].version.as_deref(), Some("5.2.37-20.1"));
+    assert_eq!(packages[0].architecture.as_deref(), Some("x86_64"));
+    assert_eq!(packages[0].origin.as_deref(), Some("(System Packages)"));
+    assert_eq!(packages[1].native_id, "kernel-default");
+    assert!(unify_providers::parse_zypper(
+        "<search-result><solvable status=\"installed\"/></search-result>"
+    )
+    .is_err());
+}
+
+#[test]
+fn detects_opensuse_and_sles_as_zypper_hosts() {
+    assert_eq!(
+        Distribution::parse("ID=\"opensuse-tumbleweed\"\n"),
+        Distribution::OpenSuse
+    );
+    assert_eq!(Distribution::parse("ID=\"sles\"\n"), Distribution::OpenSuse);
+    assert_eq!(Distribution::OpenSuse.provider(), Some(ProviderId::Zypper));
+}

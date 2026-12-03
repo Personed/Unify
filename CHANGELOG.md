@@ -4,4 +4,5 @@
 - Initial read-only Linux inventory foundation added in c326a10.
 - SQLite now rejects symlinked or untrusted writable parent directories before opening the inventory.
 - Added local search across application names, IDs, and installation identifiers.
+- Added read-only Zypper inventory parsing and openSUSE/SLES distribution detection, including an openSUSE Leap 16 CI job.
 - v1.0 work remains in progress.

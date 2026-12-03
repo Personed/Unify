@@ -579,6 +579,7 @@ name = "unify-providers"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "roxmltree",
  "rustix",
  "serde",
  "tempfile",

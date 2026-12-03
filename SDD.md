@@ -2,7 +2,7 @@
 
 ## Modelo e resolução
 
-`Application` reúne um ID, um nome de exibição e a evidência de resolução. `Installation` guarda provider e escopo, ID nativo, localizador, versão, arquitetura, origem e caminho, conforme informados pela fonte. O registro observado conserva o timestamp Unix e a evidência daquela instalação. O localizador do dpkg é `pacote:arquitetura`. O RPM conserva o NEVRA para distinguir instalações simultâneas. O Pacman usa o nome do pacote. O Flatpak usa a ref completa por escopo. O AppImage usa o caminho absoluto canonizado na raiz e codificado byte a byte.
+`Application` reúne um ID, um nome de exibição e a evidência de resolução. `Installation` guarda provider e escopo, ID nativo, localizador, versão, arquitetura, origem e caminho, conforme informados pela fonte. O registro observado conserva o timestamp Unix e a evidência daquela instalação. O localizador do dpkg é `pacote:arquitetura`. O RPM conserva o NEVRA para distinguir instalações simultâneas. Zypper registra edição, arquitetura e repositório. O Pacman usa o nome do pacote. O Flatpak usa a ref completa por escopo. O AppImage usa o caminho absoluto canonizado na raiz e codificado byte a byte.
 
 A resolução usa primeiro um manifesto TOML exato por fonte e `native_id`. A seguir usa o ID da ref de aplicativo Flatpak ou um vínculo inequívoco entre o nome do pacote e o componente no AppStream. IDs preservam maiúsculas, minúsculas e possíveis sufixos `.desktop`. Sem evidência inequívoca, o ID é `native:<provider>:<escopo>:<localizador>`. O nome sozinho é dado de exibição. Um manifesto com entradas conflitantes é rejeitado antes de atualizar o inventário.
 
@@ -15,6 +15,7 @@ Os metadados padrão vêm de `metainfo`, catálogos `swcatalog` e diretórios le
 | APT | `dpkg-query --show` com formato tabulado e estado instalado |
 | DNF | `rpm --query --all` com campos NEVRA na base que o DNF usa |
 | Pacman | `pacman --query --color never` |
+| Zypper | `zypper --xmlout search --details --type package --installed-only`, sem refresh |
 | Flatpak | `flatpak list --app` com ref, versão e origem, uma consulta por escopo |
 | AppImage | Diretórios configurados, sem recursão. Cabeçalho ELF e assinatura AppImage tipo 1 ou 2 |
 
@@ -30,4 +31,4 @@ O scan adquire a reserva de escrita antes das consultas, durante até 10 segundo
 
 ## Semântica da CLI
 
-`scan` retorna código 1 para falhas de fontes ou erros fatais. Flatpak ausente é reportado como indisponível. `list` pode retornar uma lista vazia. `info` exige um ID exato e retorna 1 para ID desconhecido. Os comandos aceitam `--json`.
+`scan` retorna código 1 para falhas de fontes ou erros fatais. Flatpak ausente é reportado como indisponível. `list` pode retornar uma lista vazia. `info` exige um ID exato e retorna 1 para ID desconhecido. `search` procura por substring sem diferenciar maiúsculas em nome, ID, pacote, localizador e origem das instalações locais. Os comandos aceitam `--json`.

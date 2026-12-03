@@ -14,6 +14,9 @@ case "$distro" in
     arch)
         pacman -Syu --noconfirm --needed base-devel ca-certificates curl dbus flatpak python
         ;;
+    opensuse)
+        zypper --non-interactive --gpg-auto-import-keys install -y gcc make curl ca-certificates dbus-1 flatpak python3 shadow util-linux
+        ;;
     *)
         exit 2
         ;;

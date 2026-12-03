@@ -8,6 +8,7 @@ case "$distro" in
     ubuntu) provider=apt ; version=$(dpkg-query -W -f='${Version}' bash) ;;
     fedora) provider=dnf ; version=$(rpm -q --qf '%{VERSION}-%{RELEASE}' bash) ;;
     arch) provider=pacman ; version=$(pacman -Q bash | cut -d ' ' -f 2) ;;
+    opensuse) provider=zypper ; version=$(rpm -q --qf '%{VERSION}-%{RELEASE}' bash) ;;
     *) exit 2 ;;
 esac
 

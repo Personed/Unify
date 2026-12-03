@@ -10,6 +10,7 @@ pub enum Distribution {
     Ubuntu,
     Debian,
     Arch,
+    OpenSuse,
     Other,
 }
 
@@ -53,6 +54,13 @@ impl Distribution {
                 "ubuntu" => Some(Self::Ubuntu),
                 "debian" => Some(Self::Debian),
                 "arch" => Some(Self::Arch),
+                "opensuse"
+                | "opensuse-leap"
+                | "opensuse-tumbleweed"
+                | "opensuse-microos"
+                | "sles"
+                | "sled"
+                | "suse" => Some(Self::OpenSuse),
                 _ => None,
             })
             .unwrap_or(Self::Other)
@@ -63,6 +71,7 @@ impl Distribution {
             Self::Fedora => Some(ProviderId::Dnf),
             Self::Ubuntu | Self::Debian => Some(ProviderId::Apt),
             Self::Arch => Some(ProviderId::Pacman),
+            Self::OpenSuse => Some(ProviderId::Zypper),
             Self::Other => None,
         }
     }

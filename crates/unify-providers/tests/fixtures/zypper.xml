@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<stream>
+  <search-result version="0.0">
+    <solvable-list>
+      <solvable status="installed" name="bash" kind="package" edition="5.2.37-20.1" arch="x86_64" repository="(System Packages)"/>
+      <solvable status="installed" name="kernel-default" kind="package" edition="6.4.0-150600.23.38.1" arch="x86_64" repository="(System Packages)"/>
+      <solvable status="not-installed" name="other-package" kind="package" edition="1.0" arch="x86_64" repository="repo-oss"/>
+      <solvable status="installed" name="product-package" kind="product" edition="15.6-0" arch="x86_64" repository="(System Packages)"/>
+    </solvable-list>
+  </search-result>
+</stream>

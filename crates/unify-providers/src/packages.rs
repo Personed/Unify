@@ -21,6 +21,7 @@ impl NativeQuery {
             ProviderId::Apt => "/usr/bin/dpkg-query",
             ProviderId::Dnf => "/usr/bin/rpm",
             ProviderId::Pacman => "/usr/bin/pacman",
+            ProviderId::Zypper => "/usr/bin/zypper",
             ProviderId::Flatpak => "/usr/bin/flatpak",
             ProviderId::AppImage => "",
         }

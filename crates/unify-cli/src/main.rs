@@ -13,7 +13,7 @@ use std::{
 };
 use unify_core::{IdentityIndex, Provider, ProviderId, Scope, Source};
 use unify_inventory::{InstalledApplication, Inventory};
-use unify_providers::{AppImages, Distribution, NativeQuery};
+use unify_providers::{AppImages, Distribution, NativeQuery, ZypperQuery};
 
 #[derive(Parser)]
 #[command(
@@ -218,7 +218,14 @@ fn scan(
     let distribution = Distribution::detect()?;
     let mut providers: Vec<Box<dyn Provider>> = Vec::new();
     if let Some(native) = distribution.provider() {
-        providers.push(Box::new(NativeQuery::new(native, Scope::System)));
+        if native == ProviderId::Zypper {
+            let zypper = ZypperQuery;
+            if zypper.available() {
+                providers.push(Box::new(zypper));
+            }
+        } else {
+            providers.push(Box::new(NativeQuery::new(native, Scope::System)));
+        }
     }
     let mut unavailable = Vec::new();
     for scope in [Scope::User, Scope::System] {
