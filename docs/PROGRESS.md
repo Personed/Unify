@@ -1,6 +1,6 @@
 # Unify Progress
 
-Review date: 2026-12-03. This revision includes the work based on `fa459a3` and the desktop-entry discovery milestone.
+Review date: 2026-12-03. This revision includes `66cddca` and the identity trust-class migration milestone in the current working tree.
 
 ## Implemented with evidence
 - Rust workspace with core, providers, inventory, and CLI.
@@ -19,11 +19,12 @@ Review date: 2026-12-03. This revision includes the work based on `fa459a3` and 
 - The read-only desktop-entry provider scans user and system XDG application directories, preserves each path as a separate local identity, and records the display name without treating the entry as proof of package ownership.
 - Desktop-entry traversal skips symlinks and special files and enforces per-file, tree, entry-count, and aggregate byte limits. Fixtures cover malformed, hidden, oversized, nested, and symlinked entries.
 - The CLI integration test scans user and system launcher fixtures and proves an `Exec` command is not run. A real Debian host scan found 53 system entries and 0 user entries.
-- Full fmt, all-features clippy, 33 locked all-features tests, and release build pass with desktop-entry discovery in the working tree.
+- Identity trust is persisted per installation as `unverified`, `provider_reported`, `catalog_matched`, or `explicit_mapping`. SQLite migration 0002 backfills existing rows from their stored evidence; tests cover legacy migration and each evidence class.
+- Full fmt, all-features clippy, 35 locked all-features tests, and release build pass with desktop-entry discovery and trust classes in the working tree.
 
 ## Partial
 - Native queries verified in base images. Full Fedora and Arch dependency provisioning has not been verified in this environment.
-- CI run `fa459a3` passed on Ubuntu, Fedora, Arch, and openSUSE. The Flatpak install fixture runs on Ubuntu; native inventory smoke runs on the other matrix entries. This desktop-entry change still needs its own CI run.
+- CI run `66cddca` passed on Ubuntu, Fedora, Arch, and openSUSE, including the desktop-entry milestone. The trust-class migration added after that commit still needs its own CI run. The Flatpak install fixture runs on Ubuntu; native inventory smoke runs on the other matrix entries.
 - AppStream reads local and explicit catalogs. There is no signed source registry.
 - The provider API now explicitly declares discovery, search, information, update checks, install, update, remove, diagnosis, repair, rollback, and integrity. Existing providers mark unsupported operations Unsupported. `unify providers` exposes this contract to users.
 - Local search by app name, identity, source, and native locator is implemented. It searches the saved inventory, not a remote catalog.
@@ -36,4 +37,4 @@ Review date: 2026-12-03. This revision includes the work based on `fa459a3` and 
 See docs/superpowers/plans/2026-12-03-unify-v1.md. No install, update, import, repair, removal, daemon, or UI feature is ready for users.
 
 ## Next action
-Persist identity provenance and trust, then add exact, non-heuristic AppStream reconciliation for desktop entries. Keep launcher evidence distinct from verified package ownership.
+Add exact, non-heuristic AppStream reconciliation for desktop entries and safe vendor metadata, then expand manual-install discovery. Keep launcher evidence distinct from verified package ownership.

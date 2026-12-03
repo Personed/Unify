@@ -6,6 +6,8 @@
 
 A resolução usa primeiro um manifesto TOML exato por fonte e `native_id`. A seguir usa o ID da ref de aplicativo Flatpak ou um vínculo inequívoco entre o nome do pacote e o componente no AppStream. IDs preservam maiúsculas, minúsculas e possíveis sufixos `.desktop`. Sem evidência inequívoca, o ID é `native:<provider>:<escopo>:<localizador>`. O nome sozinho é dado de exibição. Um manifesto com entradas conflitantes é rejeitado antes de atualizar o inventário.
 
+Cada identidade também registra uma classe de confiança por instalação: `unverified` para identidade local sem vínculo canônico, `provider_reported` para ID declarado pelo provider, `catalog_matched` para vínculo exato com AppStream e `explicit_mapping` para vínculo exato no manifesto local. A classe é armazenada no JSON da aplicação dentro do snapshot SQLite; a migration 0002 preenche registros antigos a partir da evidência já persistida. As classes documentam o canal da evidência e não certificam assinatura, procedência ou autenticidade.
+
 Os metadados padrão vêm de `metainfo`, catálogos `swcatalog` e diretórios legados `app-info`. Os leitores suportam XML e DEP-11 YAML com gzip, com limite de 64 MiB descompactados por arquivo. Catálogos explícitos precedem os padrão para nomes. Todos os vínculos exatos participam da detecção de conflitos por pacote. Erros em catálogos padrão são avisos. Erros em entradas explícitas abortam a varredura.
 
 ## Consultas

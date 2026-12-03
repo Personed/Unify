@@ -28,6 +28,8 @@ Por padrão, a busca de AppImages examina o primeiro nível de `~/Applications`,
 
 O scan também lê lançadores `.desktop` em `XDG_DATA_HOME/applications` e em cada `XDG_DATA_DIRS/applications`. Ele percorre diretórios sem seguir links simbólicos e nunca executa nem resolve `Exec` ou `TryExec`. Um lançador é evidência local de descoberta, não prova de que o aplicativo está instalado ou de qual origem o instalou; cada caminho mantém uma identidade local separada. Essa descoberta não habilita instalação ou remoção.
 
+`info --json` e `list --json` incluem a evidência e a classe de confiança de cada identidade. `unverified` indica identidade somente local, `provider_reported` uma identidade informada pelo provider, `catalog_matched` um vínculo exato no AppStream local e `explicit_mapping` um vínculo exato fornecido por manifesto. Essas classes descrevem a origem do vínculo; não atestam assinatura ou autenticidade do fornecedor.
+
 ### Manifesto de identidade
 
 Todos os mapeamentos vinculam um provedor e um escopo a um `native_id` exato. Obtenha esse valor com `unify info --json`. Um AppImage usa o caminho absoluto observado com codificação de percentuais para bytes fora do conjunto ASCII seguro.

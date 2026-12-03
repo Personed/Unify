@@ -13,4 +13,5 @@
 - Added a read-only `unify doctor` command for SQLite integrity and inventory state.
 - Added a reproducible SQLite storage and RSS profiling example for synthetic inventories.
 - Added bounded, read-only XDG desktop-entry discovery for user and system scopes; launcher commands are never executed.
+- Added persisted per-installation identity trust classes and a SQLite migration that backfills them from existing identity evidence.
 - v1.0 work remains in progress.

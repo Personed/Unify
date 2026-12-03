@@ -1,4 +1,6 @@
-use unify_core::{appstream_id, fallback_id, IdentityIndex, Installation, ProviderId, Scope};
+use unify_core::{
+    appstream_id, fallback_id, IdentityIndex, IdentityTrust, Installation, ProviderId, Scope,
+};
 
 #[test]
 fn ambiguity_keeps_installation_local_until_an_exact_manifest_maps_it() {
@@ -6,7 +8,9 @@ fn ambiguity_keeps_installation_local_until_an_exact_manifest_maps_it() {
     index.add_package("editor", "org.example.Editor", Some("Editor"));
     index.add_package("editor", "org.example.Other", None);
     let install = Installation::new(ProviderId::Apt, Scope::System, "editor", "editor:amd64");
-    assert_eq!(index.resolve(&install).id, fallback_id(&install));
+    let unresolved = index.resolve(&install);
+    assert_eq!(unresolved.id, fallback_id(&install));
+    assert_eq!(unresolved.identity_trust, IdentityTrust::Unverified);
     index
         .load_manifest(
             r#"
@@ -18,7 +22,9 @@ appstream_id = "org.example.Editor"
 "#,
         )
         .unwrap();
-    assert_eq!(index.resolve(&install).id, "appstream:org.example.Editor");
+    let mapped = index.resolve(&install);
+    assert_eq!(mapped.id, "appstream:org.example.Editor");
+    assert_eq!(mapped.identity_trust, IdentityTrust::ExplicitMapping);
 }
 
 #[test]
@@ -34,6 +40,33 @@ fn appstream_package_identity_applies_to_zypper_installations() {
     assert_eq!(
         application.evidence,
         unify_core::IdentityEvidence::AppStreamPackage
+    );
+    assert_eq!(application.identity_trust, IdentityTrust::CatalogMatched);
+}
+
+#[test]
+fn flatpak_identity_is_provider_reported_and_desktop_entry_stays_unverified() {
+    let index = IdentityIndex::default();
+    let flatpak = Installation::new(
+        ProviderId::Flatpak,
+        Scope::User,
+        "org.example.Editor",
+        "app/org.example.Editor/x86_64/stable",
+    );
+    assert_eq!(
+        index.resolve(&flatpak).identity_trust,
+        IdentityTrust::ProviderReported
+    );
+
+    let desktop = Installation::new(
+        ProviderId::DesktopEntry,
+        Scope::User,
+        "/home/test/.local/share/applications/editor.desktop",
+        "/home/test/.local/share/applications/editor.desktop",
+    );
+    assert_eq!(
+        index.resolve(&desktop).identity_trust,
+        IdentityTrust::Unverified
     );
 }
 

@@ -470,11 +470,12 @@ fn print_info(out: &mut impl Write, app: &InstalledApplication) -> Result<()> {
         let install = &row.installation;
         writeln!(
             out,
-            "  {}  {}  versão {}  evidência {:?}  observada em {} (Unix)",
+            "  {}  {}  versão {}  evidência {:?}  confiança da identidade {}  observada em {} (Unix)",
             install.source.key(),
             printable(&install.locator),
             printable(install.version.as_deref().unwrap_or("desconhecida")),
             row.identity_evidence,
+            row.identity_trust.as_str(),
             row.last_seen
         )?;
         if let Some(origin) = &install.origin {

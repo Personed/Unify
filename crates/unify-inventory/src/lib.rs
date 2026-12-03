@@ -15,9 +15,12 @@ use std::{
     path::{Component, Path, PathBuf},
     time::Duration,
 };
-use unify_core::{Application, IdentityEvidence, Installation, Source};
+use unify_core::{Application, IdentityEvidence, IdentityTrust, Installation, Source};
 
-const MIGRATIONS: &[&str] = &[include_str!("../migrations/0001_inventory.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/0001_inventory.sql"),
+    include_str!("../migrations/0002_identity_trust.sql"),
+];
 
 pub struct Inventory {
     conn: Connection,
@@ -33,6 +36,7 @@ pub struct InstalledApplication {
 pub struct ObservedInstallation {
     pub installation: Installation,
     pub identity_evidence: IdentityEvidence,
+    pub identity_trust: IdentityTrust,
     pub last_seen: u64,
 }
 
@@ -156,6 +160,7 @@ impl Inventory {
             let install = ObservedInstallation {
                 installation: serde_json::from_str(&row.get::<_, String>(1)?)?,
                 identity_evidence: app.evidence.clone(),
+                identity_trust: app.identity_trust,
                 last_seen: row.get(2)?,
             };
             let entry =

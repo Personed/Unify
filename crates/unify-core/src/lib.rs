@@ -108,11 +108,34 @@ pub enum IdentityEvidence {
     NativeInstallation,
 }
 
+#[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IdentityTrust {
+    #[default]
+    Unverified,
+    ProviderReported,
+    CatalogMatched,
+    ExplicitMapping,
+}
+
+impl IdentityTrust {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Unverified => "unverified",
+            Self::ProviderReported => "provider_reported",
+            Self::CatalogMatched => "catalog_matched",
+            Self::ExplicitMapping => "explicit_mapping",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
 pub struct Application {
     pub id: String,
     pub name: String,
     pub evidence: IdentityEvidence,
+    #[serde(default)]
+    pub identity_trust: IdentityTrust,
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize)]

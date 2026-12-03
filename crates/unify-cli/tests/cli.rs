@@ -217,7 +217,7 @@ fn doctor_reports_real_sqlite_integrity_and_inventory_counts() {
         String::from_utf8_lossy(&output.stderr)
     );
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(report["schema_version"], 1);
+    assert_eq!(report["schema_version"], 2);
     assert_eq!(report["integrity_check"], serde_json::json!(["ok"]));
     assert_eq!(report["source_count"], 0);
     assert_eq!(report["installation_count"], 0);
@@ -294,6 +294,7 @@ fn scan_records_desktop_entries_without_executing_exec() {
         app["installations"][0]["identity_evidence"],
         "desktop_entry"
     );
+    assert_eq!(app["installations"][0]["identity_trust"], "unverified");
     assert_eq!(
         app["installations"][0]["installation"]["source"],
         serde_json::json!({"provider": "desktop_entry", "scope": "user"})
@@ -316,4 +317,15 @@ fn scan_records_desktop_entries_without_executing_exec() {
         system_app["installations"][0]["installation"]["source"],
         serde_json::json!({"provider": "desktop_entry", "scope": "system"})
     );
+
+    let info = isolated_unify(&temp)
+        .arg("--db")
+        .arg(&database)
+        .arg("info")
+        .arg(app["application"]["id"].as_str().unwrap())
+        .env("HOME", &home)
+        .output()
+        .unwrap();
+    assert!(info.status.success());
+    assert!(String::from_utf8_lossy(&info.stdout).contains("confiança da identidade unverified"));
 }

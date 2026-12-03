@@ -1,4 +1,6 @@
-use crate::{Application, IdentityEvidence, Installation, ProviderId, Scope, Source};
+use crate::{
+    Application, IdentityEvidence, IdentityTrust, Installation, ProviderId, Scope, Source,
+};
 use anyhow::{bail, ensure, Context, Result};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -81,15 +83,31 @@ impl IdentityIndex {
         let mapped = self
             .manifest
             .get(&(install.source, install.native_id.clone()));
-        let (id, evidence) = if let Some(id) = mapped {
-            (id.clone(), IdentityEvidence::Manifest)
+        let (id, evidence, identity_trust) = if let Some(id) = mapped {
+            (
+                id.clone(),
+                IdentityEvidence::Manifest,
+                IdentityTrust::ExplicitMapping,
+            )
         } else if install.source.provider == ProviderId::Flatpak {
             match appstream_id(&install.native_id) {
-                Some(id) => (id, IdentityEvidence::FlatpakApplicationRef),
-                None => (fallback_id(install), IdentityEvidence::NativeInstallation),
+                Some(id) => (
+                    id,
+                    IdentityEvidence::FlatpakApplicationRef,
+                    IdentityTrust::ProviderReported,
+                ),
+                None => (
+                    fallback_id(install),
+                    IdentityEvidence::NativeInstallation,
+                    IdentityTrust::Unverified,
+                ),
             }
         } else if install.source.provider == ProviderId::DesktopEntry {
-            (fallback_id(install), IdentityEvidence::DesktopEntry)
+            (
+                fallback_id(install),
+                IdentityEvidence::DesktopEntry,
+                IdentityTrust::Unverified,
+            )
         } else if matches!(
             install.source.provider,
             ProviderId::Apt | ProviderId::Dnf | ProviderId::Pacman | ProviderId::Zypper
@@ -98,11 +116,20 @@ impl IdentityIndex {
                 Some(ids) if ids.len() == 1 => (
                     ids.first().expect("conjunto com uma entrada").clone(),
                     IdentityEvidence::AppStreamPackage,
+                    IdentityTrust::CatalogMatched,
                 ),
-                _ => (fallback_id(install), IdentityEvidence::NativeInstallation),
+                _ => (
+                    fallback_id(install),
+                    IdentityEvidence::NativeInstallation,
+                    IdentityTrust::Unverified,
+                ),
             }
         } else {
-            (fallback_id(install), IdentityEvidence::NativeInstallation)
+            (
+                fallback_id(install),
+                IdentityEvidence::NativeInstallation,
+                IdentityTrust::Unverified,
+            )
         };
 
         let default_name = install
@@ -123,6 +150,7 @@ impl IdentityIndex {
                 .map_or_else(|| default_name.into(), String::clone),
             id,
             evidence,
+            identity_trust,
         }
     }
 }

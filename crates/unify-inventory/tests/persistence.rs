@@ -57,12 +57,64 @@ fn refuses_a_schema_newer_than_this_binary() {
 }
 
 #[test]
+fn migration_backfills_identity_trust_from_legacy_persisted_evidence() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("inventory.sqlite3");
+    let connection = rusqlite::Connection::open(&path).unwrap();
+    connection
+        .execute_batch(include_str!("../migrations/0001_inventory.sql"))
+        .unwrap();
+    let source = Source::new(ProviderId::Apt, Scope::System);
+    let install = Installation::new(ProviderId::Apt, Scope::System, "editor", "editor:amd64");
+    connection
+        .execute(
+            "INSERT INTO inventory_installations
+             (installation_key, source_key, app_id, application, installation, last_seen)
+             VALUES (?1, ?2, ?3, ?4, ?5, 10)",
+            rusqlite::params![
+                install.key(),
+                source.key(),
+                "appstream:org.example.Editor",
+                r#"{"id":"appstream:org.example.Editor","name":"Editor","evidence":"app_stream_package"}"#,
+                serde_json::to_string(&install).unwrap(),
+            ],
+        )
+        .unwrap();
+    connection.pragma_update(None, "user_version", 1).unwrap();
+    drop(connection);
+    std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
+
+    let db = Inventory::open(&path).unwrap();
+    let app = db.info("appstream:org.example.Editor").unwrap().unwrap();
+    assert_eq!(db.diagnostics().unwrap().schema_version, 2);
+    assert_eq!(
+        app.application.identity_trust,
+        unify_core::IdentityTrust::CatalogMatched
+    );
+    assert_eq!(
+        app.installations[0].identity_trust,
+        unify_core::IdentityTrust::CatalogMatched
+    );
+
+    let connection = rusqlite::Connection::open(&path).unwrap();
+    let stored: String = connection
+        .query_row(
+            "SELECT application FROM inventory_installations WHERE app_id = ?1",
+            ["appstream:org.example.Editor"],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let stored: serde_json::Value = serde_json::from_str(&stored).unwrap();
+    assert_eq!(stored["identity_trust"], "catalog_matched");
+}
+
+#[test]
 fn diagnostics_report_an_empty_inventory_without_modifying_it() {
     let dir = tempfile::tempdir().unwrap();
     let db = Inventory::open(&dir.path().join("inventory.sqlite3")).unwrap();
 
     let diagnostics = db.diagnostics().unwrap();
-    assert_eq!(diagnostics.schema_version, 1);
+    assert_eq!(diagnostics.schema_version, 2);
     assert_eq!(diagnostics.integrity_check, ["ok"]);
     assert!(diagnostics.page_count > 0);
     assert!(diagnostics.page_size > 0);
@@ -71,7 +123,7 @@ fn diagnostics_report_an_empty_inventory_without_modifying_it() {
     assert_eq!(diagnostics, db.diagnostics().unwrap());
 
     let json = serde_json::to_value(diagnostics).unwrap();
-    assert_eq!(json["schema_version"], 1);
+    assert_eq!(json["schema_version"], 2);
     assert_eq!(json["integrity_check"][0], "ok");
     assert_eq!(json["source_count"], 0);
     assert_eq!(json["installation_count"], 0);
@@ -94,7 +146,7 @@ fn diagnostics_count_sources_and_installations_in_a_populated_inventory() {
     snapshot.commit().unwrap();
 
     let diagnostics = db.diagnostics().unwrap();
-    assert_eq!(diagnostics.schema_version, 1);
+    assert_eq!(diagnostics.schema_version, 2);
     assert_eq!(diagnostics.integrity_check, ["ok"]);
     assert!(diagnostics.page_count > 0);
     assert!(diagnostics.page_size > 0);
@@ -148,8 +200,16 @@ fn groups_origins_without_losing_the_installation_specific_evidence() {
         unify_core::IdentityEvidence::AppStreamPackage
     );
     assert_eq!(
+        rows[0].identity_trust,
+        unify_core::IdentityTrust::CatalogMatched
+    );
+    assert_eq!(
         rows[1].identity_evidence,
         unify_core::IdentityEvidence::FlatpakApplicationRef
+    );
+    assert_eq!(
+        rows[1].identity_trust,
+        unify_core::IdentityTrust::ProviderReported
     );
 
     let mut tx = db.begin_scan().unwrap();
