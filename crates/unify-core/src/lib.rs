@@ -1,0 +1,147 @@
+//! Shared identity model and read-only provider boundary.
+mod identity;
+
+pub use identity::{appstream_id, fallback_id, IdentityIndex};
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ProviderId {
+    Dnf,
+    Apt,
+    Pacman,
+    Flatpak,
+    AppImage,
+}
+
+impl ProviderId {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Dnf => "dnf",
+            Self::Apt => "apt",
+            Self::Pacman => "pacman",
+            Self::Flatpak => "flatpak",
+            Self::AppImage => "appimage",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Scope {
+    System,
+    User,
+}
+
+impl Scope {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::System => "system",
+            Self::User => "user",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+pub struct Source {
+    pub provider: ProviderId,
+    pub scope: Scope,
+}
+
+impl Source {
+    pub const fn new(provider: ProviderId, scope: Scope) -> Self {
+        Self { provider, scope }
+    }
+
+    pub fn key(self) -> String {
+        format!("{}:{}", self.provider.as_str(), self.scope.as_str())
+    }
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Installation {
+    pub source: Source,
+    pub native_id: String,
+    pub locator: String,
+    pub version: Option<String>,
+    pub architecture: Option<String>,
+    pub origin: Option<String>,
+    pub path: Option<PathBuf>,
+}
+
+impl Installation {
+    pub fn new(provider: ProviderId, scope: Scope, native_id: &str, locator: &str) -> Self {
+        Self {
+            source: Source::new(provider, scope),
+            native_id: native_id.into(),
+            locator: locator.into(),
+            version: None,
+            architecture: None,
+            origin: None,
+            path: None,
+        }
+    }
+
+    pub fn key(&self) -> String {
+        format!("{}:{}", self.source.key(), self.locator)
+    }
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IdentityEvidence {
+    Manifest,
+    AppStreamPackage,
+    FlatpakApplicationRef,
+    NativeInstallation,
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Application {
+    pub id: String,
+    pub name: String,
+    pub evidence: IdentityEvidence,
+}
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum Operation {
+    Unsupported,
+    Unprivileged,
+    RequiresAuthorization,
+}
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum UpdateSemantics {
+    Unsupported,
+    BestEffort,
+    Transactional,
+}
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub struct Capabilities {
+    pub inventory: bool,
+    pub install: Operation,
+    pub update: Operation,
+    pub repair: Operation,
+    pub remove: Operation,
+    pub update_semantics: UpdateSemantics,
+}
+
+impl Capabilities {
+    pub const READ_ONLY: Self = Self {
+        inventory: true,
+        install: Operation::Unsupported,
+        update: Operation::Unsupported,
+        repair: Operation::Unsupported,
+        remove: Operation::Unsupported,
+        update_semantics: UpdateSemantics::Unsupported,
+    };
+}
+
+/// Each invocation returns a complete snapshot for exactly one source.
+pub trait Provider {
+    fn source(&self) -> Source;
+    fn capabilities(&self) -> Capabilities;
+    fn discover(&self) -> anyhow::Result<Vec<Installation>>;
+}

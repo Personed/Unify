@@ -1,0 +1,171 @@
+use anyhow::{bail, ensure, Context, Result};
+use std::{
+    path::Path,
+    process::{Command, Stdio},
+};
+use unify_core::{Capabilities, Installation, Provider, ProviderId, Scope, Source};
+
+pub struct NativeQuery {
+    source: Source,
+}
+
+impl NativeQuery {
+    pub const fn new(provider: ProviderId, scope: Scope) -> Self {
+        Self {
+            source: Source::new(provider, scope),
+        }
+    }
+
+    fn executable(&self) -> &'static str {
+        match self.source.provider {
+            ProviderId::Apt => "/usr/bin/dpkg-query",
+            ProviderId::Dnf => "/usr/bin/rpm",
+            ProviderId::Pacman => "/usr/bin/pacman",
+            ProviderId::Flatpak => "/usr/bin/flatpak",
+            ProviderId::AppImage => "",
+        }
+    }
+
+    pub fn available(&self) -> bool {
+        Path::new(self.executable()).is_file()
+    }
+
+    fn args(&self) -> Result<&'static [&'static str]> {
+        use ProviderId::*;
+        use Scope::*;
+        match (self.source.provider, self.source.scope) {
+            (Apt, System) => Ok(&[
+                "--show",
+                "--showformat=${Package}\t${Architecture}\t${Version}\t${db:Status-Status}\n",
+            ]),
+            (Dnf, System) => Ok(&[
+                "--query",
+                "--all",
+                "--queryformat",
+                "%{NAME}\t%{ARCH}\t%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\n",
+            ]),
+            (Pacman, System) => Ok(&["--query", "--color", "never"]),
+            (Flatpak, User) => Ok(&["list", "--user", "--app", "--columns=ref,version,origin"]),
+            (Flatpak, System) => Ok(&["list", "--system", "--app", "--columns=ref,version,origin"]),
+            _ => bail!("fonte inválida para consulta nativa"),
+        }
+    }
+}
+
+impl Provider for NativeQuery {
+    fn source(&self) -> Source {
+        self.source
+    }
+
+    fn capabilities(&self) -> Capabilities {
+        Capabilities::READ_ONLY
+    }
+
+    fn discover(&self) -> Result<Vec<Installation>> {
+        let output = Command::new(self.executable())
+            .args(self.args()?)
+            .env("LC_ALL", "C")
+            .env("NO_COLOR", "1")
+            .stdin(Stdio::null())
+            .output()
+            .with_context(|| self.executable())?;
+        ensure!(
+            output.status.success(),
+            "{} saiu com {}: {}",
+            self.executable(),
+            output.status,
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+        let stdout = std::str::from_utf8(&output.stdout).context("saída não está em UTF-8")?;
+        parse_packages(self.source.provider, self.source.scope, stdout)
+    }
+}
+
+pub fn parse_packages(
+    provider: ProviderId,
+    scope: Scope,
+    input: &str,
+) -> Result<Vec<Installation>> {
+    input
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| !line.is_empty())
+        .filter_map(|(number, line)| {
+            parse_row(provider, scope, line)
+                .with_context(|| format!("{}: linha {}", provider.as_str(), number + 1))
+                .transpose()
+        })
+        .collect()
+}
+
+fn parse_row(provider: ProviderId, scope: Scope, line: &str) -> Result<Option<Installation>> {
+    let fields: Vec<_> = line.split('\t').collect();
+    let mut install = match (provider, fields.as_slice()) {
+        (ProviderId::Apt, [name, arch, version, "installed"]) => {
+            let mut install = Installation::new(provider, scope, name, &format!("{name}:{arch}"));
+            install.architecture = Some(required(arch)?);
+            install.version = Some(required(version)?);
+            install
+        }
+        (
+            ProviderId::Apt,
+            [_, _, _, "not-installed" | "config-files" | "half-installed" | "unpacked" | "half-configured"
+            | "triggers-awaited" | "triggers-pending"],
+        ) => return Ok(None),
+        (ProviderId::Dnf, [name, arch, epoch, version, release]) => {
+            let epoch: u64 = epoch.parse().context("epoch RPM inválido")?;
+            let mut install = Installation::new(
+                provider,
+                scope,
+                name,
+                &format!("{name}-{epoch}:{version}-{release}.{arch}"),
+            );
+            install.architecture = Some(required(arch)?);
+            let version_release = format!("{}-{}", required(version)?, required(release)?);
+            install.version = Some(if epoch == 0 {
+                version_release
+            } else {
+                format!("{epoch}:{version_release}")
+            });
+            install
+        }
+        (ProviderId::Pacman, _) => {
+            let parts: Vec<_> = line.split_ascii_whitespace().collect();
+            let [name, version] = parts.as_slice() else {
+                bail!("registro Pacman inválido")
+            };
+            let mut install = Installation::new(provider, scope, name, name);
+            install.version = Some(required(version)?);
+            install
+        }
+        (ProviderId::Flatpak, [reference, version, origin]) => {
+            let reference = reference.strip_prefix("app/").unwrap_or(reference);
+            let parts: Vec<_> = reference.split('/').collect();
+            let [name, arch, branch] = parts.as_slice() else {
+                bail!("ref Flatpak inválida")
+            };
+            required(branch)?;
+            let mut install = Installation::new(provider, scope, name, &format!("app/{reference}"));
+            install.architecture = Some(required(arch)?);
+            install.version = optional(version);
+            install.origin = optional(origin);
+            install
+        }
+        _ => bail!("registro inesperado"),
+    };
+    install.native_id = required(&install.native_id)?;
+    Ok(Some(install))
+}
+
+fn required(text: &str) -> Result<String> {
+    ensure!(
+        !text.is_empty() && !text.chars().any(char::is_whitespace),
+        "campo obrigatório inválido"
+    );
+    Ok(text.into())
+}
+
+fn optional(text: &str) -> Option<String> {
+    let text = text.trim();
+    (!text.is_empty() && text != "-").then(|| text.into())
+}

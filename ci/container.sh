@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+distro=${1:?informe ubuntu, fedora ou arch}
+case "$distro" in
+    ubuntu)
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl dbus-daemon flatpak python3
+        ;;
+    fedora)
+        dnf -y install gcc make curl-minimal ca-certificates dbus-daemon flatpak python3 shadow-utils util-linux tar
+        ;;
+    arch)
+        pacman -Syu --noconfirm --needed base-devel ca-certificates curl dbus flatpak python
+        ;;
+    *)
+        exit 2
+        ;;
+esac
+
+install -d -m 755 /run/dbus
+dbus-daemon --system --fork --nopidfile
+
+useradd -m unifyci
+install -d -o unifyci -g unifyci /home/unifyci/src
+tar -C /source --exclude=.git --exclude=target -cf - . | tar -C /home/unifyci/src -xf -
+chown -R unifyci:unifyci /home/unifyci/src
+runuser -u unifyci -- bash -s -- "$distro" <<'USER_TESTS'
+set -euo pipefail
+cd "$HOME/src"
+curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o "$HOME/rustup-init.sh"
+sh "$HOME/rustup-init.sh" -y --no-modify-path --profile minimal --default-toolchain 1.85.1
+export PATH="$HOME/.cargo/bin:$PATH"
+rustup component add rustfmt clippy
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked -p unify-cli
+bash ci/smoke.sh "$1" "$PWD/target/debug/unify" flatpak
+USER_TESTS

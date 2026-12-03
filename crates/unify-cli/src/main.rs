@@ -1,0 +1,346 @@
+mod metadata;
+
+use anyhow::{anyhow, bail, ensure, Context, Result};
+use clap::{Parser, Subcommand};
+use rustix::process::{getegid, geteuid, getgid, getuid};
+use serde::Serialize;
+use std::{
+    env,
+    io::{self, BufWriter, Write},
+    path::PathBuf,
+    process::ExitCode,
+    time::{SystemTime, UNIX_EPOCH},
+};
+use unify_core::{IdentityIndex, Provider, ProviderId, Scope, Source};
+use unify_inventory::{InstalledApplication, Inventory};
+use unify_providers::{AppImages, Distribution, NativeQuery};
+
+#[derive(Parser)]
+#[command(
+    version,
+    about = "Inventário de aplicativos Linux de múltiplas origens"
+)]
+struct Cli {
+    /// Caminho do inventário SQLite privado.
+    #[arg(long, global = true)]
+    db: Option<PathBuf>,
+    /// Exibe a saída como JSON.
+    #[arg(long, global = true)]
+    json: bool,
+    #[command(subcommand)]
+    command: Action,
+}
+
+#[derive(Subcommand)]
+enum Action {
+    /// Consulta as fontes locais e atualiza o inventário.
+    Scan {
+        /// Diretório de AppImages. Pode ser repetido e substitui os padrões.
+        #[arg(long, value_name = "DIRETÓRIO")]
+        appimage_dir: Vec<PathBuf>,
+        /// Manifesto TOML explícito de identidades. Pode ser repetido.
+        #[arg(long, value_name = "ARQUIVO")]
+        manifest: Vec<PathBuf>,
+        /// Catálogo AppStream XML ou DEP-11 YAML, opcionalmente gzip.
+        #[arg(long, value_name = "ARQUIVO")]
+        appstream: Vec<PathBuf>,
+    },
+    /// Lista os aplicativos do último inventário.
+    List,
+    /// Exibe um aplicativo pelo ID exato mostrado em list.
+    Info { id: String },
+}
+
+#[derive(Serialize)]
+struct ScanReport {
+    distribution: Distribution,
+    sources: Vec<SourceReport>,
+    warnings: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct SourceReport {
+    source: Source,
+    #[serde(flatten)]
+    status: ScanStatus,
+    last_success: Option<u64>,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+enum ScanStatus {
+    Updated { installations: usize },
+    Unavailable,
+    Failed { error: String },
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    let out = io::stdout().lock();
+    let mut out = BufWriter::new(out);
+    match run(cli, &mut out).and_then(|status| {
+        out.flush()?;
+        Ok(status)
+    }) {
+        Ok(status) => status,
+        Err(error) => {
+            if error
+                .downcast_ref::<io::Error>()
+                .is_some_and(|e| e.kind() == io::ErrorKind::BrokenPipe)
+            {
+                return ExitCode::SUCCESS;
+            }
+            eprintln!("unify: {}", printable(&format!("{error:#}")));
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
+    ensure!(
+        !geteuid().is_root() && getuid() == geteuid() && getgid() == getegid(),
+        "execute o Unify como usuário comum, sem elevação de privilégios"
+    );
+
+    let path = cli.db.map_or_else(default_database, Ok)?;
+    let mut inventory =
+        Inventory::open(&path).with_context(|| format!("inventário {}", path.display()))?;
+    match cli.command {
+        Action::Scan {
+            appimage_dir,
+            manifest,
+            appstream,
+        } => {
+            let report = scan(&mut inventory, appimage_dir, manifest, appstream)?;
+            if cli.json {
+                write_json(out, &report)?;
+            } else {
+                writeln!(out, "Distribuição: {:?}", report.distribution)?;
+                for source in &report.sources {
+                    match &source.status {
+                        ScanStatus::Updated { installations } => writeln!(
+                            out,
+                            "{}  {} instalações",
+                            source.source.key(),
+                            installations
+                        )?,
+                        ScanStatus::Unavailable => {
+                            writeln!(out, "{}  ferramenta indisponível", source.source.key())?
+                        }
+                        ScanStatus::Failed { error } => {
+                            writeln!(out, "{}  falha: {}", source.source.key(), printable(error))?
+                        }
+                    }
+                }
+                for warning in &report.warnings {
+                    eprintln!("AppStream: {}", printable(warning));
+                }
+            }
+            if report
+                .sources
+                .iter()
+                .any(|source| matches!(source.status, ScanStatus::Failed { .. }))
+            {
+                return Ok(ExitCode::FAILURE);
+            }
+        }
+        Action::List => {
+            let apps = inventory.list()?;
+            if cli.json {
+                write_json(out, &apps)?;
+            } else {
+                for app in apps {
+                    writeln!(
+                        out,
+                        "{}\t{}\t{}",
+                        printable(&app.application.id),
+                        printable(&app.application.name),
+                        app.installations.len()
+                    )?;
+                }
+            }
+        }
+        Action::Info { id } => {
+            let app = inventory
+                .info(&id)?
+                .ok_or_else(|| anyhow!("aplicativo não encontrado: {id}"))?;
+            if cli.json {
+                write_json(out, &app)?;
+            } else {
+                print_info(out, &app)?;
+            }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn scan(
+    inventory: &mut Inventory,
+    appimage_dir: Vec<PathBuf>,
+    manifests: Vec<PathBuf>,
+    catalogs: Vec<PathBuf>,
+) -> Result<ScanReport> {
+    let distribution = Distribution::detect()?;
+    let mut providers: Vec<Box<dyn Provider>> = Vec::new();
+    if let Some(native) = distribution.provider() {
+        providers.push(Box::new(NativeQuery::new(native, Scope::System)));
+    }
+    let mut unavailable = Vec::new();
+    for scope in [Scope::User, Scope::System] {
+        let flatpak = NativeQuery::new(ProviderId::Flatpak, scope);
+        if flatpak.available() {
+            providers.push(Box::new(flatpak));
+        } else {
+            unavailable.push(flatpak.source());
+        }
+    }
+    let explicit_roots = !appimage_dir.is_empty();
+    let roots = if explicit_roots {
+        appimage_dir
+    } else {
+        default_appimage_roots()?
+    };
+    providers.push(Box::new(AppImages::new(roots, explicit_roots)));
+
+    let source_set: Vec<_> = providers.iter().map(|provider| provider.source()).collect();
+    let mut previous = std::collections::BTreeMap::new();
+    // Acquire the writer lock before collecting snapshots so concurrent scans
+    // cannot commit in reverse discovery order.
+    let mut snapshot = inventory.begin_scan()?;
+    for source in source_set.into_iter().chain(unavailable.iter().copied()) {
+        previous.insert(source, snapshot.last_success(source)?);
+    }
+    let mut index = IdentityIndex::default();
+    for path in catalogs {
+        metadata::load_catalog(&mut index, &path)
+            .with_context(|| format!("catálogo {}", path.display()))?;
+    }
+    let warnings = metadata::load_defaults(&mut index);
+    for path in manifests {
+        metadata::load_manifest(&mut index, &path)
+            .with_context(|| format!("manifesto {}", path.display()))?;
+    }
+
+    let mut sources = Vec::new();
+    for provider in providers {
+        let source = provider.source();
+        ensure!(
+            provider.capabilities().inventory,
+            "fonte sem capability de inventário"
+        );
+        let (status, last_success) = match provider.discover() {
+            Ok(installs) => {
+                let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+                let rows: Vec<_> = installs
+                    .into_iter()
+                    .map(|install| (index.resolve(&install), install))
+                    .collect();
+                snapshot.replace(source, &rows, now)?;
+                (
+                    ScanStatus::Updated {
+                        installations: rows.len(),
+                    },
+                    Some(now),
+                )
+            }
+            Err(error) => (
+                ScanStatus::Failed {
+                    error: format!("{error:#}"),
+                },
+                previous[&source],
+            ),
+        };
+        sources.push(SourceReport {
+            source,
+            status,
+            last_success,
+        });
+    }
+    for source in unavailable {
+        sources.push(SourceReport {
+            source,
+            status: ScanStatus::Unavailable,
+            last_success: previous[&source],
+        });
+    }
+    snapshot.commit()?;
+    sources.sort_by_key(|row| row.source);
+    Ok(ScanReport {
+        distribution,
+        sources,
+        warnings,
+    })
+}
+
+fn write_json(out: &mut impl Write, value: &impl Serialize) -> Result<()> {
+    let json = serde_json::to_string_pretty(value)?;
+    writeln!(out, "{json}")?;
+    Ok(())
+}
+
+fn print_info(out: &mut impl Write, app: &InstalledApplication) -> Result<()> {
+    writeln!(
+        out,
+        "{} [{}]",
+        printable(&app.application.name),
+        printable(&app.application.id)
+    )?;
+    for row in &app.installations {
+        let install = &row.installation;
+        writeln!(
+            out,
+            "  {}  {}  versão {}  evidência {:?}  observada em {} (Unix)",
+            install.source.key(),
+            printable(&install.locator),
+            printable(install.version.as_deref().unwrap_or("desconhecida")),
+            row.identity_evidence,
+            row.last_seen
+        )?;
+        if let Some(origin) = &install.origin {
+            writeln!(out, "    origem {}", printable(origin))?;
+        }
+    }
+    Ok(())
+}
+
+fn printable(input: &str) -> String {
+    let mut output = String::with_capacity(input.len());
+    for ch in input.chars() {
+        if ch.is_control() {
+            output.extend(ch.escape_default());
+        } else {
+            output.push(ch);
+        }
+    }
+    output
+}
+
+fn home() -> Result<PathBuf> {
+    absolute_env("HOME").context("HOME deve ser um caminho absoluto")
+}
+
+fn absolute_env(name: &str) -> Option<PathBuf> {
+    env::var_os(name)
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+}
+
+fn default_database() -> Result<PathBuf> {
+    let root = match absolute_env("XDG_STATE_HOME") {
+        Some(path) => path,
+        None => home()?.join(".local/state"),
+    };
+    Ok(root.join("unify/inventory.sqlite3"))
+}
+
+fn default_appimage_roots() -> Result<Vec<PathBuf>> {
+    let home = home()?;
+    if home == std::path::Path::new("/") {
+        bail!("HOME inválido para descoberta de AppImages");
+    }
+    Ok(vec![
+        home.join("Applications"),
+        home.join("Downloads"),
+        home.join(".local/bin"),
+    ])
+}

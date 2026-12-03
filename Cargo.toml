@@ -1,0 +1,28 @@
+[workspace]
+members = ["crates/unify-core", "crates/unify-providers", "crates/unify-inventory", "crates/unify-cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+flate2 = "1.1"
+roxmltree = "0.20"
+rusqlite = { version = "0.37", features = ["bundled"] }
+rustix = { version = "1.0", features = ["fs", "process"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+yaml_serde = "0.10"
+tempfile = "3.20"
+toml = "0.8"
+unify-core = { path = "crates/unify-core" }
+unify-providers = { path = "crates/unify-providers" }
+unify-inventory = { path = "crates/unify-inventory" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

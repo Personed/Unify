@@ -1,0 +1,29 @@
+[package]
+name = "unify-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "unify"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+flate2.workspace = true
+roxmltree.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+yaml_serde.workspace = true
+unify-core.workspace = true
+unify-providers.workspace = true
+unify-inventory.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

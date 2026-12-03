@@ -1,0 +1,33 @@
+name: Unify backend
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: ubuntu
+            image: ubuntu:24.04
+          - distro: fedora
+            image: fedora:44
+          - distro: arch
+            image: archlinux:base
+    name: ${{ matrix.distro }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verificar backend na distribuição
+        env:
+          DISTRO_IMAGE: ${{ matrix.image }}
+          DISTRO: ${{ matrix.distro }}
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/source:ro" "$DISTRO_IMAGE" \
+            bash /source/ci/container.sh "$DISTRO"

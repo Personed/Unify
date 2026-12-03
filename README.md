@@ -1,0 +1,47 @@
+# Unify
+
+O Unify reúne em um inventário local as instalações de aplicativos Linux que hoje ficam espalhadas entre gerenciadores de pacotes, Flatpak e AppImages. A primeira versão é uma CLI Rust somente leitura em relação ao sistema e aos aplicativos. O único estado persistente do Unify é o inventário SQLite do usuário.
+
+## Executar
+
+Requer Linux, Rust 1.85.1 ou posterior e um compilador C para o SQLite incluído. Execute como usuário comum.
+
+```sh
+cargo build --locked -p unify-cli
+target/debug/unify scan
+target/debug/unify list
+target/debug/unify info 'ID exibido em list'
+```
+
+Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`.
+
+O scan consulta a base RPM usada pelo DNF no Fedora, a base dpkg usada pelo APT no Ubuntu, a base do Pacman no Arch e as instalações padrão de usuário e sistema do Flatpak, quando disponível. Os providers RPM, APT e Pacman também incluem pacotes instalados sem componente gráfico. Em sistemas Ubuntu/Debian, somente registros no estado `installed` entram no inventário.
+
+Por padrão, a busca de AppImages examina o primeiro nível de `~/Applications`, `~/Downloads` e `~/.local/bin`. Passe um ou mais `--appimage-dir DIRETÓRIO` para substituir esse conjunto. A descoberta inspeciona a assinatura ELF/AppImage de arquivos regulares com extensão `.AppImage`, sem executar ou montar arquivos. O catálogo AppStream local fornece nomes e vínculos exatos de pacotes quando disponíveis. `--appstream` acrescenta catálogos XML ou DEP-11 YAML, incluindo gzip.
+
+### Manifesto de identidade
+
+Todos os mapeamentos vinculam um provedor e um escopo a um `native_id` exato. Obtenha esse valor com `unify info --json`. Um AppImage usa o caminho absoluto observado com codificação de percentuais para bytes fora do conjunto ASCII seguro.
+
+```toml
+[[mapping]]
+provider = "appimage"
+scope = "user"
+native_id = "/home/ana/Applications/Editor.AppImage"
+appstream_id = "org.example.Editor"
+```
+
+```sh
+target/debug/unify scan --manifest identity.toml
+target/debug/unify info appstream:org.example.Editor
+```
+
+Passe os mesmos catálogos e manifestos explícitos nas próximas varreduras para reaplicar seus vínculos. Quando falta evidência ou o catálogo atribui mais de um componente a um pacote, a instalação recebe um ID local com prefixo `native:`. Uma falha na consulta mantém o último snapshot da fonte e faz o scan terminar com código 1. O relatório JSON indica `updated`, `unavailable` ou `failed` e o timestamp do último sucesso. `list` e `info` leem o inventário salvo.
+
+- [Requisitos do produto](PRD.md)
+- [Design do software](SDD.md)
+- [Arquitetura](ARCHITECTURE.md)
+- [Política de segurança](SECURITY.md)
+- [Roadmap](ROADMAP.md)
+- [Contribuição](CONTRIBUTING.md)
+- [Instruções para agentes](AGENTS.md)

@@ -1,0 +1,20 @@
+[package]
+name = "unify-inventory"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+rusqlite.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+unify-core.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
