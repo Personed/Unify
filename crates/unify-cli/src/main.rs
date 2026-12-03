@@ -383,14 +383,6 @@ fn scan(
     };
     providers.push(Box::new(AppImages::new(roots, explicit_roots)));
 
-    let source_set: Vec<_> = providers.iter().map(|provider| provider.source()).collect();
-    let mut previous = std::collections::BTreeMap::new();
-    // Acquire the writer lock before collecting snapshots so concurrent scans
-    // cannot commit in reverse discovery order.
-    let mut snapshot = inventory.begin_scan()?;
-    for source in source_set.into_iter().chain(unavailable.iter().copied()) {
-        previous.insert(source, snapshot.last_success(source)?);
-    }
     let mut index = IdentityIndex::default();
     for path in catalogs {
         metadata::load_catalog(&mut index, &path)
@@ -400,6 +392,29 @@ fn scan(
     for path in manifests {
         metadata::load_manifest(&mut index, &path)
             .with_context(|| format!("manifesto {}", path.display()))?;
+    }
+
+    let sources = scan_sources(inventory, providers, unavailable, &index)?;
+    Ok(ScanReport {
+        distribution,
+        sources,
+        warnings,
+    })
+}
+
+fn scan_sources(
+    inventory: &mut Inventory,
+    providers: Vec<Box<dyn Provider>>,
+    unavailable: Vec<Source>,
+    index: &IdentityIndex,
+) -> Result<Vec<SourceReport>> {
+    let source_set: Vec<_> = providers.iter().map(|provider| provider.source()).collect();
+    let mut previous = std::collections::BTreeMap::new();
+    // Acquire the writer lock before collecting snapshots so concurrent scans
+    // cannot commit in reverse discovery order.
+    let mut snapshot = inventory.begin_scan()?;
+    for source in source_set.into_iter().chain(unavailable.iter().copied()) {
+        previous.insert(source, snapshot.last_success(source)?);
     }
 
     let mut sources = Vec::new();
@@ -446,11 +461,7 @@ fn scan(
     }
     snapshot.commit()?;
     sources.sort_by_key(|row| row.source);
-    Ok(ScanReport {
-        distribution,
-        sources,
-        warnings,
-    })
+    Ok(sources)
 }
 
 fn write_json(out: &mut impl Write, value: &impl Serialize) -> Result<()> {
@@ -548,4 +559,72 @@ fn desktop_entry_roots() -> Result<(PathBuf, Vec<PathBuf>)> {
         system_data
     };
     Ok((user_data.join("applications"), system_data))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use unify_core::{Capabilities, Installation};
+
+    struct FakeProvider {
+        source: Source,
+        installations: Option<Vec<Installation>>,
+    }
+
+    impl Provider for FakeProvider {
+        fn source(&self) -> Source {
+            self.source
+        }
+
+        fn capabilities(&self) -> Capabilities {
+            Capabilities::READ_ONLY
+        }
+
+        fn discover(&self) -> Result<Vec<Installation>> {
+            self.installations
+                .clone()
+                .ok_or_else(|| anyhow::anyhow!("falha controlada da consulta limitada"))
+        }
+    }
+
+    #[test]
+    fn provider_failure_preserves_the_last_committed_snapshot() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut inventory = Inventory::open(&directory.path().join("inventory.sqlite3")).unwrap();
+        let source = Source::new(ProviderId::Apt, Scope::System);
+        let installation =
+            Installation::new(ProviderId::Apt, Scope::System, "editor", "editor:amd64");
+        let index = IdentityIndex::default();
+
+        let successful: Vec<Box<dyn Provider>> = vec![Box::new(FakeProvider {
+            source,
+            installations: Some(vec![installation]),
+        })];
+        let first = scan_sources(&mut inventory, successful, Vec::new(), &index).unwrap();
+        assert!(matches!(
+            first[0].status,
+            ScanStatus::Updated { installations: 1 }
+        ));
+        let committed = inventory.list().unwrap();
+        assert_eq!(committed.len(), 1);
+        assert_eq!(committed[0].installations.len(), 1);
+        let last_seen = committed[0].installations[0].last_seen;
+
+        let failing: Vec<Box<dyn Provider>> = vec![Box::new(FakeProvider {
+            source,
+            installations: None,
+        })];
+        let second = scan_sources(&mut inventory, failing, Vec::new(), &index).unwrap();
+        assert!(matches!(second[0].status, ScanStatus::Failed { .. }));
+        assert_eq!(second[0].last_success, Some(last_seen));
+
+        let retained = inventory.list().unwrap();
+        assert_eq!(retained.len(), 1);
+        assert_eq!(retained[0].installations.len(), 1);
+        assert_eq!(retained[0].installations[0].last_seen, last_seen);
+        assert_eq!(
+            retained[0].installations[0].installation.native_id,
+            "editor"
+        );
+    }
 }

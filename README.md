@@ -47,7 +47,7 @@ target/debug/unify scan --manifest identity.toml
 target/debug/unify info appstream:org.example.Editor
 ```
 
-Passe os mesmos catálogos e manifestos explícitos nas próximas varreduras para reaplicar seus vínculos. Quando falta evidência ou o catálogo atribui mais de um componente a um pacote, a instalação recebe um ID local com prefixo `native:`. Uma falha na consulta mantém o último snapshot da fonte e faz o scan terminar com código 1. O relatório JSON indica `updated`, `unavailable` ou `failed` e o timestamp do último sucesso. `list` e `info` leem o inventário salvo.
+Passe os mesmos catálogos e manifestos explícitos nas próximas varreduras para reaplicar seus vínculos. Quando falta evidência ou o catálogo atribui mais de um componente a um pacote, a instalação recebe um ID local com prefixo `native:`. As consultas nativas de leitura têm prazo de 20 segundos, stdout de até 16 MiB, stderr de até 1 MiB, ambiente controlado e encerramento da árvore de processos da consulta. Uma falha, timeout ou excesso de saída mantém o último snapshot da fonte e faz o scan terminar com código 1. O relatório JSON indica `updated`, `unavailable` ou `failed` e o timestamp do último sucesso. `list` e `info` leem o inventário salvo.
 
 - [Requisitos do produto](PRD.md)
 - [Design do software](SDD.md)

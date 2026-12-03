@@ -1,8 +1,6 @@
+use crate::process::run_inventory_query;
 use anyhow::{bail, ensure, Context, Result};
-use std::{
-    path::Path,
-    process::{Command, Stdio},
-};
+use std::path::Path;
 use unify_core::{Capabilities, Installation, Provider, ProviderId, Scope, Source};
 
 pub struct NativeQuery {
@@ -66,12 +64,7 @@ impl Provider for NativeQuery {
     }
 
     fn discover(&self) -> Result<Vec<Installation>> {
-        let output = Command::new(self.executable())
-            .args(self.args()?)
-            .env("LC_ALL", "C")
-            .env("NO_COLOR", "1")
-            .stdin(Stdio::null())
-            .output()
+        let output = run_inventory_query(self.executable(), self.args()?)
             .with_context(|| self.executable())?;
         ensure!(
             output.status.success(),

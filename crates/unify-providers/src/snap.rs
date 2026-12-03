@@ -1,9 +1,7 @@
+use crate::process::run_inventory_query;
 use anyhow::{bail, ensure, Context, Result};
 use serde_json::Value;
-use std::{
-    path::Path,
-    process::{Command, Stdio},
-};
+use std::path::Path;
 use unify_core::{Capabilities, Installation, Provider, ProviderId, Scope, Source};
 
 pub struct SnapQuery;
@@ -24,12 +22,11 @@ impl Provider for SnapQuery {
     }
 
     fn discover(&self) -> Result<Vec<Installation>> {
-        let output = Command::new("/usr/bin/snap")
-            .args(["list", "--unicode=never", "--format=json"])
-            .env("LC_ALL", "C")
-            .stdin(Stdio::null())
-            .output()
-            .context("/usr/bin/snap")?;
+        let output = run_inventory_query(
+            "/usr/bin/snap",
+            &["list", "--unicode=never", "--format=json"],
+        )
+        .context("/usr/bin/snap")?;
         ensure!(
             output.status.success(),
             "/usr/bin/snap saiu com {}: {}",

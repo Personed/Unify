@@ -5,7 +5,7 @@ Este documento separa proteções já implementadas no inventário de requisitos
 ## Fronteiras da primeira fase
 
 - A CLI exige um usuário comum com UID e GID reais e efetivos iguais. O processo escreve no inventário do usuário. As consultas aos gerenciadores são de leitura.
-- Comandos nativos usam executáveis absolutos em `/usr/bin`, argumentos fixos, locale `C` e execução direta. Nomes de pacotes, catálogos e caminhos encontrados são dados.
+- Comandos nativos de inventário usam executáveis absolutos em `/usr/bin`, argumentos fixos, locale `C`, stdin fechado e um executor comum com ambiente controlado, prazo e limites de saída. Nomes de pacotes, catálogos e caminhos encontrados são dados.
 - O scanner de AppImages lê 11 bytes de arquivos regulares. Ignora symlinks na entrada, abre com `O_NOFOLLOW` e `O_NONBLOCK`, e valida o tipo após a abertura. Ele não executa, monta, extrai ou modifica o arquivo.
 - O scanner de lançadores abre diretórios e arquivos `.desktop` com descritores e `O_NOFOLLOW`, ignora arquivos especiais e limita cada arquivo a 1 MiB, cada árvore raiz a 4.096 diretórios, 100.000 itens, 20.000 lançadores e 64 MiB lidos. `Exec` e `TryExec` são apenas campos de texto e nunca são executados ou resolvidos. Um lançador é evidência de presença de metadados, não prova de posse ou de instalação do aplicativo.
 - Um lançador só recebe identidade AppStream quando um catálogo associa seu desktop-file ID exato a um único componente por `launchable type="desktop-id"`. Ausência ou ambiguidade preserva a identidade local; nomes semelhantes não são usados para fundir registros.
@@ -30,11 +30,11 @@ O processo de inventário permanecerá sem elevação. Operações que exigirem 
 
 ### Consultas limitadas e ordenação — UNI-007 e UNI-008
 
-Hoje os providers de comandos usam execução direta e argumentos fixos, mas ainda precisam de limites explícitos de duração e saída. O executor de leitura deve controlar ambiente, stdout/stderr, prazo e recolhimento de subprocessos. A consulta que excede um limite falha preservando o snapshot; saída truncada nunca é publicada como inventário completo.
+Os providers de comandos usam um executor comum exclusivo para consultas de leitura. Ele executa o alvo por caminho absoluto com argumentos estruturados, stdin fechado, ambiente controlado por uma lista explícita, prazo de 20 segundos, stdout limitado a 16 MiB e stderr limitado a 1 MiB. As duas saídas são drenadas em paralelo; exceder um limite interrompe a árvore da consulta e produz erro tipado. O supervisor `setsid` isola a consulta em um grupo de processos; um shell fixo interno apenas identifica o pid líder e executa o alvo sem interpretar dados externos. Término, timeout ou excesso encerram o grupo para não deixar descendentes mantendo pipes abertos. A consulta que falha ou excede um limite não publica um snapshot incompleto; saída truncada nunca é inventário completo.
 
 A reserva de escrita mantida durante o scan evita publicação fora de ordem. Encurtar sua duração exige preservar essa garantia com testes de scans concorrentes e resultados obsoletos. Não remover o lock apenas para contornar o sintoma de uma consulta travada.
 
-Esses mecanismos não autorizam interromper transações mutáveis arbitrariamente. Timeouts de cliente, de apresentação ou de conexão não significam que o gerenciador pode ser morto com segurança.
+O encerramento da árvore limitada é exclusivo das consultas de inventário. Esses mecanismos não autorizam interromper transações mutáveis arbitrariamente. Timeouts de cliente, de apresentação ou de conexão não significam que um gerenciador em escrita pode ser morto com segurança.
 
 ### Planos e fronteira privilegiada — UNI-013, UNI-015 e UNI-016
 

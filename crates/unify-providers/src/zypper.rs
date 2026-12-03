@@ -1,8 +1,6 @@
+use crate::process::run_inventory_query;
 use anyhow::{bail, ensure, Context, Result};
-use std::{
-    path::Path,
-    process::{Command, Stdio},
-};
+use std::path::Path;
 use unify_core::{Capabilities, Installation, Provider, ProviderId, Scope, Source};
 
 pub struct ZypperQuery;
@@ -23,8 +21,9 @@ impl Provider for ZypperQuery {
     }
 
     fn discover(&self) -> Result<Vec<Installation>> {
-        let output = Command::new("/usr/bin/zypper")
-            .args([
+        let output = run_inventory_query(
+            "/usr/bin/zypper",
+            &[
                 "--no-color",
                 "--no-abbrev",
                 "--non-interactive",
@@ -36,12 +35,9 @@ impl Provider for ZypperQuery {
                 "--type",
                 "package",
                 "--installed-only",
-            ])
-            .env("LC_ALL", "C")
-            .env("NO_COLOR", "1")
-            .stdin(Stdio::null())
-            .output()
-            .context("/usr/bin/zypper")?;
+            ],
+        )
+        .context("/usr/bin/zypper")?;
         let status = output.status.code();
         ensure!(
             output.status.success() || status == Some(106),
