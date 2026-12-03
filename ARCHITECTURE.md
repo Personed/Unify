@@ -9,6 +9,7 @@ flowchart TD
     SQLite[(SQLite privado)]
     Native[dpkg-query, RPM, Pacman, Flatpak]
     Images[Arquivos AppImage]
+    Launchers[Entradas desktop XDG]
     Catalog[Metadados AppStream e manifestos]
     CLI --> Core
     CLI --> Providers
@@ -19,14 +20,15 @@ flowchart TD
     Inventory --> SQLite
     Providers --> Native
     Providers --> Images
+    Providers --> Launchers
 ```
 
 | Crate | Responsabilidade |
 | --- | --- |
 | `unify-core` | Tipos compartilhados, resolução de identidade e contrato `Provider`. |
-| `unify-providers` | Detecção do host, consultas dos gerenciadores e leitura passiva de AppImages. |
+| `unify-providers` | Detecção do host, consultas dos gerenciadores, leitura passiva de AppImages e descoberta limitada de lançadores XDG. |
 | `unify-inventory` | Banco SQLite, migrations, snapshots, consultas por aplicativo e histórico da última leitura bem-sucedida de cada fonte. |
-| `unify-cli` | Leitura dos metadados locais, seleção de providers, coordenação do scan e apresentação. |
+| `unify-cli` | Leitura de AppStream e manifestos, seleção de providers, coordenação do scan e apresentação. |
 
 O trait `Provider` informa sua `Source`, declara `Capabilities` e produz um snapshot completo de instalações para aquela fonte. O contrato declara descoberta, busca, informação, consulta de atualizações, instalação, atualização, remoção, diagnóstico, reparação, rollback e integridade. Os providers atuais expõem apenas descoberta. Cada outra capability é Unsupported até uma operação correspondente estar implementada e validada.
 

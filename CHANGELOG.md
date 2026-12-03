@@ -14,4 +14,5 @@
 - Added a reproducible SQLite storage and RSS profiling example for synthetic inventories.
 - Added bounded, read-only XDG desktop-entry discovery for user and system scopes; launcher commands are never executed.
 - Added persisted per-installation identity trust classes and a SQLite migration that backfills them from existing identity evidence.
+- Added exact AppStream desktop-launchable matching from XML and DEP-11 catalogs; ambiguous links remain installation-local.
 - v1.0 work remains in progress.

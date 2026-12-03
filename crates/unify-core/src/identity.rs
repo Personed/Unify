@@ -23,6 +23,7 @@ pub fn fallback_id(installation: &Installation) -> String {
 pub struct IdentityIndex {
     names: BTreeMap<String, String>,
     packages: BTreeMap<String, BTreeSet<String>>,
+    desktop_launchables: BTreeMap<String, BTreeSet<String>>,
     manifest: BTreeMap<(Source, String), String>,
 }
 
@@ -53,6 +54,25 @@ impl IdentityIndex {
         if let Some(id) = appstream_id(id) {
             self.packages.entry(package.into()).or_default().insert(id);
         }
+    }
+
+    pub fn add_desktop_launchable(
+        &mut self,
+        desktop_id: &str,
+        component_id: &str,
+        name: Option<&str>,
+    ) {
+        if !valid_desktop_id(desktop_id) {
+            return;
+        }
+        let Some(identity) = appstream_id(component_id) else {
+            return;
+        };
+        self.add_component(component_id, name);
+        self.desktop_launchables
+            .entry(desktop_id.to_owned())
+            .or_default()
+            .insert(identity);
     }
 
     pub fn load_manifest(&mut self, input: &str) -> Result<()> {
@@ -103,11 +123,22 @@ impl IdentityIndex {
                 ),
             }
         } else if install.source.provider == ProviderId::DesktopEntry {
-            (
-                fallback_id(install),
-                IdentityEvidence::DesktopEntry,
-                IdentityTrust::Unverified,
-            )
+            match install
+                .desktop_entry_id
+                .as_deref()
+                .and_then(|desktop_id| self.desktop_launchables.get(desktop_id))
+            {
+                Some(ids) if ids.len() == 1 => (
+                    ids.first().expect("conjunto com uma entrada").clone(),
+                    IdentityEvidence::AppStreamLaunchable,
+                    IdentityTrust::CatalogMatched,
+                ),
+                _ => (
+                    fallback_id(install),
+                    IdentityEvidence::DesktopEntry,
+                    IdentityTrust::Unverified,
+                ),
+            }
         } else if matches!(
             install.source.provider,
             ProviderId::Apt | ProviderId::Dnf | ProviderId::Pacman | ProviderId::Zypper
@@ -153,4 +184,13 @@ impl IdentityIndex {
             identity_trust,
         }
     }
+}
+
+fn valid_desktop_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 4096
+        && id.ends_with(".desktop")
+        && !id.contains('/')
+        && !id.contains('\\')
+        && !id.chars().any(char::is_control)
 }

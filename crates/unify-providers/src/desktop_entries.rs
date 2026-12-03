@@ -9,7 +9,7 @@ use std::{
     fs::{self, File},
     io::{self, Read},
     os::unix::ffi::OsStringExt,
-    path::{Path, PathBuf},
+    path::{Component, Path, PathBuf},
 };
 use unify_core::{Capabilities, Installation, Provider, ProviderId, Source};
 
@@ -85,6 +85,7 @@ fn discover_tree(
     source: Source,
     installations: &mut BTreeMap<String, Installation>,
 ) -> Result<()> {
+    let desktop_root = root.clone();
     let mut pending = vec![(root, root_fd)];
     let mut visited = BTreeSet::new();
     let mut tree_entries = 0;
@@ -192,8 +193,10 @@ fn discover_tree(
                         &native_id,
                         &native_id,
                     );
+                    let desktop_entry_id = desktop_file_id(&desktop_root, &child_path);
                     installation.path = Some(child_path);
                     installation.display_name = Some(display_name);
+                    installation.desktop_entry_id = desktop_entry_id;
                     installations.insert(native_id, installation);
                 }
                 _ => {}
@@ -202,6 +205,22 @@ fn discover_tree(
     }
 
     Ok(())
+}
+
+fn desktop_file_id(root: &Path, path: &Path) -> Option<String> {
+    let relative = path.strip_prefix(root).ok()?;
+    let parts = relative
+        .components()
+        .map(|component| match component {
+            Component::Normal(part) => part.to_str(),
+            _ => None,
+        })
+        .collect::<Option<Vec<_>>>()?;
+    if parts.is_empty() {
+        return None;
+    }
+    let desktop_id = parts.join("-");
+    (!desktop_id.is_empty() && desktop_id.len() <= 4096).then_some(desktop_id)
 }
 
 fn absolute_path(path: &Path) -> Result<PathBuf> {

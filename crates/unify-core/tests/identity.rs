@@ -71,6 +71,48 @@ fn flatpak_identity_is_provider_reported_and_desktop_entry_stays_unverified() {
 }
 
 #[test]
+fn desktop_identity_uses_only_a_unique_exact_appstream_launchable() {
+    let mut index = IdentityIndex::default();
+    index.add_desktop_launchable(
+        "org.example.Editor.desktop",
+        "org.example.Editor",
+        Some("Editor"),
+    );
+    let mut desktop = Installation::new(
+        ProviderId::DesktopEntry,
+        Scope::System,
+        "/usr/share/applications/org.example.Editor.desktop",
+        "/usr/share/applications/org.example.Editor.desktop",
+    );
+    desktop.desktop_entry_id = Some("org.example.Editor.desktop".into());
+    let mapped = index.resolve(&desktop);
+    assert_eq!(mapped.id, "appstream:org.example.Editor");
+    assert_eq!(mapped.name, "Editor");
+    assert_eq!(
+        mapped.evidence,
+        unify_core::IdentityEvidence::AppStreamLaunchable
+    );
+    assert_eq!(mapped.identity_trust, IdentityTrust::CatalogMatched);
+
+    index.add_desktop_launchable(
+        "org.example.Editor.desktop",
+        "org.example.OtherEditor",
+        Some("Other Editor"),
+    );
+    let ambiguous = index.resolve(&desktop);
+    assert_eq!(ambiguous.id, fallback_id(&desktop));
+    assert_eq!(
+        ambiguous.evidence,
+        unify_core::IdentityEvidence::DesktopEntry
+    );
+    assert_eq!(ambiguous.identity_trust, IdentityTrust::Unverified);
+
+    let mut similar = desktop.clone();
+    similar.desktop_entry_id = Some("org.example.Editor.desktop.bak".into());
+    assert_eq!(index.resolve(&similar).id, fallback_id(&similar));
+}
+
+#[test]
 fn ids_preserve_case_and_reject_path_syntax() {
     assert_eq!(
         appstream_id("org.example.Tool.desktop").unwrap(),

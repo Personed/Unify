@@ -13,6 +13,6 @@
 
 Verification applies only to the operation listed. It does not imply complete lifecycle support.
 
-Desktop-entry discovery was exercised on the current Debian host and recorded 53 system launchers and no user-scope launchers. This confirms read-only XDG scanning on that host; it does not verify APT package ownership or lifecycle operations.
+Desktop-entry discovery was exercised on the current Debian host and recorded 53 system launchers, no user-scope launchers, and 11 exact AppStream launchable matches. This confirms read-only XDG scanning and local catalog matching on that host; it does not verify APT package ownership or lifecycle operations.
 
 Snap is detected whenever /usr/bin/snap exists. This checkout has only parser-fixture evidence for Snap. The daemon query is not yet validated against a host installation.

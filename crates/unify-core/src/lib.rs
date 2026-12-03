@@ -77,6 +77,8 @@ pub struct Installation {
     pub path: Option<PathBuf>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub desktop_entry_id: Option<String>,
 }
 
 impl Installation {
@@ -90,6 +92,7 @@ impl Installation {
             origin: None,
             path: None,
             display_name: None,
+            desktop_entry_id: None,
         }
     }
 
@@ -103,6 +106,7 @@ impl Installation {
 pub enum IdentityEvidence {
     Manifest,
     AppStreamPackage,
+    AppStreamLaunchable,
     FlatpakApplicationRef,
     DesktopEntry,
     NativeInstallation,

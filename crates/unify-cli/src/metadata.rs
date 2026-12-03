@@ -150,6 +150,13 @@ fn load_xml(index: &mut IdentityIndex, text: &str) -> Result<()> {
         for package in fields("pkgname").filter_map(|node| node.text()) {
             index.add_package(package.trim(), id.trim(), name);
         }
+        for launchable in fields("launchable") {
+            if launchable.attribute("type") == Some("desktop-id") {
+                if let Some(desktop_id) = launchable.text() {
+                    index.add_desktop_launchable(desktop_id.trim(), id.trim(), name);
+                }
+            }
+        }
     }
     Ok(())
 }
@@ -162,6 +169,8 @@ struct Dep11 {
     package: Option<String>,
     #[serde(default, rename = "Name")]
     names: std::collections::BTreeMap<String, String>,
+    #[serde(default, rename = "Launchable")]
+    launchables: std::collections::BTreeMap<String, Vec<String>>,
 }
 
 fn load_yaml(index: &mut IdentityIndex, text: &str) -> Result<()> {
@@ -175,6 +184,11 @@ fn load_yaml(index: &mut IdentityIndex, text: &str) -> Result<()> {
             if let Some(package) = entry.package {
                 index.add_package(&package, &id, name);
             }
+            if let Some(desktop_ids) = entry.launchables.get("desktop-id") {
+                for desktop_id in desktop_ids {
+                    index.add_desktop_launchable(desktop_id, &id, name);
+                }
+            }
         }
     }
     Ok(())
@@ -182,7 +196,7 @@ fn load_yaml(index: &mut IdentityIndex, text: &str) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{load_catalog, load_xml};
+    use super::{load_catalog, load_xml, load_yaml};
     use flate2::{write::GzEncoder, Compression};
     use std::{fs, io::Write};
     use unify_core::{IdentityIndex, Installation, ProviderId, Scope};
@@ -218,5 +232,50 @@ mod tests {
             "<!DOCTYPE component [<!ENTITY test 'Editor'>]><component><id>&test;</id></component>"
         )
         .is_err());
+    }
+
+    #[test]
+    fn resolves_desktop_entries_only_from_exact_appstream_launchable_metadata() {
+        let mut index = IdentityIndex::default();
+        load_xml(
+            &mut index,
+            "<components><component type='desktop-application'><id>org.example.XmlEditor</id><name>XML Editor</name><launchable type='desktop-id'>nested-Editor.desktop</launchable></component></components>",
+        )
+        .unwrap();
+        load_yaml(
+            &mut index,
+            "File: DEP-11\n---\nID: org.example.YamlEditor\nName:\n  C: YAML Editor\nLaunchable:\n  desktop-id:\n    - org.example.YamlEditor.desktop\n",
+        )
+        .unwrap();
+
+        let mut xml_install = Installation::new(
+            ProviderId::DesktopEntry,
+            Scope::System,
+            "/usr/share/applications/nested/Editor.desktop",
+            "/usr/share/applications/nested/Editor.desktop",
+        );
+        xml_install.desktop_entry_id = Some("nested-Editor.desktop".into());
+        let xml_app = index.resolve(&xml_install);
+        assert_eq!(xml_app.id, "appstream:org.example.XmlEditor");
+        assert_eq!(xml_app.name, "XML Editor");
+        assert_eq!(
+            xml_app.evidence,
+            unify_core::IdentityEvidence::AppStreamLaunchable
+        );
+        assert_eq!(
+            xml_app.identity_trust,
+            unify_core::IdentityTrust::CatalogMatched
+        );
+
+        let mut yaml_install = Installation::new(
+            ProviderId::DesktopEntry,
+            Scope::User,
+            "/home/test/.local/share/applications/org.example.YamlEditor.desktop",
+            "/home/test/.local/share/applications/org.example.YamlEditor.desktop",
+        );
+        yaml_install.desktop_entry_id = Some("org.example.YamlEditor.desktop".into());
+        let yaml_app = index.resolve(&yaml_install);
+        assert_eq!(yaml_app.id, "appstream:org.example.YamlEditor");
+        assert_eq!(yaml_app.name, "YAML Editor");
     }
 }

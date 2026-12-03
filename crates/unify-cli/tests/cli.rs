@@ -252,6 +252,12 @@ fn scan_records_desktop_entries_without_executing_exec() {
         "[Desktop Entry]\nType=Application\nName=System Utility\nExec=/bin/false\n",
     )
     .unwrap();
+    let catalog = temp.path().join("catalog.xml");
+    fs::write(
+        &catalog,
+        "<components><component type='desktop-application'><id>org.example.CanonicalManual</id><name>Manual Editor</name><launchable type='desktop-id'>org.example.Manual.desktop</launchable></component></components>",
+    )
+    .unwrap();
 
     let database = temp.path().join("inventory.sqlite3");
     let output = isolated_unify(&temp)
@@ -259,6 +265,8 @@ fn scan_records_desktop_entries_without_executing_exec() {
         .arg(&database)
         .arg("--json")
         .arg("scan")
+        .arg("--appstream")
+        .arg(&catalog)
         .arg("--appimage-dir")
         .arg(&images)
         .env("HOME", &home)
@@ -292,9 +300,13 @@ fn scan_records_desktop_entries_without_executing_exec() {
         .unwrap();
     assert_eq!(
         app["installations"][0]["identity_evidence"],
-        "desktop_entry"
+        "app_stream_launchable"
     );
-    assert_eq!(app["installations"][0]["identity_trust"], "unverified");
+    assert_eq!(app["installations"][0]["identity_trust"], "catalog_matched");
+    assert_eq!(
+        app["application"]["id"],
+        "appstream:org.example.CanonicalManual"
+    );
     assert_eq!(
         app["installations"][0]["installation"]["source"],
         serde_json::json!({"provider": "desktop_entry", "scope": "user"})
@@ -317,6 +329,10 @@ fn scan_records_desktop_entries_without_executing_exec() {
         system_app["installations"][0]["installation"]["source"],
         serde_json::json!({"provider": "desktop_entry", "scope": "system"})
     );
+    assert_eq!(
+        system_app["installations"][0]["identity_trust"],
+        "unverified"
+    );
 
     let info = isolated_unify(&temp)
         .arg("--db")
@@ -327,5 +343,7 @@ fn scan_records_desktop_entries_without_executing_exec() {
         .output()
         .unwrap();
     assert!(info.status.success());
-    assert!(String::from_utf8_lossy(&info.stdout).contains("confiança da identidade unverified"));
+    assert!(
+        String::from_utf8_lossy(&info.stdout).contains("confiança da identidade catalog_matched")
+    );
 }

@@ -210,6 +210,20 @@ fn desktop_entries_discover_safe_local_installs_without_resolving_exec_fields() 
             && installation.native_id == installation.path.as_ref().unwrap().to_str().unwrap()
             && installation.locator == installation.native_id
     }));
+    let desktop_ids: std::collections::BTreeSet<_> = installations
+        .iter()
+        .filter_map(|installation| installation.desktop_entry_id.as_deref())
+        .collect();
+    assert_eq!(
+        desktop_ids,
+        [
+            "Editor-copy.desktop",
+            "Editor.desktop",
+            "nested-Deep.desktop"
+        ]
+        .into_iter()
+        .collect()
+    );
     assert_ne!(installations[0].native_id, installations[1].native_id);
 
     let index = IdentityIndex::default();
@@ -231,6 +245,10 @@ fn old_serialized_installations_deserialize_without_a_display_name() {
     let installation = Installation::new(ProviderId::Apt, Scope::System, "editor", "editor:amd64");
     let mut serialized = serde_json::to_value(installation).unwrap();
     assert!(!serialized.as_object().unwrap().contains_key("display_name"));
+    assert!(!serialized
+        .as_object()
+        .unwrap()
+        .contains_key("desktop_entry_id"));
     serialized.as_object_mut().unwrap().remove("display_name");
     let deserialized: Installation = serde_json::from_value(serialized).unwrap();
     assert_eq!(deserialized.display_name, None);
