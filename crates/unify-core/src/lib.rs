@@ -12,6 +12,7 @@ pub enum ProviderId {
     Apt,
     Pacman,
     Zypper,
+    Snap,
     Flatpak,
     AppImage,
 }
@@ -23,6 +24,7 @@ impl ProviderId {
             Self::Apt => "apt",
             Self::Pacman => "pacman",
             Self::Zypper => "zypper",
+            Self::Snap => "snap",
             Self::Flatpak => "flatpak",
             Self::AppImage => "appimage",
         }

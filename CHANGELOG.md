@@ -5,4 +5,5 @@
 - SQLite now rejects symlinked or untrusted writable parent directories before opening the inventory.
 - Added local search across application names, IDs, and installation identifiers.
 - Added read-only Zypper inventory parsing and openSUSE/SLES distribution detection, including an openSUSE Leap 16 CI job.
+- Added a read-only Snap provider using the snap command's JSON inventory output.
 - v1.0 work remains in progress.

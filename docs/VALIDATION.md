@@ -1,7 +1,7 @@
 # Validation
 
 ## Inspected revision
-c326a10 (Implement initial Unify inventory backend), branch work, clean tree at inspection.
+Base revision c326a10, followed by validation fixes on commits fd8bb27, 44cf265, and 5a0d98c.
 
 ## Existing reproducible evidence
 - cargo fmt --all -- --check
@@ -12,7 +12,7 @@ c326a10 (Implement initial Unify inventory backend), branch work, clean tree at 
 - Real Flatpak local fixture build/export/install followed by Unify scan/info on Ubuntu 24.04.
 - Passive discovery of official appimagetool AppImage.
 
-On 2026-12-03, after the SQLite path hardening, all four commands above passed. All 16 tests passed, with all features enabled. The local search integration test confirms case-insensitive name lookup against a scanned AppImage. The new symlink-parent regression test was first run against the old implementation and failed because it created the database through the symlink. It passed after the fix.
+On 2026-12-03, fmt, all-target/all-feature clippy, all-feature locked tests (19 passed), and the locked release build passed after the Snap provider was added. Shell syntax checks and actionlint passed. The local search integration test confirms case-insensitive name lookup against a scanned AppImage. A Snap parser fixture passes, while the real Snap daemon query is unverified because no Snap installation is available here. The new symlink-parent regression test was first run against the old implementation and failed because it created the database through the symlink. It passed after the fix.
 
 The openSUSE Leap 16.0 base container ran the native Zypper query. Scan returned 115 installed packages and info successfully returned the Bash package record. Zypper exited with status 106 because blocked repository metadata was skipped, while still emitting its complete installed-only result.
 

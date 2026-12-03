@@ -22,6 +22,7 @@ impl NativeQuery {
             ProviderId::Dnf => "/usr/bin/rpm",
             ProviderId::Pacman => "/usr/bin/pacman",
             ProviderId::Zypper => "/usr/bin/zypper",
+            ProviderId::Snap => "/usr/bin/snap",
             ProviderId::Flatpak => "/usr/bin/flatpak",
             ProviderId::AppImage => "",
         }
@@ -46,6 +47,7 @@ impl NativeQuery {
                 "%{NAME}\t%{ARCH}\t%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\n",
             ]),
             (Pacman, System) => Ok(&["--query", "--color", "never"]),
+            (Snap, System) => bail!("use SnapQuery para decodificar JSON do Snap"),
             (Flatpak, User) => Ok(&["list", "--user", "--app", "--columns=ref,version,origin"]),
             (Flatpak, System) => Ok(&["list", "--system", "--app", "--columns=ref,version,origin"]),
             _ => bail!("fonte inválida para consulta nativa"),

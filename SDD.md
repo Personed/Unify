@@ -16,6 +16,7 @@ Os metadados padrão vêm de `metainfo`, catálogos `swcatalog` e diretórios le
 | DNF | `rpm --query --all` com campos NEVRA na base que o DNF usa |
 | Pacman | `pacman --query --color never` |
 | Zypper | `zypper --xmlout search --details --type package --installed-only`, sem refresh |
+| Snap | `snap list --unicode=never --format=json`, consultado no daemon do sistema |
 | Flatpak | `flatpak list --app` com ref, versão e origem, uma consulta por escopo |
 | AppImage | Diretórios configurados, sem recursão. Cabeçalho ELF e assinatura AppImage tipo 1 ou 2 |
 

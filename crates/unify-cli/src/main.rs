@@ -13,7 +13,7 @@ use std::{
 };
 use unify_core::{IdentityIndex, Provider, ProviderId, Scope, Source};
 use unify_inventory::{InstalledApplication, Inventory};
-use unify_providers::{AppImages, Distribution, NativeQuery, ZypperQuery};
+use unify_providers::{AppImages, Distribution, NativeQuery, SnapQuery, ZypperQuery};
 
 #[derive(Parser)]
 #[command(
@@ -228,6 +228,12 @@ fn scan(
         }
     }
     let mut unavailable = Vec::new();
+    let snap = SnapQuery;
+    if snap.available() {
+        providers.push(Box::new(snap));
+    } else {
+        unavailable.push(Source::new(ProviderId::Snap, Scope::System));
+    }
     for scope in [Scope::User, Scope::System] {
         let flatpak = NativeQuery::new(ProviderId::Flatpak, scope);
         if flatpak.available() {

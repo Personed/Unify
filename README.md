@@ -16,7 +16,7 @@ target/debug/unify info 'ID exibido em list'
 
 Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`.
 
-O scan consulta a base RPM usada pelo DNF no Fedora, a base dpkg usada pelo APT no Ubuntu, a base do Pacman no Arch, o Zypper no openSUSE e as instalações padrão de usuário e sistema do Flatpak, quando disponível. Os providers RPM, APT e Pacman também incluem pacotes instalados sem componente gráfico. Em sistemas Ubuntu/Debian, somente registros no estado `installed` entram no inventário.
+O scan consulta a base RPM usada pelo DNF no Fedora, a base dpkg usada pelo APT no Ubuntu, a base do Pacman no Arch, o Zypper no openSUSE, Snap quando o daemon responde e as instalações padrão de usuário e sistema do Flatpak, quando disponíveis. Os providers RPM, APT e Pacman também incluem pacotes instalados sem componente gráfico. Em sistemas Ubuntu/Debian, somente registros no estado `installed` entram no inventário.
 
 Por padrão, a busca de AppImages examina o primeiro nível de `~/Applications`, `~/Downloads` e `~/.local/bin`. Passe um ou mais `--appimage-dir DIRETÓRIO` para substituir esse conjunto. A descoberta inspeciona a assinatura ELF/AppImage de arquivos regulares com extensão `.AppImage`, sem executar ou montar arquivos. O catálogo AppStream local fornece nomes e vínculos exatos de pacotes quando disponíveis. `--appstream` acrescenta catálogos XML ou DEP-11 YAML, incluindo gzip.
 

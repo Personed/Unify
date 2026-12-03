@@ -1,0 +1,18 @@
+[
+  {
+    "name": "code",
+    "version": "1.95.2",
+    "rev": "172",
+    "tracking": "latest/stable",
+    "publisher": "vscode",
+    "notes": "classic"
+  },
+  {
+    "name": "core22",
+    "version": "20251015",
+    "rev": 2111,
+    "tracking": "latest/stable",
+    "publisher": "canonical",
+    "notes": ""
+  }
+]

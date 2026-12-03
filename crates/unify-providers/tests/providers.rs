@@ -99,3 +99,14 @@ fn detects_opensuse_and_sles_as_zypper_hosts() {
     assert_eq!(Distribution::parse("ID=\"sles\"\n"), Distribution::OpenSuse);
     assert_eq!(Distribution::OpenSuse.provider(), Some(ProviderId::Zypper));
 }
+
+#[test]
+fn snap_json_preserves_revision_version_and_tracking_channel() {
+    let snaps = unify_providers::parse_snaps(include_str!("fixtures/snap.json")).unwrap();
+    assert_eq!(snaps.len(), 2);
+    assert_eq!(snaps[0].native_id, "code");
+    assert_eq!(snaps[0].locator, "code@172");
+    assert_eq!(snaps[0].version.as_deref(), Some("1.95.2"));
+    assert_eq!(snaps[0].origin.as_deref(), Some("latest/stable"));
+    assert!(unify_providers::parse_snaps("{}").is_err());
+}
