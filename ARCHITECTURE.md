@@ -28,7 +28,7 @@ flowchart TD
 | `unify-inventory` | Banco SQLite, migrations, snapshots, consultas por aplicativo e histórico da última leitura bem-sucedida de cada fonte. |
 | `unify-cli` | Leitura dos metadados locais, seleção de providers, coordenação do scan e apresentação. |
 
-O trait `Provider` informa sua `Source`, declara `Capabilities` e produz um snapshot completo de instalações para aquela fonte. O contrato atual expõe descoberta. As capacidades de instalar, atualizar, reparar e remover e a semântica de atualização estão desabilitadas nesta fase.
+O trait `Provider` informa sua `Source`, declara `Capabilities` e produz um snapshot completo de instalações para aquela fonte. O contrato declara descoberta, busca, informação, consulta de atualizações, instalação, atualização, remoção, diagnóstico, reparação, rollback e integridade. Os providers atuais expõem apenas descoberta. Cada outra capability é Unsupported até uma operação correspondente estar implementada e validada.
 
 O scanner roda como usuário comum. Uma futura camada de escrita deve receber operações estruturadas e validadas, ter autorização separada e revalidar a instalação selecionada durante a execução. O provider nativo seguirá responsável pelo estado da instalação, pelos locks e pela transação que oferece. Uma transação SQLite do inventário cobre apenas observações locais. Cada provider documentará o alcance de seus commits e do rollback. Operações entre providers não terão garantias de atomicidade global.
 

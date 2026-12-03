@@ -12,13 +12,13 @@ Review date: 2026-12-03. Inspected revision: c326a10.
 - Real bash inventory smoke on Fedora, Ubuntu, and Arch containers.
 - Real Flatpak fixture installed and inventoried in Ubuntu container.
 - GitHub Actions matrix for Ubuntu, Fedora, Arch.
-- Full fmt, all-features clippy, 20 locked all-features tests, and release build pass after adding distro-variant detection.
+- Full fmt, all-features clippy, 21 locked all-features tests, and release build pass after capability API validation.
 
 ## Partial
 - Native queries verified in base images. Full Fedora and Arch dependency provisioning has not been verified in this environment.
 - CI is configured, remote workflow has not been observed in this run.
 - AppStream reads local and explicit catalogs. There is no signed source registry.
-- Provider capabilities are partial. Current implementations are read-only.
+- The provider API now explicitly declares discovery, search, information, update checks, install, update, remove, diagnosis, repair, rollback, and integrity. Existing providers mark unsupported operations Unsupported.
 - Local search by app name, identity, source, and native locator is implemented. It searches the saved inventory, not a remote catalog.
 - Read-only Zypper XML parser and openSUSE/SLES detection are implemented and fixture-tested.
 - Read-only Snap JSON provider and AppStream package-name resolution are implemented and fixture-tested. Native Snap daemon smoke remains pending because Snap is unavailable in this environment.

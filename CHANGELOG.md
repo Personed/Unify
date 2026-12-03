@@ -7,4 +7,5 @@
 - Added read-only Zypper inventory parsing and openSUSE/SLES distribution detection, including an openSUSE Leap 16 CI job.
 - Added a read-only Snap provider using the snap command's JSON inventory output.
 - Added named detection for Mint, Zorin, CachyOS, Manjaro, Fedora Atomic, and Fedora OSTree deployments.
+- Expanded provider capability declarations and explicitly disabled unsupported lifecycle operations.
 - v1.0 work remains in progress.

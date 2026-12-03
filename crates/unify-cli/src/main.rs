@@ -273,7 +273,7 @@ fn scan(
     for provider in providers {
         let source = provider.source();
         ensure!(
-            provider.capabilities().inventory,
+            provider.capabilities().discovery,
             "fonte sem capability de inventário"
         );
         let (status, last_success) = match provider.discover() {

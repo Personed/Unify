@@ -124,21 +124,33 @@ pub enum UpdateSemantics {
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub struct Capabilities {
-    pub inventory: bool,
+    pub discovery: bool,
+    pub search: Operation,
+    pub information: Operation,
+    pub check_updates: Operation,
     pub install: Operation,
     pub update: Operation,
-    pub repair: Operation,
     pub remove: Operation,
+    pub diagnose: Operation,
+    pub repair: Operation,
+    pub rollback: Operation,
+    pub integrity: Operation,
     pub update_semantics: UpdateSemantics,
 }
 
 impl Capabilities {
     pub const READ_ONLY: Self = Self {
-        inventory: true,
+        discovery: true,
+        search: Operation::Unsupported,
+        information: Operation::Unsupported,
+        check_updates: Operation::Unsupported,
         install: Operation::Unsupported,
         update: Operation::Unsupported,
-        repair: Operation::Unsupported,
         remove: Operation::Unsupported,
+        diagnose: Operation::Unsupported,
+        repair: Operation::Unsupported,
+        rollback: Operation::Unsupported,
+        integrity: Operation::Unsupported,
         update_semantics: UpdateSemantics::Unsupported,
     };
 }

@@ -133,3 +133,22 @@ fn detects_named_debian_arch_and_atomic_variants_without_aliasing_the_distributi
         assert_eq!(distribution.provider(), Some(provider));
     }
 }
+
+#[test]
+fn native_query_declares_each_unsupported_lifecycle_operation_explicitly() {
+    use unify_core::{Operation, Provider};
+
+    let capabilities =
+        unify_providers::NativeQuery::new(ProviderId::Apt, Scope::System).capabilities();
+    assert!(capabilities.discovery);
+    assert_eq!(capabilities.search, Operation::Unsupported);
+    assert_eq!(capabilities.information, Operation::Unsupported);
+    assert_eq!(capabilities.check_updates, Operation::Unsupported);
+    assert_eq!(capabilities.install, Operation::Unsupported);
+    assert_eq!(capabilities.update, Operation::Unsupported);
+    assert_eq!(capabilities.remove, Operation::Unsupported);
+    assert_eq!(capabilities.diagnose, Operation::Unsupported);
+    assert_eq!(capabilities.repair, Operation::Unsupported);
+    assert_eq!(capabilities.rollback, Operation::Unsupported);
+    assert_eq!(capabilities.integrity, Operation::Unsupported);
+}
