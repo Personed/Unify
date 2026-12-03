@@ -17,6 +17,8 @@ jobs:
         include:
           - distro: ubuntu
             image: ubuntu:24.04
+          - distro: debian
+            image: debian:13-slim
           - distro: fedora
             image: fedora:44
           - distro: arch

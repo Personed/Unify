@@ -1,7 +1,7 @@
 # Validation
 
 ## Inspected revision
-Validation includes committed changes through `94e70b1` and exact desktop-launchable matching in this working revision.
+Validation includes committed exact desktop-launchable matching through `f4d26da` and the Debian 13 CI matrix extension in this working revision.
 
 ## Existing reproducible evidence
 - cargo fmt --all -- --check
@@ -10,6 +10,7 @@ Validation includes committed changes through `94e70b1` and exact desktop-launch
 - cargo build --workspace --release --locked
 - cargo run --release --locked -p unify-inventory --example profile_inventory -- 10000
 - Real RPM, dpkg, Pacman inventory smoke in Fedora 44, Ubuntu 24.04, and Arch Linux base containers.
+- Local Debian 13 container execution of `ci/container.sh debian`; APT inventory recorded 169 installed packages and the Bash detail/AppStream mapping smoke passed.
 - Real Flatpak local fixture build/export/install followed by Unify scan/info on Ubuntu 24.04.
 - Passive discovery of official appimagetool AppImage.
 
@@ -27,7 +28,7 @@ On the current Debian host, the release CLI scanned temporary inventory and user
 
 The host scan command was `HOME="$tmp/home" XDG_DATA_HOME="$tmp/xdg-data" XDG_DATA_DIRS="/usr/local/share:/usr/share" target/release/unify --db "$tmp/inventory.sqlite3" --json scan --appimage-dir "$tmp/images"`; `list --json` with the same environment showed each mapped ID and evidence.
 
-Identity trust classes are stored with each application observation. Migration 0002 backfills prior records by mapping persisted `IdentityEvidence` to the corresponding trust class; the migration test opens a schema-version-1 fixture and confirms both the JSON record and CLI model report `catalog_matched`. Class labels describe evidence channels and do not prove signatures, publisher authenticity, or package ownership. CI run `94e70b1` passed Ubuntu, Fedora, Arch, and openSUSE with desktop-entry discovery and the trust migration. The current exact AppStream launchable mapping still needs its own CI run.
+Identity trust classes are stored with each application observation. Migration 0002 backfills prior records by mapping persisted `IdentityEvidence` to the corresponding trust class; the migration test opens a schema-version-1 fixture and confirms both the JSON record and CLI model report `catalog_matched`. Class labels describe evidence channels and do not prove signatures, publisher authenticity, or package ownership. CI run `f4d26da` passed Ubuntu, Fedora, Arch, and openSUSE with exact AppStream launchable matching. The new Debian 13 matrix job has passed locally in Docker but still needs a GitHub Actions run.
 
 ## Limits
 Flatpak was validated end to end on Ubuntu. This environment's proxy blocked Fedora and Arch mirror metadata with HTTP 403. The native inventory smoke used installed databases without refreshing them. The SQLite guard walks each existing path component without following symlinks, rejects group/world writable directories except root-owned sticky directories such as /tmp, canonicalizes the parent, and opens the database with O_NOFOLLOW. This protects cross-user path redirection. Same-UID hostile process races are outside the isolation boundary. Desktop-entry parsing is a bounded subset of the format and records launcher evidence only; it does not establish application provenance or package ownership. Existing checks do not validate Unify lifecycle write flows.

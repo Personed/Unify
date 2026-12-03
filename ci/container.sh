@@ -8,6 +8,11 @@ case "$distro" in
         DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             build-essential ca-certificates curl dbus-daemon flatpak python3
         ;;
+    debian)
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl passwd python3 util-linux
+        ;;
     fedora)
         dnf -y install gcc make curl-minimal ca-certificates dbus-daemon flatpak python3 shadow-utils util-linux tar
         ;;

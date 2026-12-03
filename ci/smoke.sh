@@ -6,6 +6,7 @@ bin=${2:?informe o caminho do binário unify}
 mode=${3:-native}
 case "$distro" in
     ubuntu) provider=apt ; version=$(dpkg-query -W -f='${Version}' bash) ;;
+    debian) provider=apt ; version=$(dpkg-query -W -f='${Version}' bash) ;;
     fedora) provider=dnf ; version=$(rpm -q --qf '%{VERSION}-%{RELEASE}' bash) ;;
     arch) provider=pacman ; version=$(pacman -Q bash | cut -d ' ' -f 2) ;;
     opensuse) provider=zypper ; version=$(rpm -q --qf '%{VERSION}-%{RELEASE}' bash) ;;

@@ -1,6 +1,6 @@
 # Unify Progress
 
-Review date: 2026-12-03. This revision includes `94e70b1` and the exact desktop-launchable identity milestone in the current working tree.
+Review date: 2026-12-03. This revision includes `f4d26da` and the Debian 13 CI matrix extension in the current working tree.
 
 ## Implemented with evidence
 - Rust workspace with core, providers, inventory, and CLI.
@@ -12,9 +12,9 @@ Review date: 2026-12-03. This revision includes `94e70b1` and the exact desktop-
 - Concurrent SQLite writer and forced process termination recovery tests for source snapshots.
 - Read-only `unify doctor` runs SQLite `integrity_check` and reports schema, page, source, and installation counts.
 - A reproducible release-mode inventory profile ran 10,000 synthetic installations and recorded SQLite size, elapsed time, and process RSS.
-- Real bash inventory smoke on Fedora, Ubuntu, and Arch containers.
+- Real Bash inventory smoke on Fedora, Ubuntu, Arch, and Debian 13 containers; the local Debian 13 CI script found 169 packages and verified Bash details.
 - Real Flatpak fixture installed and inventoried in Ubuntu container.
-- GitHub Actions matrix for Ubuntu, Fedora, Arch, and openSUSE.
+- GitHub Actions matrix for Ubuntu, Debian 13, Fedora, Arch, and openSUSE.
 - `unify providers` reports executable presence and the full explicit provider capability contract in text and JSON.
 - The read-only desktop-entry provider scans user and system XDG application directories, preserves each path as a separate local identity, and records the display name without treating the entry as proof of package ownership.
 - Desktop-entry traversal skips symlinks and special files and enforces per-file, tree, entry-count, and aggregate byte limits. Fixtures cover malformed, hidden, oversized, nested, and symlinked entries.
@@ -25,7 +25,7 @@ Review date: 2026-12-03. This revision includes `94e70b1` and the exact desktop-
 
 ## Partial
 - Native queries verified in base images. Full Fedora and Arch dependency provisioning has not been verified in this environment.
-- CI run `94e70b1` passed on Ubuntu, Fedora, Arch, and openSUSE, including desktop-entry discovery and trust migration. Exact AppStream launchable matching added after that commit still needs its own CI run. The Flatpak install fixture runs on Ubuntu; native inventory smoke runs on the other matrix entries.
+- CI run `f4d26da` passed on Ubuntu, Fedora, Arch, and openSUSE, including exact AppStream launchable matching. The Debian 13 job was added afterward; its local container script passed, and the expanded GitHub matrix still needs to run. The Flatpak install fixture runs on Ubuntu; native inventory smoke runs on the other matrix entries.
 - AppStream reads local and explicit catalogs. There is no signed source registry.
 - The provider API now explicitly declares discovery, search, information, update checks, install, update, remove, diagnosis, repair, rollback, and integrity. Existing providers mark unsupported operations Unsupported. `unify providers` exposes this contract to users.
 - Local search by app name, identity, source, and native locator is implemented. It searches the saved inventory, not a remote catalog.
