@@ -312,6 +312,32 @@
         "https://github.com/Personed/Unify/actions/runs/47319689585",
         "https://github.com/Personed/Unify/actions/runs/47319689587"
       ]
+    },
+    "UNI-017": {
+      "status": "passed",
+      "commit": "e297c42202a8e2211204a5cc98f08c77a76bd12c",
+      "environment": "Ubuntu 24.04 do agente com systemd running, system bus D-Bus e polkitd reais; serviço instalado temporariamente em ambiente descartável. GitHub Actions passou nas cinco distribuições. Nenhuma transação nativa/lifecycle executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "systemctl restart unifyd; systemctl is-active unifyd; journalctl -u unifyd",
+        "submissão ipc_test_client como uid 1000; busctl GetOperation como uid 1000",
+        "restart com operação artificialmente em dispatching; inspeção SQLite em unknown/verifying",
+        "kill -9 no MainPID; verificação de restart automático systemd"
+      ],
+      "summary": "unifyd inicia no system bus com autorização Polkit e journal /var/lib/unify/operations.sqlite3. Unidade systemd define StateDirectory/LogsDirectory protegidos, restart, umask, NoNewPrivileges, ProtectSystem/Home, limites e timeout. Na inicialização, dispatching/provider_started viram unknown/verifying com detalhe de interrupção e não são assumidos como sucesso. Em VM real, o serviço ficou active, aceitou submissão uid 1000 autorizada, GetOperation funcionou sem root, serviço parado gerou diagnóstico acionável, restart recuperou 1 operação interrompida e kill -9 produziu restart automático com novo PID. Desconexão do cliente não altera a fila persistida; lifecycle/transação nativa real permanece fora desta fatia e será exercido por providers/UNI-018.",
+      "validatedAt": "2026-12-04T11:10:36Z",
+      "reviewer": "Devin — revisão da unidade, fronteira de privilégio, recuperação conservadora, logs systemd reais e CI",
+      "reviewedAt": "2026-12-04T11:10:36Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/e297c42202a8e2211204a5cc98f08c77a76bd12c",
+        "https://github.com/Personed/Unify/pull/59",
+        "https://github.com/Personed/Unify/actions/runs/47322196098",
+        "https://github.com/Personed/Unify/actions/runs/47322196089"
+      ]
     }
   },
   "gateEvidence": {
