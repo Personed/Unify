@@ -1,0 +1,78 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "scan",
+  "status": "ok",
+  "data": {
+    "distribution": "ubuntu",
+    "sources": [
+      {
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "status": "updated",
+        "installations": 677,
+        "last_success": 1796410837
+      },
+      {
+        "source": {
+          "provider": "snap",
+          "scope": "system"
+        },
+        "status": "updated",
+        "installations": 0,
+        "last_success": 1796410837
+      },
+      {
+        "source": {
+          "provider": "flatpak",
+          "scope": "system"
+        },
+        "status": "updated",
+        "installations": 0,
+        "last_success": 1796410837
+      },
+      {
+        "source": {
+          "provider": "flatpak",
+          "scope": "user"
+        },
+        "status": "updated",
+        "installations": 0,
+        "last_success": 1796410837
+      },
+      {
+        "source": {
+          "provider": "appimage",
+          "scope": "user"
+        },
+        "status": "updated",
+        "installations": 1,
+        "last_success": 1796410837
+      },
+      {
+        "source": {
+          "provider": "desktop_entry",
+          "scope": "system"
+        },
+        "status": "updated",
+        "installations": 3,
+        "last_success": 1796410837
+      },
+      {
+        "source": {
+          "provider": "desktop_entry",
+          "scope": "user"
+        },
+        "status": "updated",
+        "installations": 1,
+        "last_success": 1796410837
+      }
+    ],
+    "warnings": []
+  },
+  "errors": []
+}

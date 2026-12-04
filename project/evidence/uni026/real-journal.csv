@@ -1,0 +1,3 @@
+operation_id,action,status,phase,target_key,outcome_detail
+op-256e89dabda46e83,install,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-72249988770c2c58,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
