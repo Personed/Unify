@@ -322,22 +322,25 @@ impl OperationJournal {
         Ok(self.conn.changes() == 1)
     }
 
-    pub fn next_queued(&self) -> Result<Option<OperationRecord>> {
+    pub fn next_queued_for_provider(&self, provider: &str) -> Result<Option<OperationRecord>> {
         self.conn
             .query_row(
-                "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal WHERE status='queued' ORDER BY created_at, operation_id LIMIT 1",
-                [],
+                "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal WHERE status='queued' AND provider=?1 ORDER BY created_at, operation_id LIMIT 1",
+                [provider],
                 record,
             )
             .optional()
             .map_err(Into::into)
     }
 
-    pub fn operations_pending_verification(&self) -> Result<Vec<OperationRecord>> {
+    pub fn operations_pending_verification_for_provider(
+        &self,
+        provider: &str,
+    ) -> Result<Vec<OperationRecord>> {
         let mut stmt = self.conn.prepare(
-            "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal WHERE status IN ('success_reported','unknown','partial_failure') ORDER BY updated_at, operation_id",
+            "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal WHERE provider=?1 AND status IN ('success_reported','unknown','partial_failure') ORDER BY updated_at, operation_id",
         )?;
-        let rows = stmt.query_map([], record)?;
+        let rows = stmt.query_map([provider], record)?;
         rows.collect::<rusqlite::Result<Vec<_>>>()
             .map_err(Into::into)
     }

@@ -143,7 +143,7 @@ pub fn build_plan(input: PlanInput) -> Result<OperationPlan, PlanError> {
         schema_version: PLAN_SCHEMA_VERSION,
         id,
         action,
-        from_version: target.version.clone(),
+        from_version: target.revision.clone().or(target.version.clone()),
         to_version,
         target,
         created_at,

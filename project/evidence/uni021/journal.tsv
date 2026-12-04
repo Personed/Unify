@@ -1,0 +1,8 @@
+operation_id	action	scope	target_key	resource_key	status	phase	outcome_detail
+op-687fe3576f46a8e9	install	user	flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000	flatpak/user/1000	success_confirmed	completed	confirmado por nova consulta do provider
+op-3ca3027645582892	update	user	flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000	flatpak/user/1000	success_confirmed	completed	confirmado por nova consulta do provider
+op-4c12bd46114e5f85	install	system	flatpak:system:app/org.example.UnifyFlatpakFixture/x86_64/stable	flatpak/system	success_confirmed	completed	confirmado por nova consulta do provider
+op-159e966733380c4f	remove	user	flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000	flatpak/user/1000	success_confirmed	completed	confirmado por nova consulta do provider
+op-8179374dbbf9a3a5	update	system	flatpak:system:app/org.example.UnifyFlatpakFixture/x86_64/stable	flatpak/system	failed	completed	runtime_missing: flatpak saiu com exit status: 1; nova consulta confirmou ausência de efeito (log /var/lib/unify/transactions/op-8179374dbbf9a3a5.flatpak.log)
+op-986b623da404637b	remove	system	flatpak:system:app/org.example.UnifyFlatpakFixture/x86_64/stable	flatpak/system	success_confirmed	completed	confirmado por nova consulta do provider
+op-50f0a3224d88b9db	install	user	flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000	flatpak/user/1000	failed	completed	plano rejeitado antes da transação: plano obsoleto: remote oferece commit abdfe192ea6a5d5002d418f69492abdc22536a1c26c23804adb528c6a3810e83, plano esperava 4bd7f023b124ccc1f8ecc91261ba2c60997258eb4db57775e205c481a92caa8c

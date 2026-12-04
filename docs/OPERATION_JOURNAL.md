@@ -1,6 +1,6 @@
 # Journal e fila de operações
 
-UNI-014 define o substrato durável de operações. UNI-020 adiciona o payload `plan_json` na versão 2 do banco e usa esse substrato para executar Pacman; o journal continua sem contornar locks nativos.
+UNI-014 define o substrato durável de operações. UNI-020 adiciona o payload `plan_json` na versão 2 do banco e usa esse substrato para executar Pacman; UNI-021 usa o mesmo substrato para Flatpak. O journal continua sem contornar locks nativos.
 
 ## Estados e recuperação
 
@@ -32,11 +32,11 @@ UNI-014 define o substrato durável de operações. UNI-020 adiciona o payload `
 | APT sistema | `apt/system` e locks dpkg/apt | Nova consulta dpkg; reconciliar estado configurado/incompleto antes de repetir. |
 | DNF sistema | `dnf/system` e locks rpm/dnf | Nova consulta rpm; histórico/transação DNF quando implementado. |
 | Zypper sistema | `zypper/system` e locks rpm/zypper | Nova consulta rpm/zypper. |
-| Flatpak usuário/sistema | domínio por instalação Flatpak | Consultar remote/ref/instalação; nenhuma atomicidade entre refs. |
+| Flatpak usuário/sistema | `flatpak/system` ou `flatpak/user/<uid>` | Implementado em UNI-021 para instalações padrão user/system: consultar remote/ref/instalação e commit; nenhuma atomicidade entre refs. Instalações nomeadas continuam fora da capability. |
 | AppImage gerenciada | caminho/posse da instalação | Verificar arquivo e metadados de posse antes de repetir. |
 
-A tabela é contrato mínimo de recuperação. Somente a linha Pacman tem lifecycle implementado nesta revisão; as demais permanecem indisponíveis.
+A tabela é contrato mínimo de recuperação. Somente Pacman e Flatpak têm lifecycle implementado nesta revisão; as demais permanecem indisponíveis.
 
 ## Payload de plano
 
-A migração `0002_operation_plan_payload.sql` adiciona `plan_json`. Operações legacy sem payload permanecem legíveis, mas o executor Pacman as rejeita de forma explícita porque não há efeitos completos para autorizar/revalidar. A migração preserva linhas existentes e é coberta por teste de banco v1.
+A migração `0002_operation_plan_payload.sql` adiciona `plan_json`. Operações legacy sem payload permanecem legíveis, mas os executores as rejeitam de forma explícita porque não há efeitos completos para autorizar/revalidar. A migração preserva linhas existentes e é coberta por teste de banco v1.

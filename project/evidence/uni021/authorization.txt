@@ -1,0 +1,4 @@
+user authorization denied:
+Error: org.freedesktop.DBus.Error.AccessDenied: authorization_denied
+root submitting arch-owned user plan:
+Error: org.freedesktop.DBus.Error.AccessDenied: flatpak/user só pode operar a instalação do próprio UID chamador

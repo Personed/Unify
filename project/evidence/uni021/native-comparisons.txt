@@ -1,0 +1,14 @@
+user flatpak list:
+system flatpak list:
+preserved user marker:
+preserve-me
+runtime user:
+org.freedesktop.Platform/x86_64/25.08
+org.freedesktop.Platform.GL.default/x86_64/25.08
+org.freedesktop.Platform.GL.default/x86_64/25.08-extra
+org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra
+runtime system:
+org.freedesktop.Platform/x86_64/25.08
+org.freedesktop.Platform.GL.default/x86_64/25.08
+org.freedesktop.Platform.GL.default/x86_64/25.08-extra
+org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra

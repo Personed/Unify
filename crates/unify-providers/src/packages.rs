@@ -59,6 +59,17 @@ pub fn native_capabilities_for_compatibility(
     compatibility: crate::NativeWriteCompatibility,
 ) -> Capabilities {
     let mut capabilities = Capabilities::READ_ONLY;
+    if provider == ProviderId::Flatpak {
+        capabilities.install = unify_core::Operation::RequiresAuthorization;
+        capabilities.update = unify_core::Operation::RequiresAuthorization;
+        capabilities.remove = unify_core::Operation::RequiresAuthorization;
+        capabilities.search = unify_core::Operation::Unprivileged;
+        capabilities.information = unify_core::Operation::Unprivileged;
+        capabilities.update_semantics = unify_core::UpdateSemantics::Transactional;
+        return capabilities.with_write_operations_note(
+            "transações pertencem ao Flatpak; escopos user/system têm autorização distinta, não há rollback automático nem atomicidade entre refs ou providers",
+        );
+    }
     if provider == ProviderId::Pacman
         && compatibility == crate::NativeWriteCompatibility::Traditional
     {
@@ -83,7 +94,7 @@ pub fn native_capabilities(provider: ProviderId) -> Capabilities {
     let host_provider = crate::Distribution::detect()
         .ok()
         .and_then(crate::Distribution::provider);
-    if host_provider != Some(provider) {
+    if host_provider != Some(provider) && provider != ProviderId::Flatpak {
         return Capabilities::READ_ONLY;
     }
     native_capabilities_for_compatibility(provider, detect_native_write_compatibility())

@@ -1,0 +1,59 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796400875,
+    "effects_fingerprint": "cedf4eb924ae866b",
+    "plan_id": "plan-32cd6f48f8766f2a"
+  },
+  "idempotency_key": "fp-user-update-perm-1796400875",
+  "plan": {
+    "action": "update",
+    "confidence": "provider_reported",
+    "created_at": 1796400875,
+    "effects": [
+      {
+        "description": "Update app/org.example.UnifyFlatpakFixture/x86_64/stable no escopo user",
+        "kind": "flatpak_update",
+        "reversible": false
+      },
+      {
+        "description": "Flatpak resolve/instala runtime exigido: org.freedesktop.Platform/x86_64/25.08",
+        "kind": "flatpak_runtime_dependency",
+        "reversible": false
+      },
+      {
+        "description": "[Context] filesystems=home;",
+        "kind": "flatpak_permission_change",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "cedf4eb924ae866b",
+    "expires_at": 1796401775,
+    "from_version": "6c7c95b943281bad2d309b676cd687978886c8b94405c528f6db73d854eb571d",
+    "id": "plan-32cd6f48f8766f2a",
+    "preconditions": [
+      {
+        "description": "remote e instalação Flatpak são consultados novamente antes do despacho",
+        "kind": "flatpak_remote_exists"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "e82551f13aea142d",
+    "target": {
+      "architecture": "x86_64",
+      "locator": "app/org.example.UnifyFlatpakFixture/x86_64/stable",
+      "native_id": "org.example.UnifyFlatpakFixture",
+      "origin": "unify-fp",
+      "owner_uid": 1000,
+      "path": null,
+      "revision": "6c7c95b943281bad2d309b676cd687978886c8b94405c528f6db73d854eb571d",
+      "source": {
+        "provider": "flatpak",
+        "scope": "user"
+      },
+      "version": null
+    },
+    "to_version": "09df867094dc6b316276d310447e08c49c9deae8d119eb3149f30e3537d0b5e9"
+  },
+  "resource_key": "flatpak/user/1000",
+  "schema_version": 1
+}

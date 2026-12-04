@@ -33,7 +33,14 @@ impl AuthorizationRequest {
         anyhow::ensure!(
             matches!(
                 self.operation_action.as_str(),
-                "install" | "update" | "remove" | "cancel"
+                "install"
+                    | "update"
+                    | "remove"
+                    | "cancel"
+                    | "user.install"
+                    | "user.update"
+                    | "user.remove"
+                    | "user.cancel"
             ),
             "ação Polkit desconhecida"
         );
@@ -80,6 +87,26 @@ pub async fn unix_process_identity(
         .ok_or_else(|| anyhow::anyhow!("start-time ausente"))?
         .parse()?;
     Ok((pid, start_time))
+}
+
+pub async fn unix_user_uid(
+    connection: &zbus::Connection,
+    caller_bus_name: &str,
+) -> anyhow::Result<u32> {
+    anyhow::ensure!(
+        caller_bus_name.starts_with(':'),
+        "chamador deve ser nome único do barramento"
+    );
+    let proxy = zbus::Proxy::new(
+        connection,
+        "org.freedesktop.DBus",
+        "/org/freedesktop/DBus",
+        "org.freedesktop.DBus",
+    )
+    .await?;
+    Ok(proxy
+        .call("GetConnectionUnixUser", &(caller_bus_name,))
+        .await?)
 }
 
 pub async fn check_authorization(

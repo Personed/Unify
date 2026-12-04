@@ -12,7 +12,7 @@ fn systemd_unit_defines_state_restart_and_hardening_boundaries() {
         "UMask=0077",
         "NoNewPrivileges=true",
         "ProtectSystem=false",
-        "ProtectHome=true",
+        "ProtectHome=false",
         "LimitNOFILE=1024",
         "TimeoutStopSec=15s",
         "KillMode=process",

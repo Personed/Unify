@@ -1,0 +1,53 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796401023,
+    "effects_fingerprint": "af4d03833b29e1cb",
+    "plan_id": "plan-27760157f6361e74"
+  },
+  "idempotency_key": "fp-system-remove-1796401022",
+  "plan": {
+    "action": "remove",
+    "confidence": "provider_reported",
+    "created_at": 1796401023,
+    "effects": [
+      {
+        "description": "Remove app/org.example.UnifyFlatpakFixture/x86_64/stable no escopo system",
+        "kind": "flatpak_remove",
+        "reversible": false
+      },
+      {
+        "description": "a remoção não usa --delete-data; dados em ~/.var/app permanecem preservados por padrão",
+        "kind": "flatpak_user_data_preserved",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "af4d03833b29e1cb",
+    "expires_at": 1796401923,
+    "from_version": "09df867094dc6b316276d310447e08c49c9deae8d119eb3149f30e3537d0b5e9",
+    "id": "plan-27760157f6361e74",
+    "preconditions": [
+      {
+        "description": "remote e instalação Flatpak são consultados novamente antes do despacho",
+        "kind": "flatpak_remote_exists"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "552e7ff125c86a22",
+    "target": {
+      "architecture": "x86_64",
+      "locator": "app/org.example.UnifyFlatpakFixture/x86_64/stable",
+      "native_id": "org.example.UnifyFlatpakFixture",
+      "origin": "unify-fp",
+      "path": null,
+      "revision": "09df867094dc6b316276d310447e08c49c9deae8d119eb3149f30e3537d0b5e9",
+      "source": {
+        "provider": "flatpak",
+        "scope": "system"
+      },
+      "version": null
+    },
+    "to_version": null
+  },
+  "resource_key": "flatpak/system",
+  "schema_version": 1
+}

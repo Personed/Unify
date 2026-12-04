@@ -9,7 +9,7 @@ use zbus::{fdo, interface};
 pub mod executor;
 pub mod polkit;
 use polkit::{
-    check_unix_process_authorization_with_cancellation, unix_process_identity,
+    check_unix_process_authorization_with_cancellation, unix_process_identity, unix_user_uid,
     AuthorizationOutcome, AuthorizationRequest,
 };
 
@@ -199,11 +199,13 @@ pub fn submit_effects_fingerprint(request: &SubmitOperationRequest) -> String {
 }
 
 struct AuthorizationBinding<'a> {
+    provider: &'a str,
     scope: &'a str,
     operation_action: &'a str,
     plan_id: &'a str,
     target_key: &'a str,
     effects_fingerprint: &'a str,
+    required_owner_uid: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -249,9 +251,20 @@ impl Manager {
         if self.authorization_mode != AuthorizationMode::Polkit {
             return Ok(());
         }
-        if binding.scope != "system" {
+        let user_scope = binding.scope == "user";
+        if binding.scope != "system" && !user_scope {
             return Err(fdo::Error::InvalidArgs(
-                "o serviço de sistema só aceita escopo system".into(),
+                "o serviço de sistema só aceita escopos user/system".into(),
+            ));
+        }
+        if user_scope && binding.provider != "flatpak" {
+            return Err(fdo::Error::InvalidArgs(
+                "operações user executáveis desta fatia são somente flatpak".into(),
+            ));
+        }
+        if user_scope && binding.required_owner_uid.is_none() {
+            return Err(fdo::Error::InvalidArgs(
+                "operação flatpak/user exige proprietário explícito".into(),
             ));
         }
         if !caller.starts_with(':') {
@@ -259,9 +272,22 @@ impl Manager {
                 "identidade nativa do barramento indisponível".into(),
             ));
         }
+        let caller_uid = unix_user_uid(connection, caller)
+            .await
+            .map_err(|e| fdo::Error::AccessDenied(format!("UID do chamador indisponível: {e}")))?;
+        if user_scope && binding.required_owner_uid != Some(caller_uid) {
+            return Err(fdo::Error::AccessDenied(
+                "flatpak/user só pode operar a instalação do próprio UID chamador".into(),
+            ));
+        }
+        let operation_action = if user_scope {
+            format!("user.{}", binding.operation_action)
+        } else {
+            binding.operation_action.to_string()
+        };
         let authorization = AuthorizationRequest {
             caller_bus_name: caller.to_string(),
-            operation_action: binding.operation_action.to_string(),
+            operation_action,
             plan_id: binding.plan_id.to_string(),
             target_key: binding.target_key.to_string(),
             effects_fingerprint: binding.effects_fingerprint.to_string(),
@@ -328,11 +354,13 @@ impl Manager {
             connection,
             &caller,
             AuthorizationBinding {
+                provider: &request.provider,
                 scope: &request.scope,
                 operation_action: &request.action,
                 plan_id: &request.plan_id,
                 target_key: &request.target_key,
                 effects_fingerprint: &submit_effects_fingerprint(&request),
+                required_owner_uid: None,
             },
         )
         .await?;
@@ -392,11 +420,13 @@ impl Manager {
             connection,
             &caller,
             AuthorizationBinding {
+                provider: &provider,
                 scope: &scope,
                 operation_action: &action,
                 plan_id: &request.plan.id,
                 target_key: &target_key,
                 effects_fingerprint: &request.plan.effects_fingerprint,
+                required_owner_uid: request.plan.target.owner_uid,
             },
         )
         .await?;
@@ -465,11 +495,16 @@ impl Manager {
             connection,
             &caller,
             AuthorizationBinding {
+                provider: &record.provider,
                 scope: &record.scope,
                 operation_action: "cancel",
                 plan_id: &record.plan_id,
                 target_key: &record.target_key,
                 effects_fingerprint: &effects_fingerprint,
+                required_owner_uid: record
+                    .target_key
+                    .rsplit_once("#uid=")
+                    .and_then(|(_, uid)| uid.parse().ok()),
             },
         )
         .await?;

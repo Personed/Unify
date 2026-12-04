@@ -90,6 +90,10 @@ pub struct Installation {
     pub origin: Option<String>,
     pub path: Option<PathBuf>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_uid: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub desktop_entry_id: Option<String>,
@@ -105,13 +109,18 @@ impl Installation {
             architecture: None,
             origin: None,
             path: None,
+            revision: None,
+            owner_uid: None,
             display_name: None,
             desktop_entry_id: None,
         }
     }
 
     pub fn key(&self) -> String {
-        format!("{}:{}", self.source.key(), self.locator)
+        let base = format!("{}:{}", self.source.key(), self.locator);
+        self.owner_uid
+            .map(|uid| format!("{base}#uid={uid}"))
+            .unwrap_or(base)
     }
 }
 
