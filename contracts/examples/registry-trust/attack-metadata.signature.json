@@ -1,0 +1,10 @@
+{
+  "algorithm": "ed25519",
+  "expires_at": 1700007200,
+  "key_id": "fe812c12f3ab4ce6ac5db69ac352f906cb1b11ef43fb33e252ef7ff552263889",
+  "registry_id": "org.unify.official",
+  "revision": 2,
+  "schema_version": 1,
+  "signature": "7205d445e4e86aa25bdc7f41de55ee6a8f41135a504f8de1b4d44a4a80e2c9390dabdb9290b81bd55de4bd85bb5a730f7f8fc35fcd0dc480a7bdb476ae7ad002",
+  "signed_at": 1699999999
+}

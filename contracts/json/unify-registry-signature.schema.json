@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unify.dev/schemas/unify-registry-signature.schema.json",
+  "title": "Unify registry signature v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_id", "revision", "algorithm", "key_id", "signed_at", "expires_at", "signature"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "registry_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "algorithm": {"const": "ed25519"},
+    "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signed_at": {"type": "integer", "minimum": 0},
+    "expires_at": {"type": "integer", "minimum": 1},
+    "signature": {"type": "string", "pattern": "^[0-9a-f]{128}$"}
+  }
+}

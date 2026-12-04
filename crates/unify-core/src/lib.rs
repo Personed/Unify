@@ -3,6 +3,7 @@ mod contract;
 mod identity;
 mod operation;
 pub mod registry;
+pub mod registry_trust;
 
 pub use contract::{
     AvailabilityState, BackendDescription, BackendKind, ContractRef, Envelope, ErrorCode,

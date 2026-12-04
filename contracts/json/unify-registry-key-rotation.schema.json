@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unify.dev/schemas/unify-registry-key-rotation.schema.json",
+  "title": "Unify registry key rotation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_id", "signer_key_id", "new_key", "effective_at", "expires_at", "signature"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "registry_id": {"type": "string", "minLength": 1},
+    "signer_key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "new_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key_id", "algorithm", "public_key", "valid_from", "valid_until", "revoked_at"],
+      "properties": {
+        "key_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "algorithm": {"const": "ed25519"},
+        "public_key": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "valid_from": {"type": "integer", "minimum": 0},
+        "valid_until": {"type": ["integer", "null"], "minimum": 0},
+        "revoked_at": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "effective_at": {"type": "integer", "minimum": 0},
+    "expires_at": {"type": ["integer", "null"], "minimum": 1},
+    "signature": {"type": "string", "pattern": "^[0-9a-f]{128}$"}
+  }
+}

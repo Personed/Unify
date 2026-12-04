@@ -11,7 +11,7 @@ As identidades são distintas e não intercambiáveis:
 - `artifact.id`: artefato endereçável/verificável;
 - `registry.id` + `revision`: versão do conjunto de metadados.
 
-`artifact` declara formato, URL HTTPS, arquiteturas, digest e assinatura opcional. `compatibility` declara distribuições e esquema mínimo. `limits` declara bytes máximos de download, timeout de conexão/leitura e redirects. `verification` declara upstream, expiração de metadados e se assinatura é obrigatória. Expiração, confiança, revogação e proteção contra rollback de metadados são implementadas em UNI-023; este formato apenas reserva os campos e rejeita estrutura incompatível.
+`artifact` declara formato, URL HTTPS, arquiteturas, digest e assinatura opcional. `compatibility` declara distribuições e esquema mínimo. `limits` declara bytes máximos de download, timeout de conexão/leitura e redirects. `verification` declara upstream, expiração de metadados e se assinatura é obrigatória. A validação estrutural deste formato apenas reserva os campos e rejeita estrutura incompatível. A verificação criptográfica de assinatura, expiração, revogação, rotação de chaves, política offline e proteção contra rollback de metadados está em [REGISTRY_TRUST.md](REGISTRY_TRUST.md).
 
 ## Rejeições obrigatórias
 
