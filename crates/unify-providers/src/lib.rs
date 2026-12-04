@@ -8,8 +8,13 @@ mod zypper;
 
 pub use appimage::AppImages;
 pub use desktop_entries::DesktopEntries;
-pub use distro::Distribution;
-pub use packages::{parse_packages, NativeQuery};
+pub use distro::{
+    detect_native_write_compatibility, native_write_compatibility, Distribution,
+    NativeWriteCompatibility,
+};
+pub use packages::{
+    native_capabilities, native_capabilities_for_compatibility, parse_packages, NativeQuery,
+};
 pub use process::QueryError;
 pub use snap::{parse_snaps, SnapQuery};
 pub use zypper::{parse_zypper, ZypperQuery};

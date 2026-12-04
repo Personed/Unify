@@ -1,0 +1,288 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "providers",
+  "status": "ok",
+  "data": {
+    "providers": [
+      {
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "backend": {
+          "kind": "native_command",
+          "executable": "/usr/bin/dpkg-query"
+        },
+        "availability": {
+          "state": "tool_missing",
+          "reason": "executável /usr/bin/dpkg-query ausente"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "dnf",
+          "scope": "system"
+        },
+        "backend": {
+          "kind": "native_command",
+          "executable": "/usr/bin/rpm"
+        },
+        "availability": {
+          "state": "unknown",
+          "reason": "executável /usr/bin/rpm presente; o backend ou serviço não foi exercido por esta consulta"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported",
+          "write_operations_note": "modelo de deployment não comprovado; o Unify não assume que a base aceita transações tradicionais"
+        }
+      },
+      {
+        "source": {
+          "provider": "pacman",
+          "scope": "system"
+        },
+        "backend": {
+          "kind": "native_command",
+          "executable": "/usr/bin/pacman"
+        },
+        "availability": {
+          "state": "tool_missing",
+          "reason": "executável /usr/bin/pacman ausente"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "zypper",
+          "scope": "system"
+        },
+        "backend": {
+          "kind": "native_command",
+          "executable": "/usr/bin/zypper"
+        },
+        "availability": {
+          "state": "tool_missing",
+          "reason": "executável /usr/bin/zypper ausente"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "snap",
+          "scope": "system"
+        },
+        "backend": {
+          "kind": "system_service",
+          "executable": "/usr/bin/snap"
+        },
+        "availability": {
+          "state": "tool_missing",
+          "reason": "executável /usr/bin/snap ausente"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "flatpak",
+          "scope": "user"
+        },
+        "backend": {
+          "kind": "system_service",
+          "executable": "/usr/bin/flatpak"
+        },
+        "availability": {
+          "state": "tool_missing",
+          "reason": "executável /usr/bin/flatpak ausente"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "flatpak",
+          "scope": "system"
+        },
+        "backend": {
+          "kind": "system_service",
+          "executable": "/usr/bin/flatpak"
+        },
+        "availability": {
+          "state": "tool_missing",
+          "reason": "executável /usr/bin/flatpak ausente"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "desktop_entry",
+          "scope": "user"
+        },
+        "backend": {
+          "kind": "integrated"
+        },
+        "availability": {
+          "state": "available"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "desktop_entry",
+          "scope": "system"
+        },
+        "backend": {
+          "kind": "integrated"
+        },
+        "availability": {
+          "state": "available"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "appimage",
+          "scope": "user"
+        },
+        "backend": {
+          "kind": "integrated"
+        },
+        "availability": {
+          "state": "available"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      }
+    ]
+  },
+  "errors": []
+}

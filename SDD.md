@@ -110,7 +110,7 @@ Instalação, atualização e remoção delegam ao Flatpak, incluindo resoluçã
 
 ### Outras distribuições e importações — UNI-025
 
-APT, DNF, Zypper e Snap preservam seus modelos nativos; detecção ou parser validado não habilita escrita. Sistemas imutáveis, rpm-ostree e bootc não recebem ações de gerenciadores mutáveis só porque ferramentas compatíveis estão instaladas. Enquanto não existir um contrato específico validado, as capacidades incompatíveis ficam indisponíveis com motivo.
+APT, DNF, Zypper e Snap preservam seus modelos nativos; detecção ou parser validado não habilita escrita. Sistemas imutáveis, rpm-ostree e bootc não recebem ações de gerenciadores mutáveis só porque ferramentas compatíveis estão instaladas. A compatibilidade de escrita nativa é conservadora: variantes rpm-ostree/bootc declaradas ou o marcador `/run/ostree-booted` classificam a base como bloqueada/imutável; Fedora sem variante positiva de mutabilidade fica desconhecida, e sistemas derivados não ganham mutabilidade por ID_LIKE. O provider nativo correspondente publica `write_operations_note` quando o modelo está bloqueado ou desconhecido. Enquanto não existir um contrato específico validado, as capacidades incompatíveis ficam indisponíveis com motivo.
 
 Importar um arquivo de pacote exige identificar formato, arquitetura, provider, origem e alcance da operação. Inspecionar metadados não deve executar scripts do pacote. A instalação, quando suportada, passa pelo gerenciador nativo e sua autorização; não extrair conteúdo diretamente sobre o sistema para simular uma instalação. Arquivos genéricos ou formatos desconhecidos não ganham um instalador implícito.
 

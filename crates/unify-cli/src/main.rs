@@ -17,7 +17,8 @@ use unify_core::{
 };
 use unify_inventory::{InstalledApplication, Inventory};
 use unify_providers::{
-    AppImages, DesktopEntries, Distribution, NativeQuery, QueryError, SnapQuery, ZypperQuery,
+    native_capabilities, AppImages, DesktopEntries, Distribution, NativeQuery, QueryError,
+    SnapQuery, ZypperQuery,
 };
 
 #[derive(Parser)]
@@ -322,6 +323,9 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                         operation_name(provider.capabilities.integrity),
                         update_semantics_name(provider.capabilities.update_semantics),
                     )?;
+                    if let Some(note) = &provider.capabilities.write_operations_note {
+                        writeln!(out, "  escrita nativa: {}", printable(note))?;
+                    }
                 }
             }
         }
@@ -511,7 +515,7 @@ fn command_status(
         source: Source::new(provider, scope),
         backend: BackendDescription::command(kind, executable),
         availability: command_availability(executable),
-        capabilities: unify_core::Capabilities::READ_ONLY,
+        capabilities: native_capabilities(provider),
     }
 }
 

@@ -20,6 +20,103 @@ pub enum Distribution {
     Other,
 }
 
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NativeWriteCompatibility {
+    Traditional,
+    BlockedImmutable,
+    Unknown,
+}
+
+impl NativeWriteCompatibility {
+    pub const fn write_note(self) -> Option<&'static str> {
+        match self {
+            Self::Traditional => None,
+            Self::BlockedImmutable => Some(
+                "sistema baseado em imagem/imutável; transações tradicionais do provider nativo não são oferecidas sem implementação dedicada",
+            ),
+            Self::Unknown => Some(
+                "modelo de deployment não comprovado; o Unify não assume que a base aceita transações tradicionais",
+            ),
+        }
+    }
+}
+
+fn os_release_fields(data: &str) -> (&str, &str, &str) {
+    let mut id = "";
+    let mut like = "";
+    let mut variant = "";
+    for line in data.lines() {
+        if let Some((key, value)) = line.trim().split_once('=') {
+            let value = value.trim();
+            let value = value
+                .strip_prefix('"')
+                .and_then(|v| v.strip_suffix('"'))
+                .or_else(|| value.strip_prefix('\'').and_then(|v| v.strip_suffix('\'')))
+                .unwrap_or(value);
+            match key {
+                "ID" => id = value,
+                "ID_LIKE" => like = value,
+                "VARIANT_ID" => variant = value,
+                _ => {}
+            }
+        }
+    }
+    (id, like, variant)
+}
+
+fn fedora_like(id: &str, like: &str) -> bool {
+    id == "fedora" || like.split_ascii_whitespace().any(|value| value == "fedora")
+}
+
+fn image_based_fedora_variant(variant: &str) -> bool {
+    matches!(
+        variant,
+        "silverblue" | "kinoite" | "sericea" | "onyx" | "coreos" | "bootc" | "iot"
+    )
+}
+
+pub fn native_write_compatibility(data: &str, ostree_booted: bool) -> NativeWriteCompatibility {
+    let (id, like, variant) = os_release_fields(data);
+    let distribution = Distribution::parse(data);
+    if distribution == Distribution::FedoraAtomic
+        || (ostree_booted && fedora_like(id, like))
+        || (fedora_like(id, like) && image_based_fedora_variant(variant))
+        || id.contains("microos")
+    {
+        return NativeWriteCompatibility::BlockedImmutable;
+    }
+
+    match distribution {
+        Distribution::Fedora => {
+            if matches!(variant, "workstation" | "server") {
+                NativeWriteCompatibility::Traditional
+            } else {
+                NativeWriteCompatibility::Unknown
+            }
+        }
+        Distribution::Ubuntu
+        | Distribution::Debian
+        | Distribution::Arch
+        | Distribution::OpenSuse => NativeWriteCompatibility::Traditional,
+        Distribution::FedoraAtomic => NativeWriteCompatibility::BlockedImmutable,
+        Distribution::LinuxMint
+        | Distribution::Zorin
+        | Distribution::CachyOs
+        | Distribution::Manjaro
+        | Distribution::Other => NativeWriteCompatibility::Unknown,
+    }
+}
+
+pub fn detect_native_write_compatibility() -> NativeWriteCompatibility {
+    let data = fs::read_to_string("/etc/os-release")
+        .or_else(|_| fs::read_to_string("/usr/lib/os-release"));
+    let Ok(data) = data else {
+        return NativeWriteCompatibility::Unknown;
+    };
+    native_write_compatibility(&data, Path::new("/run/ostree-booted").exists())
+}
+
 impl Distribution {
     pub fn detect() -> Result<Self> {
         match fs::read_to_string("/etc/os-release") {
@@ -36,39 +133,14 @@ impl Distribution {
     }
 
     pub fn parse(data: &str) -> Self {
-        let mut id = "";
-        let mut like = "";
-        let mut variant = "";
-        for line in data.lines() {
-            if let Some((key, value)) = line.trim().split_once('=') {
-                let value = value.trim();
-                let value = value
-                    .strip_prefix('"')
-                    .and_then(|v| v.strip_suffix('"'))
-                    .or_else(|| value.strip_prefix('\'').and_then(|v| v.strip_suffix('\'')))
-                    .unwrap_or(value);
-                match key {
-                    "ID" => id = value,
-                    "ID_LIKE" => like = value,
-                    "VARIANT_ID" => variant = value,
-                    _ => {}
-                }
-            }
-        }
+        let (id, like, variant) = os_release_fields(data);
 
         match id {
             "linuxmint" | "mint" => return Self::LinuxMint,
             "zorin" => return Self::Zorin,
             "cachyos" => return Self::CachyOs,
             "manjaro" => return Self::Manjaro,
-            "fedora"
-                if matches!(
-                    variant,
-                    "silverblue" | "kinoite" | "sericea" | "onyx" | "coreos" | "bootc"
-                ) =>
-            {
-                return Self::FedoraAtomic
-            }
+            "fedora" if image_based_fedora_variant(variant) => return Self::FedoraAtomic,
             _ => {}
         }
 

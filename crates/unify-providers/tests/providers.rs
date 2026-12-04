@@ -2,7 +2,10 @@ use std::{fs, os::unix::fs::symlink};
 use unify_core::{
     IdentityEvidence, IdentityIndex, Installation, Provider, ProviderId, Scope, Source,
 };
-use unify_providers::{parse_packages, AppImages, DesktopEntries, Distribution};
+use unify_providers::{
+    native_capabilities_for_compatibility, native_write_compatibility, parse_packages, AppImages,
+    DesktopEntries, Distribution, NativeWriteCompatibility,
+};
 
 #[test]
 fn native_queries_preserve_versions_and_rpm_parallel_installations() {
@@ -63,6 +66,89 @@ fn distribution_prefers_id_then_first_known_id_like() {
         Distribution::Arch
     );
     assert_eq!(Distribution::parse("ID=unknown\n"), Distribution::Other);
+}
+
+#[test]
+fn image_based_fedora_blocks_traditional_native_writes_and_ambiguity_stays_unknown() {
+    let bootc_fixture = include_str!("fixtures/fedora-bootc-os-release");
+    assert_eq!(
+        native_write_compatibility(bootc_fixture, true),
+        NativeWriteCompatibility::BlockedImmutable
+    );
+    assert_eq!(
+        native_write_compatibility(bootc_fixture, false),
+        NativeWriteCompatibility::Unknown
+    );
+    assert_eq!(
+        native_write_compatibility(
+            "ID=fedora
+VARIANT_ID=bootc
+",
+            false
+        ),
+        NativeWriteCompatibility::BlockedImmutable
+    );
+    assert_eq!(
+        native_write_compatibility(
+            "ID=fedora
+VARIANT_ID=silverblue
+",
+            false
+        ),
+        NativeWriteCompatibility::BlockedImmutable
+    );
+    assert_eq!(
+        native_write_compatibility(
+            "ID=fedora
+VARIANT_ID=workstation
+",
+            false
+        ),
+        NativeWriteCompatibility::Traditional
+    );
+    assert_eq!(
+        native_write_compatibility(
+            "ID=linuxmint
+ID_LIKE=ubuntu
+",
+            false
+        ),
+        NativeWriteCompatibility::Unknown
+    );
+    assert_eq!(
+        native_write_compatibility(
+            "ID=opensuse-microos
+",
+            false
+        ),
+        NativeWriteCompatibility::BlockedImmutable
+    );
+}
+
+#[test]
+fn capabilities_explain_blocked_or_unknown_native_write_models() {
+    let blocked = native_capabilities_for_compatibility(
+        ProviderId::Dnf,
+        NativeWriteCompatibility::BlockedImmutable,
+    );
+    assert!(blocked
+        .write_operations_note
+        .as_deref()
+        .unwrap()
+        .contains("imutável"));
+    let unknown =
+        native_capabilities_for_compatibility(ProviderId::Dnf, NativeWriteCompatibility::Unknown);
+    assert!(unknown
+        .write_operations_note
+        .as_deref()
+        .unwrap()
+        .contains("não assume"));
+    let traditional = native_capabilities_for_compatibility(
+        ProviderId::Dnf,
+        NativeWriteCompatibility::Traditional,
+    );
+    assert_eq!(traditional.write_operations_note, None);
+    assert_eq!(blocked.install, unify_core::Operation::Unsupported);
 }
 
 #[test]

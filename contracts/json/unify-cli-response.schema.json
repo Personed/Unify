@@ -259,7 +259,8 @@
         "update_semantics": {
           "type": "string",
           "enum": ["unsupported", "best_effort", "transactional"]
-        }
+        },
+        "write_operations_note": { "type": "string" }
       }
     },
     "backend": {

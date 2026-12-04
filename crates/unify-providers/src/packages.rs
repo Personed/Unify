@@ -1,4 +1,4 @@
-use crate::process::run_inventory_query;
+use crate::{distro::detect_native_write_compatibility, process::run_inventory_query};
 use anyhow::{bail, ensure, Context, Result};
 use std::path::Path;
 use unify_core::{Capabilities, Installation, Provider, ProviderId, Scope, Source};
@@ -54,13 +54,37 @@ impl NativeQuery {
     }
 }
 
+pub fn native_capabilities_for_compatibility(
+    provider: ProviderId,
+    compatibility: crate::NativeWriteCompatibility,
+) -> Capabilities {
+    let capabilities = Capabilities::READ_ONLY;
+    if !matches!(provider, ProviderId::Dnf | ProviderId::Zypper) {
+        return capabilities;
+    }
+    match compatibility.write_note() {
+        Some(note) => capabilities.with_write_operations_note(note),
+        None => capabilities,
+    }
+}
+
+pub fn native_capabilities(provider: ProviderId) -> Capabilities {
+    let host_provider = crate::Distribution::detect()
+        .ok()
+        .and_then(crate::Distribution::provider);
+    if host_provider != Some(provider) {
+        return Capabilities::READ_ONLY;
+    }
+    native_capabilities_for_compatibility(provider, detect_native_write_compatibility())
+}
+
 impl Provider for NativeQuery {
     fn source(&self) -> Source {
         self.source
     }
 
     fn capabilities(&self) -> Capabilities {
-        Capabilities::READ_ONLY
+        native_capabilities(self.source.provider)
     }
 
     fn discover(&self) -> Result<Vec<Installation>> {
