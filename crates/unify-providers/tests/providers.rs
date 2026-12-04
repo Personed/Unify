@@ -169,6 +169,93 @@ fn appimage_signature_ignores_symlinks_and_filename_only_matches() {
 }
 
 #[test]
+fn pacman_sync_catalog_is_distinct_from_installed_inventory_and_plans_native_effects() {
+    let info =
+        unify_providers::pacman::parse_sync_info(include_str!("fixtures/pacman-si-bash.txt"))
+            .unwrap();
+    assert_eq!(info.repository, "core");
+    assert_eq!(info.architecture, "x86_64");
+    assert!(info.depends_on.contains(&"libreadline.so=8-64".into()));
+    let search = unify_providers::pacman::parse_sync_search(
+        "core/bash 5.3.20-1 [installed]\n    shell\nextra/argbash 2.11.0-1\n    generator\n",
+    )
+    .unwrap();
+    assert!(search[0].installed);
+    assert!(!search[1].installed);
+    let mut target = Installation::new(ProviderId::Pacman, Scope::System, "bash", "bash");
+    target.version = Some("5.3.19-1".into());
+    let plan = unify_providers::pacman::build_package_plan(
+        &info,
+        unify_core::OperationAction::Update,
+        target,
+        100,
+        unify_providers::pacman::SyncDatabaseState::Current {
+            oldest_age_secs: 10,
+        },
+    )
+    .unwrap();
+    assert_eq!(plan.to_version.as_deref(), Some("5.3.20-1"));
+    assert!(plan
+        .effects
+        .iter()
+        .any(|effect| effect.kind == "pacman_dependency"));
+    assert!(plan
+        .effects
+        .iter()
+        .any(|effect| effect.kind == "pacman_system_consistency"));
+    assert!(matches!(
+        unify_providers::pacman::build_full_system_upgrade_plan(
+            100,
+            unify_providers::pacman::SyncDatabaseState::Missing
+        ),
+        Err(unify_providers::pacman::PacmanPlanError::MissingSyncDatabase)
+    ));
+    let full = unify_providers::pacman::build_full_system_upgrade_plan(
+        100,
+        unify_providers::pacman::SyncDatabaseState::Current { oldest_age_secs: 1 },
+    )
+    .unwrap();
+    assert!(full
+        .effects
+        .iter()
+        .any(|effect| effect.kind == "pacman_full_system_upgrade"));
+}
+
+#[test]
+fn pacman_sync_database_age_distinguishes_missing_current_and_stale() {
+    use std::time::{Duration, SystemTime};
+    let dir = tempfile::tempdir().unwrap();
+    assert_eq!(
+        unify_providers::pacman::sync_database_state(dir.path(), 1_000, 60).unwrap(),
+        unify_providers::pacman::SyncDatabaseState::Missing
+    );
+    let db = dir.path().join("core.db");
+    std::fs::write(&db, b"db").unwrap();
+    let now = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    assert!(matches!(
+        unify_providers::pacman::sync_database_state(dir.path(), now, 86_400).unwrap(),
+        unify_providers::pacman::SyncDatabaseState::Current { .. }
+    ));
+    let times =
+        std::fs::FileTimes::new().set_modified(SystemTime::now() - Duration::from_secs(100));
+    std::fs::File::options()
+        .write(true)
+        .open(&db)
+        .unwrap()
+        .set_times(times)
+        .unwrap();
+    assert!(matches!(
+        unify_providers::pacman::sync_database_state(dir.path(), now, 60).unwrap(),
+        unify_providers::pacman::SyncDatabaseState::Stale {
+            oldest_age_secs: 100
+        }
+    ));
+}
+
+#[test]
 fn zypper_xml_records_only_installed_packages_and_keeps_edition_arch_origin() {
     let packages = unify_providers::parse_zypper(include_str!("fixtures/zypper.xml")).unwrap();
     assert_eq!(packages.len(), 2);

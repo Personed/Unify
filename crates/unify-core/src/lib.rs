@@ -11,7 +11,7 @@ pub use identity::{appstream_id, fallback_id, IdentityIndex};
 pub use operation::{
     build_plan, fingerprint_effects, fingerprint_installation, select_exact_target,
     validate_confirmation, validate_plan, validate_target, OperationAction, OperationPlan,
-    PlanConfidence, PlanConfirmation, PlanError, PlanPrecondition, PlannedEffect,
+    PlanConfidence, PlanConfirmation, PlanError, PlanInput, PlanPrecondition, PlannedEffect,
     PLAN_SCHEMA_VERSION,
 };
 use serde::{Deserialize, Serialize};
