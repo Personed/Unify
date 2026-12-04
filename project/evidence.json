@@ -602,6 +602,33 @@
         "https://github.com/Personed/Unify/actions/runs/47400839638",
         "https://github.com/Personed/Unify/pull/70"
       ]
+    },
+    "UNI-027": {
+      "status": "passed",
+      "commit": "3db46499884eb23fd3212326116ba3524b55fe8c",
+      "environment": "VM QEMU/KVM descartável Ubuntu 24.04.5 LTS x86_64 criada de ubuntu-24.04-server-cloudimg-amd64.img SHA-256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94, com systemd, D-Bus e Polkit reais. Implementação/testes locais em Ubuntu 22.04.5 LTS; artifact candidato construído com Rust 1.85.1 (4eb161250 2025-03-15), stripped e reproduzido por hash em project/evidence/uni027/binary-sha256.txt. AppImages reais upstream AppImageUpdate-x86_64: versão anterior 2.0.0-alpha-1-20241225 SHA-256 f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11 (53.359.808 bytes) e versão nova 2.0.0-alpha-1-20251018 SHA-256 52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e (48.638.456 bytes). Fixtures sintéticas pequenas/grandes exercitaram falhas controladas; nenhum artifact descoberto/importado/atualizado foi executado.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo +1.85.1 test --locked --workspace",
+        "cargo +1.85.1 build --locked -p unify-ipc --bins -p unify-cli; strip dos quatro binários e comparação SHA-256",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "bash -n project/evidence/uni027/appimage-update-real-e2e.sh project/evidence/uni027/appimage-update-failure-e2e.sh",
+        "git diff --check",
+        "VM Ubuntu: RUN_ID=r4 project/evidence/uni027/appimage-update-real-e2e.sh",
+        "VM Ubuntu: RUN_ID=r8 project/evidence/uni027/appimage-update-failure-e2e.sh",
+        "VM Ubuntu: appimage_contract_client plan-json/submit/wait/cancel para install/update/remove; comparação de digest, ownership schema 2, backup, launcher, journal SQLite e logs transacionais"
+      ],
+      "summary": "Implementada atualização recuperável user de AppImages gerenciadas com digest SHA-256 atual/destino, origem arquivo local ou HTTPS, staging, cópia/download verificado sem execução, backup byte a byte da versão anterior, ownership schema 2 com app_key de linhagem, launcher estável substituído por rename individual e reconciliação por artifact/ownership/launcher/journal. E2E real confirmou instalação da versão anterior upstream, atualização HTTPS para a versão nova com hashes exatos, modos 755, preservação de fonte e dados externos, remoção completa da posse gerenciada e operações op-54e3cf03c238963e/op-7fce457d4743c150/op-fcdc931479ecca83 success_confirmed. Matriz obrigatória: artifact baixado divergente falhou artifact_changed sem substituir ativo; URL indisponível falhou network_interruption sem efeito; arquivo alterado após planejamento foi rejeitado como stale_plan; tmpfs controlada falhou disk_full em staging/backup sem efeito; SIGKILL/restart do serviço durante update de 512 MiB deixou helper/runuser ativos e a reconciliação terminou success_confirmed somente após conclusão; update independente em fila terminou cancelled antes do provider. Artefatos versionados em project/evidence/uni027/. Limites: uma VM Ubuntu 24.04 x86_64; escopo user não-root; digest completo previamente conhecido; URL HTTPS valida integridade do artifact recebido, não autenticidade upstream; backup interno não é rollback público/automático; renomes são atomicidade individual, sem atomicidade global em hard crash.",
+      "validatedAt": "2026-12-04T20:44:00Z",
+      "reviewer": "Devin — implementação, revisão dos artefatos e validação automatizada/E2E",
+      "reviewedAt": "2026-12-04T20:44:00Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/3db46499884eb23fd3212326116ba3524b55fe8c"
+      ]
     }
   },
   "gateEvidence": {
