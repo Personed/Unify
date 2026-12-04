@@ -1,17 +1,17 @@
 {
   "confirmation": {
-    "confirmed_at": 1796416231,
-    "effects_fingerprint": "2f5edcd85db8e24c",
-    "plan_id": "plan-27960ab7815cf148"
+    "confirmed_at": 1796417668,
+    "effects_fingerprint": "aeea63921eda6d03",
+    "plan_id": "plan-32ac1bb72f786edf"
   },
-  "idempotency_key": "uni027-stale-update-r8",
+  "idempotency_key": "uni027-stale-update-r9",
   "plan": {
     "action": "update",
     "confidence": "provider_reported",
-    "created_at": 1796416231,
+    "created_at": 1796417668,
     "effects": [
       {
-        "description": "Baixar/copiar arquivo local /tmp/stale-new.AppImage para staging e verificar SHA-256 25af0c21b4062d9bc7a5fee86e705250c0d6739b8e3c29f7246916b0d6f0252c sem executar o artifact",
+        "description": "Baixar/copiar arquivo local /tmp/stale-new.AppImage para staging e verificar SHA-256 d28d7baf41cd04dad1c013975fe5cb4c122a0b38a05a039298ed8328dfbcbcc6 sem executar o artifact",
         "kind": "appimage_update_staged",
         "reversible": false
       },
@@ -21,7 +21,7 @@
         "reversible": false
       },
       {
-        "description": "Reter uma cópia byte a byte da versão 64312ed2ce0aff4272144a7a0d8e0bd91356a3fbac210b1bf7d4b9feb7cc4b58 dentro da instalação gerenciada",
+        "description": "Reter uma cópia byte a byte da versão 607c2f26783b42aa23fa9d204b97fdea1145bc324cbca16a770d5aca61090740 dentro da instalação gerenciada",
         "kind": "appimage_update_backup_retained",
         "reversible": false
       },
@@ -31,13 +31,13 @@
         "reversible": false
       }
     ],
-    "effects_fingerprint": "2f5edcd85db8e24c",
-    "expires_at": 1796416531,
-    "from_version": "64312ed2ce0aff4272144a7a0d8e0bd91356a3fbac210b1bf7d4b9feb7cc4b58",
-    "id": "plan-27960ab7815cf148",
+    "effects_fingerprint": "aeea63921eda6d03",
+    "expires_at": 1796417968,
+    "from_version": "607c2f26783b42aa23fa9d204b97fdea1145bc324cbca16a770d5aca61090740",
+    "id": "plan-32ac1bb72f786edf",
     "preconditions": [
       {
-        "description": "Artifact novo só pode substituir a versão ativa após SHA-256 25af0c21b4062d9bc7a5fee86e705250c0d6739b8e3c29f7246916b0d6f0252c e arquitetura confirmados",
+        "description": "Artifact novo só pode substituir a versão ativa após SHA-256 d28d7baf41cd04dad1c013975fe5cb4c122a0b38a05a039298ed8328dfbcbcc6 e arquitetura confirmados",
         "kind": "appimage_update_digest"
       },
       {
@@ -50,23 +50,23 @@
       }
     ],
     "schema_version": 1,
-    "state_fingerprint": "e8a007f2cfed2ee2",
+    "state_fingerprint": "287b3bc4f03b7215",
     "target": {
       "architecture": "x86_64",
-      "desktop_entry_id": "unify-appimage-64312ed2ce0aff42.desktop",
-      "locator": "managed/64312ed2ce0aff4272144a7a0d8e0bd91356a3fbac210b1bf7d4b9feb7cc4b58",
-      "native_id": "64312ed2ce0aff4272144a7a0d8e0bd91356a3fbac210b1bf7d4b9feb7cc4b58",
+      "desktop_entry_id": "unify-appimage-607c2f26783b42aa.desktop",
+      "locator": "managed/607c2f26783b42aa23fa9d204b97fdea1145bc324cbca16a770d5aca61090740",
+      "native_id": "607c2f26783b42aa23fa9d204b97fdea1145bc324cbca16a770d5aca61090740",
       "origin": "filehex:2f746d702f7374616c652d6e65772e417070496d616765",
       "owner_uid": 1000,
       "path": null,
-      "revision": "64312ed2ce0aff4272144a7a0d8e0bd91356a3fbac210b1bf7d4b9feb7cc4b58",
+      "revision": "607c2f26783b42aa23fa9d204b97fdea1145bc324cbca16a770d5aca61090740",
       "source": {
         "provider": "appimage",
         "scope": "user"
       },
       "version": null
     },
-    "to_version": "25af0c21b4062d9bc7a5fee86e705250c0d6739b8e3c29f7246916b0d6f0252c"
+    "to_version": "d28d7baf41cd04dad1c013975fe5cb4c122a0b38a05a039298ed8328dfbcbcc6"
   },
   "resource_key": "appimage/user/1000",
   "schema_version": 1

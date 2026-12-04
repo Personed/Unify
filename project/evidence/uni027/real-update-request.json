@@ -1,14 +1,14 @@
 {
   "confirmation": {
-    "confirmed_at": 1796416822,
+    "confirmed_at": 1796417608,
     "effects_fingerprint": "bc918740ac7ac43d",
     "plan_id": "plan-2d29517c98004a5c"
   },
-  "idempotency_key": "uni027-real-update-r4",
+  "idempotency_key": "uni027-real-update-r5",
   "plan": {
     "action": "update",
     "confidence": "provider_reported",
-    "created_at": 1796416820,
+    "created_at": 1796417606,
     "effects": [
       {
         "description": "Baixar/copiar URL HTTPS https://github.com/AppImageCommunity/AppImageUpdate/releases/download/2.0.0-alpha-1-20251018/AppImageUpdate-x86_64.AppImage para staging e verificar SHA-256 52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e sem executar o artifact",
@@ -32,7 +32,7 @@
       }
     ],
     "effects_fingerprint": "bc918740ac7ac43d",
-    "expires_at": 1796417120,
+    "expires_at": 1796417906,
     "from_version": "f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11",
     "id": "plan-2d29517c98004a5c",
     "preconditions": [

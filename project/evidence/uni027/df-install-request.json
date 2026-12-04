@@ -1,17 +1,17 @@
 {
   "confirmation": {
-    "confirmed_at": 1796416232,
-    "effects_fingerprint": "cf9d726d03de65f2",
-    "plan_id": "plan-c5cc13001c5978c9"
+    "confirmed_at": 1796417669,
+    "effects_fingerprint": "20a08ad957311d65",
+    "plan_id": "plan-a603b0e0fff563fa"
   },
-  "idempotency_key": "uni027-df-install-r8",
+  "idempotency_key": "uni027-df-install-r9",
   "plan": {
     "action": "install",
     "confidence": "provider_reported",
-    "created_at": 1796416232,
+    "created_at": 1796417669,
     "effects": [
       {
-        "description": "Importar cópia byte a byte SHA-256 e6613d30e1bd0e62d77cab8e19ed886582942ba45aea5efeae5b57af21b5cd9e sem executar o arquivo",
+        "description": "Importar cópia byte a byte SHA-256 0a4d17d4940266905d6a79b64d90b6f50a3638efcd715b218ca9dc149d1cff83 sem executar o arquivo",
         "kind": "appimage_import",
         "reversible": false
       },
@@ -26,13 +26,13 @@
         "reversible": false
       }
     ],
-    "effects_fingerprint": "cf9d726d03de65f2",
-    "expires_at": 1796416532,
+    "effects_fingerprint": "20a08ad957311d65",
+    "expires_at": 1796417969,
     "from_version": null,
-    "id": "plan-c5cc13001c5978c9",
+    "id": "plan-a603b0e0fff563fa",
     "preconditions": [
       {
-        "description": "Origem revalidada com SHA-256 e6613d30e1bd0e62d77cab8e19ed886582942ba45aea5efeae5b57af21b5cd9e antes e durante a importação",
+        "description": "Origem revalidada com SHA-256 0a4d17d4940266905d6a79b64d90b6f50a3638efcd715b218ca9dc149d1cff83 antes e durante a importação",
         "kind": "appimage_digest"
       },
       {
@@ -41,12 +41,12 @@
       }
     ],
     "schema_version": 1,
-    "state_fingerprint": "eb4b2fa1f12a50c8",
+    "state_fingerprint": "f4b9c5b1a068b696",
     "target": {
       "architecture": "x86_64",
-      "desktop_entry_id": "unify-appimage-e6613d30e1bd0e62.desktop",
-      "locator": "managed/e6613d30e1bd0e62d77cab8e19ed886582942ba45aea5efeae5b57af21b5cd9e",
-      "native_id": "e6613d30e1bd0e62d77cab8e19ed886582942ba45aea5efeae5b57af21b5cd9e",
+      "desktop_entry_id": "unify-appimage-0a4d17d494026690.desktop",
+      "locator": "managed/0a4d17d4940266905d6a79b64d90b6f50a3638efcd715b218ca9dc149d1cff83",
+      "native_id": "0a4d17d4940266905d6a79b64d90b6f50a3638efcd715b218ca9dc149d1cff83",
       "origin": "filehex:2f746d702f64662d6f6c642e417070496d616765",
       "owner_uid": 1000,
       "path": null,
@@ -56,7 +56,7 @@
       },
       "version": null
     },
-    "to_version": "e6613d30e1bd0e62d77cab8e19ed886582942ba45aea5efeae5b57af21b5cd9e"
+    "to_version": "0a4d17d4940266905d6a79b64d90b6f50a3638efcd715b218ca9dc149d1cff83"
   },
   "resource_key": "appimage/user/1000",
   "schema_version": 1

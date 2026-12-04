@@ -1,14 +1,14 @@
 {
   "confirmation": {
-    "confirmed_at": 1796416226,
-    "effects_fingerprint": "7c76c8c9dbcf37d4",
-    "plan_id": "plan-916cd5a9f756299b"
+    "confirmed_at": 1796417663,
+    "effects_fingerprint": "efbb2adca4ead939",
+    "plan_id": "plan-fd90c4a864a6a96f"
   },
-  "idempotency_key": "uni027-invalid-update-r8",
+  "idempotency_key": "uni027-invalid-update-r9",
   "plan": {
     "action": "update",
     "confidence": "provider_reported",
-    "created_at": 1796416226,
+    "created_at": 1796417663,
     "effects": [
       {
         "description": "Baixar/copiar URL HTTPS https://github.com/AppImageCommunity/AppImageUpdate/releases/download/2.0.0-alpha-1-20251018/AppImageUpdate-x86_64.AppImage para staging e verificar SHA-256 0000000000000000000000000000000000000000000000000000000000000000 sem executar o artifact",
@@ -21,7 +21,7 @@
         "reversible": false
       },
       {
-        "description": "Reter uma cópia byte a byte da versão a8c5ba13ebadb2c1465386a13397375c98905b29e7421d9bc354ba033995f63c dentro da instalação gerenciada",
+        "description": "Reter uma cópia byte a byte da versão a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d dentro da instalação gerenciada",
         "kind": "appimage_update_backup_retained",
         "reversible": false
       },
@@ -31,10 +31,10 @@
         "reversible": false
       }
     ],
-    "effects_fingerprint": "7c76c8c9dbcf37d4",
-    "expires_at": 1796416526,
-    "from_version": "a8c5ba13ebadb2c1465386a13397375c98905b29e7421d9bc354ba033995f63c",
-    "id": "plan-916cd5a9f756299b",
+    "effects_fingerprint": "efbb2adca4ead939",
+    "expires_at": 1796417963,
+    "from_version": "a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
+    "id": "plan-fd90c4a864a6a96f",
     "preconditions": [
       {
         "description": "Artifact novo só pode substituir a versão ativa após SHA-256 0000000000000000000000000000000000000000000000000000000000000000 e arquitetura confirmados",
@@ -50,16 +50,16 @@
       }
     ],
     "schema_version": 1,
-    "state_fingerprint": "12b54a67572a11ff",
+    "state_fingerprint": "c439e2cabea9d168",
     "target": {
       "architecture": "x86_64",
-      "desktop_entry_id": "unify-appimage-a8c5ba13ebadb2c1.desktop",
-      "locator": "managed/a8c5ba13ebadb2c1465386a13397375c98905b29e7421d9bc354ba033995f63c",
-      "native_id": "a8c5ba13ebadb2c1465386a13397375c98905b29e7421d9bc354ba033995f63c",
+      "desktop_entry_id": "unify-appimage-a0079cf1ff9d7f5f.desktop",
+      "locator": "managed/a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
+      "native_id": "a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
       "origin": "urlhex:68747470733a2f2f6769746875622e636f6d2f417070496d616765436f6d6d756e6974792f417070496d6167655570646174652f72656c65617365732f646f776e6c6f61642f322e302e302d616c7068612d312d32303235313031382f417070496d6167655570646174652d7838365f36342e417070496d616765",
       "owner_uid": 1000,
       "path": null,
-      "revision": "a8c5ba13ebadb2c1465386a13397375c98905b29e7421d9bc354ba033995f63c",
+      "revision": "a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
       "source": {
         "provider": "appimage",
         "scope": "user"

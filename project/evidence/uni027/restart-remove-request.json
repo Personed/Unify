@@ -1,17 +1,17 @@
 {
   "confirmation": {
-    "confirmed_at": 1796416606,
-    "effects_fingerprint": "b95ef555c914755e",
-    "plan_id": "plan-fbfb802e9f8107f6"
+    "confirmed_at": 1796418053,
+    "effects_fingerprint": "667c071809b93705",
+    "plan_id": "plan-8433f8780cde2c81"
   },
-  "idempotency_key": "uni027-restart-remove-r8",
+  "idempotency_key": "uni027-restart-remove-r9",
   "plan": {
     "action": "remove",
     "confidence": "provider_reported",
-    "created_at": 1796416586,
+    "created_at": 1796418036,
     "effects": [
       {
-        "description": "Remover artifact e ownership gerenciados do digest 05dc459c76cc28e23afdc84a8376ec6b5117574c6f249d720d20d88e45bdca73",
+        "description": "Remover artifact e ownership gerenciados do digest e8c4929ef1a7c4fc9f2449887d3be43904dd96ba0ec8a0f273ee40efff91a9f0",
         "kind": "appimage_remove_managed",
         "reversible": false
       },
@@ -26,10 +26,10 @@
         "reversible": false
       }
     ],
-    "effects_fingerprint": "b95ef555c914755e",
-    "expires_at": 1796416886,
-    "from_version": "05dc459c76cc28e23afdc84a8376ec6b5117574c6f249d720d20d88e45bdca73",
-    "id": "plan-fbfb802e9f8107f6",
+    "effects_fingerprint": "667c071809b93705",
+    "expires_at": 1796418336,
+    "from_version": "e8c4929ef1a7c4fc9f2449887d3be43904dd96ba0ec8a0f273ee40efff91a9f0",
+    "id": "plan-8433f8780cde2c81",
     "preconditions": [
       {
         "description": "ownership/digest/launcher são verificados antes de remover",
@@ -37,16 +37,16 @@
       }
     ],
     "schema_version": 1,
-    "state_fingerprint": "f5bd4d221302b432",
+    "state_fingerprint": "eff5379ea6237a00",
     "target": {
       "architecture": "x86_64",
-      "desktop_entry_id": "unify-appimage-8b703a5aa0e71e98.desktop",
-      "locator": "managed/05dc459c76cc28e23afdc84a8376ec6b5117574c6f249d720d20d88e45bdca73",
-      "native_id": "05dc459c76cc28e23afdc84a8376ec6b5117574c6f249d720d20d88e45bdca73",
+      "desktop_entry_id": "unify-appimage-e1ce70fe4a0079fe.desktop",
+      "locator": "managed/e8c4929ef1a7c4fc9f2449887d3be43904dd96ba0ec8a0f273ee40efff91a9f0",
+      "native_id": "e8c4929ef1a7c4fc9f2449887d3be43904dd96ba0ec8a0f273ee40efff91a9f0",
       "origin": "filehex:2f746d702f7273742d6e65772e417070496d616765",
       "owner_uid": 1000,
       "path": null,
-      "revision": "05dc459c76cc28e23afdc84a8376ec6b5117574c6f249d720d20d88e45bdca73",
+      "revision": "e8c4929ef1a7c4fc9f2449887d3be43904dd96ba0ec8a0f273ee40efff91a9f0",
       "source": {
         "provider": "appimage",
         "scope": "user"

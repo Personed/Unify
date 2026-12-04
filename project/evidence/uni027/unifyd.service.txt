@@ -1,4 +1,3 @@
-# /etc/systemd/system/unifyd.service
 [Unit]
 Description=Unify privileged operation manager
 Documentation=https://github.com/Personed/Unify

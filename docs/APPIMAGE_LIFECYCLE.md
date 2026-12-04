@@ -20,7 +20,7 @@ Layout por usuário:
 ~/.local/share/applications/unify-appimage-<prefixo-da-linhagem>.desktop
 ```
 
-`ownership.json` registra digest, origem hexadecimal, arquitetura ELF, UID, artifact e launcher. O launcher contém marcadores `X-Unify-Managed`, `X-Unify-Managed-App-Key` e `X-Unify-Managed-Digest`. Um lançador preexistente que não comprove pertencer à linhagem esperada não é sobrescrito nem removido.
+`ownership.json` registra digest, origem hexadecimal, arquitetura ELF, UID, artifact e launcher; schema, chave de linhagem, origem e metadados de backup inconsistentes tornam a posse inválida em vez de serem confiados. O launcher contém marcadores `X-Unify-Managed`, `X-Unify-Managed-App-Key` e `X-Unify-Managed-Digest`. Um lançador preexistente que não comprove pertencer à linhagem esperada não é sobrescrito nem removido.
 
 ## Importação
 
@@ -35,7 +35,7 @@ A atualização não infere versões nem compara nomes. O chamador precisa decla
 
 Sequência do helper:
 
-1. revalida ownership, UID, digest e launcher da versão ativa antes de criar o marcador de mutação;
+1. cria o marcador de mutação no início da operação e revalida ownership, UID, digest e launcher da versão ativa antes de copiar/baixar;
 2. cria staging `.update-<atual>-<novo>-<pid>-<sufixo>` dentro da raiz gerenciada;
 3. copia o arquivo local pelo descritor aberto ou baixa a URL HTTPS diretamente no staging;
 4. relê o artifact staged e exige digest/arquitetura compatíveis;
