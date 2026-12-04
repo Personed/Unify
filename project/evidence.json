@@ -338,6 +338,33 @@
         "https://github.com/Personed/Unify/actions/runs/47322196098",
         "https://github.com/Personed/Unify/actions/runs/47322196089"
       ]
+    },
+    "UNI-018": {
+      "status": "passed",
+      "commit": "9167e94fd6cf5971981d804c7ff163f8db91e1f5",
+      "environment": "Ubuntu 22.04.5 LTS da VM descartável do agente e GitHub Actions nas cinco distribuições. Os testes usaram fixtures controladas em root temporário, servidor TCP local, /dev/full e processo probe; nenhum gerenciador de pacotes, lock nativo real, dado real do usuário ou transação de provider foi alterado.",
+      "commands": [
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 tests/failure_harness/run_fixture.py uni018-fixture",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "git diff --check",
+        "GitHub Actions backend nas cinco distribuições e workflow de projeto"
+      ],
+      "summary": "Harness reproduzível injeta lock externo controlado sem remover locks preexistentes, conexão TCP resetada, ENOSPC real via /dev/full, plano obsoleto/expirável, autorização negada distinta, reinício de processo e cancelamento condicionado à fase/capability. O relatório JSON identifica artefato por digest, digests de estado antes/depois, resultado por cenário e preservação de dados do usuário; falhas/reinícios não recebem marcador de sucesso. project/failure_matrix.json vincula execuções reais obrigatórias às tarefas de provider e afirma explicitamente que harness pronto não aprova provider, capability ou UG-02. CI adicionou os testes do harness ao fluxo de projeto.",
+      "validatedAt": "2026-12-04T11:27:11Z",
+      "reviewer": "Devin — revisão das primitivas de injeção, relatório de artefato, matriz obrigatória e CI",
+      "reviewedAt": "2026-12-04T11:27:11Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/9167e94fd6cf5971981d804c7ff163f8db91e1f5",
+        "https://github.com/Personed/Unify/pull/60",
+        "https://github.com/Personed/Unify/actions/runs/47324689212",
+        "https://github.com/Personed/Unify/actions/runs/47324689227"
+      ]
     }
   },
   "gateEvidence": {
