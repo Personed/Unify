@@ -506,7 +506,7 @@ fn manual_discovery_limits_are_enforced_without_executing_desktop_exec() {
 }
 
 #[test]
-fn appimage_discovery_limits_are_enforced_and_read_only() {
+fn appimage_discovery_limits_are_enforced_and_lifecycle_is_scoped() {
     let root = tempfile::tempdir().unwrap();
     for name in ["One.AppImage", "Two.AppImage"] {
         fs::write(root.path().join(name), b"ELF AI").unwrap();
@@ -515,12 +515,21 @@ fn appimage_discovery_limits_are_enforced_and_read_only() {
         .discover()
         .unwrap();
     assert_eq!(inventory.len(), 2);
+    let capabilities = AppImages::new(vec![root.path().into()], true).capabilities();
     assert_eq!(
-        AppImages::new(vec![root.path().into()], true)
-            .capabilities()
-            .remove,
-        unify_core::Operation::Unsupported
+        capabilities.install,
+        unify_core::Operation::RequiresAuthorization
     );
+    assert_eq!(
+        capabilities.remove,
+        unify_core::Operation::RequiresAuthorization
+    );
+    assert_eq!(capabilities.update, unify_core::Operation::Unsupported);
+    assert!(capabilities
+        .write_operations_note
+        .as_deref()
+        .unwrap_or_default()
+        .contains("posse verificável"));
 
     let limited = AppImages::with_limits(
         vec![root.path().into()],

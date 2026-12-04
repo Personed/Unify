@@ -11,6 +11,7 @@ fn systemd_unit_defines_state_restart_and_hardening_boundaries() {
         "LogsDirectory=unify",
         "UMask=0077",
         "NoNewPrivileges=true",
+        "PrivateTmp=false",
         "ProtectSystem=false",
         "ProtectHome=false",
         "LimitNOFILE=1024",

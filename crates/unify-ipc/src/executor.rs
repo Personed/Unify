@@ -8,6 +8,10 @@ use std::thread;
 use std::time::Duration;
 use unify_core::{OperationPlan, ProviderId, Scope};
 use unify_operations::{BeginOutcome, OperationJournal, OperationRecord, VerificationResult};
+use unify_providers::appimage_managed::{
+    appimage_user_resource_key, execute_appimage_transaction, validate_appimage_plan,
+    verify_appimage_plan_state, AppImageLifecycleConfig, AppImageStateVerification,
+};
 use unify_providers::flatpak::{
     execute_lifecycle_transaction as execute_flatpak_lifecycle_transaction,
     validate_lifecycle_plan as validate_flatpak_lifecycle_plan,
@@ -533,6 +537,271 @@ fn dispatch_flatpak_record(
                 let _ = journal.mark_failed(
                     &record.operation_id,
                     &format!("transação não iniciada: {error}"),
+                    unix_now(),
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn spawn_appimage_lifecycle_executor(journal_path: PathBuf) -> thread::JoinHandle<()> {
+    thread::spawn(move || loop {
+        if let Err(error) = process_appimage_executor_cycle(
+            &journal_path,
+            &AppImageLifecycleConfig::default(),
+            unix_now(),
+        ) {
+            eprintln!("executor AppImage: {error:#}");
+        }
+        thread::sleep(Duration::from_millis(500));
+    })
+}
+
+pub fn process_appimage_executor_cycle(
+    journal_path: &std::path::Path,
+    config: &AppImageLifecycleConfig,
+    now: u64,
+) -> Result<bool> {
+    let mut worked = false;
+    let mut journal = OperationJournal::open(journal_path)?;
+    let pending =
+        journal.operations_pending_verification_for_provider(ProviderId::AppImage.as_str())?;
+    for record in pending {
+        worked = true;
+        reconcile_appimage_pending_record(&mut journal, &record, now, true);
+    }
+    let Some(record) = journal.next_queued_for_provider(ProviderId::AppImage.as_str())? else {
+        return Ok(worked);
+    };
+    worked = true;
+    dispatch_appimage_record(&mut journal, journal_path, &record, config, now)?;
+    Ok(worked)
+}
+
+fn appimage_plan_home(plan: &OperationPlan) -> Result<PathBuf, String> {
+    let uid = plan
+        .target
+        .owner_uid
+        .filter(|uid| *uid != 0)
+        .ok_or_else(|| "appimage/user exige owner_uid não-root".to_string())?;
+    Ok(unify_providers::flatpak::lookup_host_user_account(uid)?.home)
+}
+
+fn reconcile_appimage_pending_record(
+    journal: &mut OperationJournal,
+    record: &OperationRecord,
+    now: u64,
+    success_is_confirmed: bool,
+) {
+    let Some(plan) = parse_stored_plan(record) else {
+        let _ = journal.reconcile(&record.operation_id, VerificationResult::Inconclusive, now);
+        return;
+    };
+    let verification = match appimage_plan_home(&plan) {
+        Ok(home) => verify_appimage_plan_state(&plan, &home),
+        Err(error) => AppImageStateVerification::Inconclusive(error),
+    };
+    match verification {
+        AppImageStateVerification::DesiredState if success_is_confirmed => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::ConfirmedSuccess,
+                now,
+            );
+        }
+        AppImageStateVerification::DesiredState | AppImageStateVerification::UnexpectedState(_) => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::PartialFailure,
+                now,
+            );
+        }
+        AppImageStateVerification::Unchanged => {
+            let _ = journal.mark_failed(
+                &record.operation_id,
+                "nova verificação confirmou que o estado gerenciado não mudou",
+                now,
+            );
+        }
+        AppImageStateVerification::Inconclusive(_) => {
+            let _ = journal.reconcile(&record.operation_id, VerificationResult::Inconclusive, now);
+        }
+    }
+}
+
+fn appimage_failure_class(log_path: &std::path::Path) -> &'static str {
+    let Ok(bytes) = std::fs::read(log_path) else {
+        return "provider_error";
+    };
+    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(1024 * 1024)]).to_ascii_lowercase();
+    if text.contains("substituído") || text.contains("digest") {
+        "artifact_changed"
+    } else if text.contains("launcher") || text.contains("arquivos externos") {
+        "ownership_conflict"
+    } else if text.contains("no space left on device") || text.contains("disk full") {
+        "disk_full"
+    } else if text.contains("permission denied") {
+        "permission_denied"
+    } else {
+        "provider_error"
+    }
+}
+
+fn dispatch_appimage_record(
+    journal: &mut OperationJournal,
+    journal_path: &std::path::Path,
+    record: &OperationRecord,
+    config: &AppImageLifecycleConfig,
+    now: u64,
+) -> Result<()> {
+    if record.provider != ProviderId::AppImage.as_str()
+        || record.scope != Scope::User.as_str()
+        || !record.resource_key.starts_with("appimage/user/")
+    {
+        fail_queued(
+            journal,
+            record,
+            "executor desta fatia suporta somente appimage/user",
+            now,
+        );
+        return Ok(());
+    }
+    let Some(plan) = parse_stored_plan(record) else {
+        fail_queued(
+            journal,
+            record,
+            "plano completo ausente ou inválido; use SubmitPlannedOperation",
+            now,
+        );
+        return Ok(());
+    };
+    if plan.id != record.plan_id || plan.target.key() != record.target_key {
+        fail_queued(
+            journal,
+            record,
+            "plano persistido diverge do alvo enfileirado",
+            now,
+        );
+        return Ok(());
+    }
+    if plan
+        .target
+        .owner_uid
+        .map(|uid| record.resource_key != appimage_user_resource_key(uid))
+        .unwrap_or(true)
+    {
+        fail_queued(
+            journal,
+            record,
+            "resource_key diverge do owner_uid do plano",
+            now,
+        );
+        return Ok(());
+    }
+    let home = match appimage_plan_home(&plan) {
+        Ok(home) => home,
+        Err(error) => {
+            fail_queued(
+                journal,
+                record,
+                &format!("conta do proprietário inválida: {error}"),
+                now,
+            );
+            return Ok(());
+        }
+    };
+    if let Err(error) = validate_appimage_plan(&plan, &home, now) {
+        fail_queued(
+            journal,
+            record,
+            &format!("plano rejeitado antes da mutação: {error:#}"),
+            now,
+        );
+        return Ok(());
+    }
+
+    match journal.begin_dispatch(&record.operation_id, &[], now)? {
+        BeginOutcome::Dispatching => {}
+        BeginOutcome::ExternalLockBusy(_) => return Ok(()),
+        BeginOutcome::NotQueued(_) => return Ok(()),
+    }
+
+    let started = Arc::new(AtomicBool::new(false));
+    let started_callback = Arc::clone(&started);
+    let journal_path_owned = journal_path.to_path_buf();
+    let operation_id = record.operation_id.clone();
+    let outcome = execute_appimage_transaction(&plan, &record.operation_id, config, move || {
+        started_callback.store(true, Ordering::SeqCst);
+        if let Ok(mut callback_journal) = OperationJournal::open(&journal_path_owned) {
+            let _ = callback_journal.mark_provider_started(&operation_id, unix_now());
+        }
+    });
+
+    match outcome {
+        Ok(output) => {
+            if !started.load(Ordering::SeqCst) {
+                let _ = journal.mark_provider_started(&record.operation_id, unix_now());
+            }
+            if output.status.success() {
+                let reported = journal.mark_success_reported(&record.operation_id, unix_now());
+                if !reported.unwrap_or(false) {
+                    let _ = journal.mark_unknown(
+                        &record.operation_id,
+                        "journal não aceitou o resultado reportado pelo helper",
+                        unix_now(),
+                    );
+                    return Ok(());
+                }
+                reconcile_appimage_pending_record(journal, record, unix_now(), true);
+            } else {
+                match verify_appimage_plan_state(&plan, &home) {
+                    AppImageStateVerification::Unchanged => {
+                        let _ = journal.mark_failed(
+                            &record.operation_id,
+                            &format!(
+                                "{}: helper saiu com {}; nova verificação confirmou ausência de efeito (log {})",
+                                appimage_failure_class(&output.log_path),
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    AppImageStateVerification::DesiredState
+                    | AppImageStateVerification::UnexpectedState(_) => {
+                        let _ = journal.mark_partial_failure(
+                            &record.operation_id,
+                            &format!(
+                                "{}: helper saiu com {} e a nova verificação não confirmou falta de efeito (log {})",
+                                appimage_failure_class(&output.log_path),
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    AppImageStateVerification::Inconclusive(detail) => {
+                        let _ = journal.mark_unknown(
+                            &record.operation_id,
+                            &format!("verificação inconclusiva após falha do helper: {detail}"),
+                            unix_now(),
+                        );
+                    }
+                }
+            }
+        }
+        Err(error) => {
+            if error.contains("aguardar") {
+                let _ = journal.mark_unknown(
+                    &record.operation_id,
+                    &format!("resultado da mutação gerenciada perdido: {error}"),
+                    unix_now(),
+                );
+            } else {
+                let _ = journal.mark_failed(
+                    &record.operation_id,
+                    &format!("mutação não iniciada: {error}"),
                     unix_now(),
                 );
             }

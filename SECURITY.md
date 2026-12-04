@@ -66,7 +66,7 @@ Importações inspecionam metadados sem executar scripts, AppImages ou comandos 
 
 ### AppImages e dados pessoais — UNI-026 a UNI-028
 
-Descoberta passiva não adota um arquivo. A importação explícita deve registrar posse e escopo em estado protegido do UID correspondente. O endereço para operações conserva os bytes originais do caminho; o texto de exibição pode ser uma representação e não deve direcionar remoções.
+Descoberta passiva não adota um arquivo. UNI-026 implementa importação explícita registrando posse e escopo em estado protegido do UID correspondente. O artifact nunca é executado pela descoberta, importação, verificação ou remoção; a cópia é endereçada por SHA-256, aberta com `O_NOFOLLOW`/`O_NONBLOCK`, copiada em staging e confirmada por nova leitura. Lançadores exigem marcadores de posse e divergências externas bloqueiam a remoção em vez de serem apagadas por nome. O endereço para operações conserva os bytes originais do caminho; o texto de exibição pode ser uma representação e não deve direcionar remoções.
 
 Atualizações gerenciadas validam o artefato antes da ativação, usam staging controlado e só anunciam troca atômica onde houver essa garantia. Testar symlink, arquivo especial, travessia, alteração entre inspeção e uso, interrupção e disco cheio. Journal e metadados devem permitir identificar a versão ativa após recuperação.
 

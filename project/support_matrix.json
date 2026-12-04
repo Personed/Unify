@@ -211,6 +211,19 @@
       "scope": "v1,foundation",
       "operation": "flatpak_user_system_install_update_remove",
       "evidenceCommit": "8bb1770ae366a7d0b85c2cb3e55cda1c935caa5f"
+    },
+    {
+      "system": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "provider": "appimage",
+      "evidenceClass": "qemu_ubuntu_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "unverified",
+      "scope": "v1,foundation",
+      "operation": "appimage_user_import_remove",
+      "evidenceCommit": "958a449bdf176cf5a46160f15bd28c0cd095e672"
     }
   ],
   "requirementTaskGateLinks": [

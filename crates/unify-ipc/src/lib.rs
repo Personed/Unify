@@ -257,14 +257,14 @@ impl Manager {
                 "o serviço de sistema só aceita escopos user/system".into(),
             ));
         }
-        if user_scope && binding.provider != "flatpak" {
+        if user_scope && !matches!(binding.provider, "flatpak" | "appimage") {
             return Err(fdo::Error::InvalidArgs(
-                "operações user executáveis desta fatia são somente flatpak".into(),
+                "operações user executáveis desta fatia são flatpak ou appimage".into(),
             ));
         }
         if user_scope && binding.required_owner_uid.is_none() {
             return Err(fdo::Error::InvalidArgs(
-                "operação flatpak/user exige proprietário explícito".into(),
+                "operação user executável exige proprietário explícito".into(),
             ));
         }
         if !caller.starts_with(':') {
@@ -277,7 +277,7 @@ impl Manager {
             .map_err(|e| fdo::Error::AccessDenied(format!("UID do chamador indisponível: {e}")))?;
         if user_scope && binding.required_owner_uid != Some(caller_uid) {
             return Err(fdo::Error::AccessDenied(
-                "flatpak/user só pode operar a instalação do próprio UID chamador".into(),
+                "operação user só pode operar a instalação do próprio UID chamador".into(),
             ));
         }
         let operation_action = if user_scope {

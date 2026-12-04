@@ -1,0 +1,59 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796409917,
+    "effects_fingerprint": "1b61087ff7c5fcd7",
+    "plan_id": "plan-94a5fe5a05206a2d"
+  },
+  "idempotency_key": "uni026-remove-final-r5",
+  "plan": {
+    "action": "remove",
+    "confidence": "provider_reported",
+    "created_at": 1796409917,
+    "effects": [
+      {
+        "description": "Remover artifact e ownership gerenciados do digest 9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138",
+        "kind": "appimage_remove_managed",
+        "reversible": false
+      },
+      {
+        "description": "Remover somente launcher comprovadamente pertencente à instalação",
+        "kind": "appimage_remove_owned_launcher",
+        "reversible": false
+      },
+      {
+        "description": "Preservar dados pessoais, origem importada e arquivos não gerenciados",
+        "kind": "appimage_user_data_preserved",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "1b61087ff7c5fcd7",
+    "expires_at": 1796410217,
+    "from_version": "9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138",
+    "id": "plan-94a5fe5a05206a2d",
+    "preconditions": [
+      {
+        "description": "ownership/digest/launcher são verificados antes de remover",
+        "kind": "appimage_ownership"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "62eff0e7e2acfa73",
+    "target": {
+      "architecture": "x86_64",
+      "locator": "managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138",
+      "native_id": "9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138",
+      "origin": "filehex:2f746d702f756e693032362d6f726967656d2dff2e417070496d616765",
+      "owner_uid": 1000,
+      "path": null,
+      "revision": "9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138",
+      "source": {
+        "provider": "appimage",
+        "scope": "user"
+      },
+      "version": null
+    },
+    "to_version": null
+  },
+  "resource_key": "appimage/user/1000",
+  "schema_version": 1
+}

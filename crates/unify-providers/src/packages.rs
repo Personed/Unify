@@ -59,6 +59,16 @@ pub fn native_capabilities_for_compatibility(
     compatibility: crate::NativeWriteCompatibility,
 ) -> Capabilities {
     let mut capabilities = Capabilities::READ_ONLY;
+    if provider == ProviderId::AppImage {
+        capabilities.install = unify_core::Operation::RequiresAuthorization;
+        capabilities.remove = unify_core::Operation::RequiresAuthorization;
+        capabilities.update = unify_core::Operation::Unsupported;
+        capabilities.search = unify_core::Operation::Unprivileged;
+        capabilities.information = unify_core::Operation::Unprivileged;
+        return capabilities.with_write_operations_note(
+            "importação/remoção user cobre somente arquivos com posse verificável; atualização é UNI-027, não há rollback nem atomicidade com outros providers",
+        );
+    }
     if provider == ProviderId::Flatpak {
         capabilities.install = unify_core::Operation::RequiresAuthorization;
         capabilities.update = unify_core::Operation::RequiresAuthorization;
@@ -94,7 +104,9 @@ pub fn native_capabilities(provider: ProviderId) -> Capabilities {
     let host_provider = crate::Distribution::detect()
         .ok()
         .and_then(crate::Distribution::provider);
-    if host_provider != Some(provider) && provider != ProviderId::Flatpak {
+    if host_provider != Some(provider)
+        && !matches!(provider, ProviderId::Flatpak | ProviderId::AppImage)
+    {
         return Capabilities::READ_ONLY;
     }
     native_capabilities_for_compatibility(provider, detect_native_write_compatibility())

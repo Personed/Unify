@@ -1,21 +1,5 @@
 {
   "schema_version": 1,
-  "created_at": 1764862800,
-  "expires_at": 1764863100,
-  "effects": [
-    {
-      "kind": "package",
-      "description": "efeito estimado antes da resolu\u00e7\u00e3o nativa",
-      "reversible": false
-    }
-  ],
-  "preconditions": [
-    {
-      "kind": "authorization",
-      "description": "autoriza\u00e7\u00e3o e confirma\u00e7\u00e3o do plano exato necess\u00e1rias"
-    }
-  ],
-  "confidence": "estimated",
   "id": "plan-example-appimage-remove",
   "action": "remove",
   "target": {
@@ -23,15 +7,43 @@
       "provider": "appimage",
       "scope": "user"
     },
-    "native_id": "example.AppImage",
-    "locator": "/home/user/Applications/example.AppImage",
-    "version": "1.0",
+    "native_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "locator": "managed/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "version": null,
     "architecture": "x86_64",
-    "origin": "managed-registry",
-    "path": "/home/user/Applications/example.AppImage"
+    "origin": "filehex:2f686f6d652f757365722f4170706c69636174696f6e732f6578616d706c652e417070496d616765",
+    "path": null,
+    "owner_uid": 1000,
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   },
-  "from_version": "1.0",
+  "created_at": 1764862800,
+  "expires_at": 1764863100,
+  "from_version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "to_version": null,
+  "effects": [
+    {
+      "kind": "appimage_remove_managed",
+      "description": "Remover artifact e ownership gerenciados do digest aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reversible": false
+    },
+    {
+      "kind": "appimage_remove_owned_launcher",
+      "description": "Remover somente launcher comprovadamente pertencente à instalação",
+      "reversible": false
+    },
+    {
+      "kind": "appimage_user_data_preserved",
+      "description": "Preservar dados pessoais, origem importada e arquivos não gerenciados",
+      "reversible": false
+    }
+  ],
+  "preconditions": [
+    {
+      "kind": "appimage_ownership",
+      "description": "ownership/digest/launcher são verificados antes de remover"
+    }
+  ],
+  "confidence": "provider_reported",
   "state_fingerprint": "example-state-appimage",
   "effects_fingerprint": "example-effects-appimage"
 }

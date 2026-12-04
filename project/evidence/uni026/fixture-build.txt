@@ -1,0 +1,4 @@
+Fixture construída na VM de trabalho com:
+  gcc -static -Os -o fixture.AppImage fixture-source.c
+Em seguida os bytes ELF e_ident[8..10] foram substituídos por "AI\x02" (AppImage tipo 2) e o arquivo recebeu modo 0755. O binário continua um ELF x86_64 executável e, se fosse executado, criaria /tmp/unify-appimage-executed. O marcador permaneceu ausente em todos os fluxos Unify.
+SHA-256 da fixture usada: fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76

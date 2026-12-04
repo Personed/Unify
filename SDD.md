@@ -126,6 +126,8 @@ Downloads e redirecionamentos devem respeitar a política de origens, HTTPS e li
 
 ## AppImages gerenciadas — UNI-026 e UNI-027
 
+UNI-026 implementa importação/remoção user com digest SHA-256 como identidade operacional, `ownership.json`, launcher marcado e helper sem execução do artifact; o contrato concreto está em [docs/APPIMAGE_LIFECYCLE.md](docs/APPIMAGE_LIFECYCLE.md). Atualização permanece em UNI-027.
+
 Preservar a descoberta passiva existente. Um arquivo encontrado permanece externo até uma importação explícita produzir um registro de gestão verificável. O manifesto de posse deve distinguir raiz gerenciada, UID, caminho/localizador exato, versão, digest, origem e lançadores criados pelo Unify. Uma correspondência AppStream ou um nome de arquivo não comprova posse.
 
 A importação valida tipo, formato, tamanho, arquitetura e política de integridade/procedência sem executar a AppImage. Usar o localizador que conserva os bytes originais do caminho; o caminho UTF-8 de exibição não é uma autoridade para operações em arquivos. Symlinks, travessia de caminhos, arquivos especiais, mudanças concorrentes e substituição do arquivo após inspeção precisam de testes próprios.
