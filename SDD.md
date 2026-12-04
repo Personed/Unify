@@ -54,7 +54,7 @@ A UNI-007 não alterou a duração do lock SQLite. Ela tornou finito o trabalho 
 
 ## Planejamento tipado e execução — UNI-013
 
-O journal/fila de operações segue [docs/OPERATION_JOURNAL.md](docs/OPERATION_JOURNAL.md): operações persistidas têm idempotência, domínio de lock, estados recuperáveis e cancelamento por fase. O substrato não executa lifecycle nem remove locks nativos.
+O planejamento Pacman segue [docs/PACMAN_PLANNING.md](docs/PACMAN_PLANNING.md): catálogo disponível é separado do inventário instalado, atualização da base é transação completa e AUR permanece fora do provider. O journal/fila de operações segue [docs/OPERATION_JOURNAL.md](docs/OPERATION_JOURNAL.md): operações persistidas têm idempotência, domínio de lock, estados recuperáveis e cancelamento por fase. O substrato não executa lifecycle nem remove locks nativos.
 
 O núcleo define planos tipados conforme [docs/OPERATION_PLANS.md](docs/OPERATION_PLANS.md): alvo exato, efeitos, pré-condições, validade, fingerprints e confirmação vinculada. Planejamento é puro e não modifica instalações. O trait atual de provider ainda contém somente descoberta e declaração de capabilities; não existem métodos de instalação, atualização ou remoção.
 

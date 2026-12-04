@@ -237,6 +237,30 @@
         "https://github.com/Personed/Unify/actions/runs/47310789771",
         "https://github.com/Personed/Unify/actions/runs/47310789780"
       ]
+    },
+    "UNI-019": {
+      "status": "passed",
+      "commit": "59780c05a56cc74c7cdfb28a5810eb31eb0288a4",
+      "environment": "Ubuntu 24.04 do agente, GitHub Actions nas cinco distribuições e archlinux:base digest sha256:2c5ac1ad1892a11f26b77c0de62d15556ab4b11e97c166db9706f13e35ab77a7 com metadados Pacman somente em --dbpath temporário. Nenhuma transação de pacote executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "probe pacman real em Arch descartável com --dbpath /tmp/pdb"
+      ],
+      "summary": "Catálogo Pacman disponível foi separado do inventário instalado. Parsing real de -Si/-Ss preserva repositório, arquitetura, versão, provides, dependências e [installed]. Bancos .db ausentes/desatualizados bloqueiam planejamento. Planos incluem efeitos/dependências nativos e atualização da base somente como transação completa. Probe em Arch parseou bash 5.3.20-1 de core, 22 linhas e libreadline.so=8-64. AUR não foi inferido; lifecycle permanece indisponível.",
+      "validatedAt": "2026-12-04T10:06:27Z",
+      "reviewer": "Devin — revisão de parsing, planejamento, freshness e prova Arch real",
+      "reviewedAt": "2026-12-04T10:06:27Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/59780c05a56cc74c7cdfb28a5810eb31eb0288a4",
+        "https://github.com/Personed/Unify/pull/56",
+        "https://github.com/Personed/Unify/actions/runs/47312388213",
+        "https://github.com/Personed/Unify/actions/runs/47312388212"
+      ]
     }
   },
   "gateEvidence": {
