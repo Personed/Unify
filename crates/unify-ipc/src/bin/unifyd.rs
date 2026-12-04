@@ -1,0 +1,16 @@
+use unify_ipc::{recover_interrupted_operations, serve_system, Manager};
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    let journal_path = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| "/var/lib/unify/operations.sqlite3".into());
+    let recovered = recover_interrupted_operations(std::path::Path::new(&journal_path))?;
+    println!("unifyd journal recuperado: operacoes_interrompidas={recovered}");
+    let _connection =
+        serve_system(Manager::new(journal_path.into()).with_polkit_authorization()).await?;
+    println!("unifyd pronto");
+    loop {
+        tokio::time::sleep(std::time::Duration::from_secs(3600)).await;
+    }
+}

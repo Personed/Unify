@@ -80,6 +80,36 @@ pub async fn serve_session(manager: Manager) -> zbus::Result<zbus::Connection> {
         .await
 }
 
+pub fn recover_interrupted_operations(path: &std::path::Path) -> Result<usize> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let mut journal = OperationJournal::open(path)?;
+    journal.recover_interrupted(unix_now())
+}
+
+pub fn actionable_ipc_diagnostic(error_text: &str) -> String {
+    let lower = error_text.to_ascii_lowercase();
+    if lower.contains("serviceunknown")
+        || lower.contains("service_unknown")
+        || lower.contains("namehasnoowner")
+        || lower.contains("name_has_no_owner")
+    {
+        return "servico_unify_indisponivel: verifique `systemctl status unifyd` e `journalctl -u unifyd`; inicie o serviço antes de reenviar a operação".into();
+    }
+    if lower.contains("authorization_agent_unavailable") {
+        return "agente_autenticacao_ausente: abra uma sessão gráfica com agente Polkit ativo ou configure a política local; não execute a GUI como root".into();
+    }
+    if lower.contains("authorization_denied") {
+        return "autorizacao_negada: o usuário/chamador não tem permissão Polkit para esta ação"
+            .into();
+    }
+    if lower.contains("authorization_cancelled") {
+        return "autorizacao_cancelada: a autenticação foi cancelada; nenhuma operação foi enfileirada".into();
+    }
+    format!("falha_ipc: {error_text}")
+}
+
 pub async fn serve_system(manager: Manager) -> zbus::Result<zbus::Connection> {
     zbus::connection::Builder::system()?
         .name(IPC_NAME)?
