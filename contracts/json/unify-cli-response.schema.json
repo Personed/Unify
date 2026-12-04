@@ -40,6 +40,7 @@
         "list",
         "providers",
         "doctor",
+        "diagnose",
         "search",
         "info"
       ]
@@ -61,6 +62,32 @@
     }
   },
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "diagnose"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/diagnoseData"
+              }
+            ]
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {
@@ -1111,7 +1138,8 @@
           "enum": [
             "install",
             "update",
-            "remove"
+            "remove",
+            "repair"
           ]
         },
         "target": {
@@ -1226,6 +1254,82 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "diagnosticCheck": {
+      "type": "object",
+      "required": [
+        "status",
+        "detail"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "degraded",
+            "unknown",
+            "unavailable",
+            "unsupported",
+            "requires_authorization",
+            "not_guaranteed"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "providerDiagnosis": {
+      "type": "object",
+      "required": [
+        "source",
+        "installation",
+        "source_health",
+        "repair",
+        "rollback"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "source": {
+          "type": "object"
+        },
+        "installation": {
+          "$ref": "#/$defs/diagnosticCheck"
+        },
+        "source_health": {
+          "$ref": "#/$defs/diagnosticCheck"
+        },
+        "repair": {
+          "$ref": "#/$defs/diagnosticCheck"
+        },
+        "rollback": {
+          "$ref": "#/$defs/diagnosticCheck"
+        }
+      }
+    },
+    "diagnoseData": {
+      "type": "object",
+      "required": [
+        "inventory",
+        "service",
+        "providers"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "inventory": {
+          "type": "object"
+        },
+        "service": {
+          "$ref": "#/$defs/diagnosticCheck"
+        },
+        "providers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerDiagnosis"
+          }
+        }
       }
     }
   }

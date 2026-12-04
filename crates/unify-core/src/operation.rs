@@ -9,6 +9,7 @@ pub enum OperationAction {
     Install,
     Update,
     Remove,
+    Repair,
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]

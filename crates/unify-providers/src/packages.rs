@@ -65,6 +65,7 @@ pub fn native_capabilities_for_compatibility(
         capabilities.update = unify_core::Operation::RequiresAuthorization;
         capabilities.search = unify_core::Operation::Unprivileged;
         capabilities.information = unify_core::Operation::Unprivileged;
+        capabilities.diagnose = unify_core::Operation::Unprivileged;
         return capabilities.with_write_operations_note(
             "importação/atualização/remoção user cobrem somente arquivos com posse verificável; atualização exige digest fixo, retém uma versão anterior e não anuncia rollback automático nem atomicidade com outros providers",
         );
@@ -75,6 +76,7 @@ pub fn native_capabilities_for_compatibility(
         capabilities.remove = unify_core::Operation::RequiresAuthorization;
         capabilities.search = unify_core::Operation::Unprivileged;
         capabilities.information = unify_core::Operation::Unprivileged;
+        capabilities.diagnose = unify_core::Operation::Unprivileged;
         capabilities.update_semantics = unify_core::UpdateSemantics::Transactional;
         return capabilities.with_write_operations_note(
             "transações pertencem ao Flatpak; escopos user/system têm autorização distinta, não há rollback automático nem atomicidade entre refs ou providers",
@@ -87,8 +89,10 @@ pub fn native_capabilities_for_compatibility(
         capabilities.update = unify_core::Operation::RequiresAuthorization;
         capabilities.remove = unify_core::Operation::RequiresAuthorization;
         capabilities.update_semantics = unify_core::UpdateSemantics::Transactional;
+        capabilities.diagnose = unify_core::Operation::Unprivileged;
+        capabilities.repair = unify_core::Operation::RequiresAuthorization;
         return capabilities.with_write_operations_note(
-            "transações pertencem ao Pacman; não há rollback automático nem atomicidade com outros providers",
+            "transações pertencem ao Pacman; reparo validado cobre somente refresh da base sync, não altera pacotes instalados e não há rollback automático nem atomicidade com outros providers",
         );
     }
     if !matches!(provider, ProviderId::Dnf | ProviderId::Zypper) {

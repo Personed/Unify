@@ -87,6 +87,9 @@ fn make_plan(action: OperationAction, package: Option<&str>) -> Result<Operation
             build_package_plan(&info, action, target, now(), state)
                 .map_err(|error| anyhow::anyhow!("plano update inválido: {error:?}"))
         }
+        OperationAction::Repair => {
+            bail!("repair não faz parte deste cliente de contrato de lifecycle")
+        }
         OperationAction::Remove => {
             let package = package.context("remove exige pacote")?;
             let local = query_local_package_with_executable(PACMAN, package)

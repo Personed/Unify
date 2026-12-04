@@ -603,9 +603,53 @@ fn management_commands_are_discoverable_in_help() {
     let output = isolated_unify(&temp).arg("--help").output().unwrap();
     assert!(output.status.success());
     let text = String::from_utf8(output.stdout).unwrap();
-    for command in ["catalog", "plan", "submit", "operation"] {
+    for command in ["catalog", "plan", "submit", "operation", "diagnose"] {
         assert!(text.contains(command), "missing command {command}");
     }
+}
+
+#[test]
+fn diagnose_json_distinguishes_inventory_installation_source_service_and_repair() {
+    let temp = tempfile::tempdir().unwrap();
+    fs::create_dir_all(temp.path().join("home")).unwrap();
+    let output = isolated_unify(&temp)
+        .arg("--db")
+        .arg(temp.path().join("inventory.sqlite3"))
+        .arg("--json")
+        .arg("diagnose")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let envelope: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_matches_json_contract(&envelope);
+    assert_eq!(envelope["command"], "diagnose");
+    assert!(envelope["data"]["inventory"]["integrity_check"].is_array());
+    assert!(envelope["data"]["service"]["status"].is_string());
+    let providers = envelope["data"]["providers"].as_array().unwrap();
+    for key in ["installation", "source_health", "repair", "rollback"] {
+        assert!(
+            providers.iter().all(|row| row[key]["status"].is_string()),
+            "missing {key}"
+        );
+    }
+    let flatpak = providers
+        .iter()
+        .find(|row| row["source"]["provider"] == "flatpak")
+        .unwrap();
+    assert_eq!(flatpak["repair"]["status"], "unsupported");
+    assert!(envelope["data"]["providers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|row| {
+            row["source"]["provider"] == "pacman"
+                && ["requires_authorization", "unsupported"]
+                    .contains(&row["repair"]["status"].as_str().unwrap())
+        }));
 }
 
 #[test]
