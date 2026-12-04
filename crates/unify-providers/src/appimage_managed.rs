@@ -4,6 +4,7 @@ use rustix::fs::{open, renameat_with, Mode, OFlags, RenameFlags, CWD};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
+    fmt::Write as FmtWrite,
     fs::{self, File},
     io::{self, Read, Seek, SeekFrom},
     os::unix::ffi::OsStrExt,
@@ -233,11 +234,12 @@ pub fn appimage_user_resource_key(uid: u32) -> String {
 }
 
 pub fn encode_path_hex(path: &Path) -> String {
-    path.as_os_str()
-        .as_bytes()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    let bytes = path.as_os_str().as_bytes();
+    let mut encoded = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        write!(encoded, "{byte:02x}").expect("escrever hex em String");
+    }
+    encoded
 }
 
 pub fn decode_path_hex(encoded: &str) -> Result<PathBuf> {
