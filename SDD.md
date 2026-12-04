@@ -92,7 +92,7 @@ Definir uma interface D-Bus versionada, com mensagens tipadas, limites de tamanh
 
 O serviço resolve a identidade do chamador por credenciais fornecidas pelo barramento, revalida o processo nativo correspondente e aplica autorização Polkit à ação e ao escopo antes de enfileirar operações de sistema. UID informado no payload nunca prevalece sobre a identidade autenticada. Autorizar a manutenção de um aplicativo de usuário não concede acesso a outros usuários nem à instalação de sistema. A confirmação do impacto e a autorização de privilégios são controles distintos.
 
-Testes em VM com D-Bus e Polkit reais devem cobrir autorização concedida, negada, cancelada e expirada; chamador desconectado; usuário diferente; plano alterado; mensagens inválidas; reinício durante operação e indisponibilidade do agente de autenticação. O serviço deve falhar de maneira compreensível sem instruir o usuário a iniciar a GUI como root. A unidade systemd deve usar somente os privilégios e acessos que os providers efetivamente necessitam.
+Testes em VM com D-Bus e Polkit reais devem cobrir autorização concedida, negada, cancelada e expirada; chamador desconectado; usuário diferente; plano alterado; mensagens inválidas; reinício durante operação e indisponibilidade do agente de autenticação. O serviço deve falhar de maneira compreensível sem instruir o usuário a iniciar a GUI como root. A unidade systemd define estado protegido, reinício, logs e limites; ao introduzir lifecycle, os acessos devem ser abertos somente no mínimo exigido pelo provider. Reinício do serviço não pode assumir sucesso: execuções interrompidas permanecem desconhecidas até reconciliação nativa.
 
 ## Semântica dos providers prioritários
 

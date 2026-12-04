@@ -31,7 +31,10 @@ async fn main() -> anyhow::Result<()> {
         .await
     {
         Ok(reply) => println!("ok {reply}"),
-        Err(error) => println!("err {error}"),
+        Err(error) => println!(
+            "err {}",
+            unify_ipc::actionable_ipc_diagnostic(&error.to_string())
+        ),
     }
     Ok(())
 }

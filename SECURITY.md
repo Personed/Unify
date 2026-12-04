@@ -48,7 +48,7 @@ O encerramento da árvore limitada é exclusivo das consultas de inventário. Es
 
 ### Locks, journal e interrupção — UNI-014, UNI-017 e UNI-018
 
-O journal protegido do serviço registra pedidos, chamadores, planos e transições antes e depois dos pontos relevantes de execução. O journal de usuário fica limitado ao UID responsável. Bancos ou logs editáveis pelo cliente não comprovam que uma ação privilegiada foi autorizada ou concluída.
+O journal protegido do serviço registra pedidos, chamadores, planos e transições antes e depois dos pontos relevantes de execução. O journal de usuário fica limitado ao UID responsável. Bancos ou logs editáveis pelo cliente não comprovam que uma ação privilegiada foi autorizada ou concluída. Na recuperação do serviço, estados `dispatching`/`provider_started` viram `unknown`/`verifying` e exigem reconciliação nativa antes de nova escrita; desconexão do cliente não é autoridade para interromper uma transação.
 
 Serializar operações próprias não substitui os locks nativos. O serviço deve respeitar operações iniciadas por Pacman, Flatpak ou outras ferramentas. Não apagar locks por idade aparente, nem alegar que a aquisição de um lock do Unify bloqueou clientes externos.
 
