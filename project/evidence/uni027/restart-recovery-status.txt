@@ -1,2 +1,0 @@
-operation_id,status,phase,outcome_detail
-op-8114151bc6619eb5,unknown,verifying,"nova consulta inconclusiva"
