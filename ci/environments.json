@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "developmentOnly": true,
+    "productionPublishing": false,
+    "privilegedUntrustedPrs": false,
+    "userPcAllowed": false
+  },
+  "inventoryContainers": [
+    {"distro":"ubuntu","image":"ubuntu:24.04","mode":"flatpak","purpose":"native APT inventory plus real user Flatpak fixture"},
+    {"distro":"debian","image":"debian:13-slim","mode":"native","purpose":"native APT inventory"},
+    {"distro":"fedora","image":"fedora:44","mode":"native","purpose":"native RPM/DNF inventory"},
+    {"distro":"arch","image":"archlinux:base","mode":"native","purpose":"native Pacman inventory"},
+    {"distro":"opensuse","image":"opensuse/leap:16.0","mode":"native","purpose":"native Zypper inventory"}
+  ],
+  "serviceEnvironments": []
+}
