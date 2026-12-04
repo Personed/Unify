@@ -164,6 +164,30 @@
         "https://github.com/Personed/Unify/actions/runs/47304037660",
         "https://github.com/Personed/Unify/actions/runs/47304037864"
       ]
+    },
+    "UNI-013": {
+      "status": "passed",
+      "commit": "eddf0bf2e413dbb9ada4a7b864ef93c7b0e75249",
+      "environment": "Ubuntu 24.04 do agente e GitHub Actions nas cinco distribuições descartáveis. Implementação e testes são puros/controle; nenhuma instalação, atualização ou remoção foi executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "GitHub Actions backend nas cinco distribuições"
+      ],
+      "summary": "Contratos internos de plano v1 ligam ação, instalação exata, versões, efeitos, pré-condições, validade e fingerprints de estado/efeitos. Seleção rejeita alvo ausente, ambíguo ou com curinga/controle; expiração ou mudança de estado exige replanejamento; mudança de efeitos invalida confirmação anterior. Estimativa difere de provider_reported. Exemplos estruturais cobrem Pacman, Flatpak usuário e AppImage gerenciada. Nenhum lifecycle foi habilitado.",
+      "validatedAt": "2026-12-04T09:24:25Z",
+      "reviewer": "Devin — revisão dos contratos, testes de revalidação e CI",
+      "reviewedAt": "2026-12-04T09:24:25Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/eddf0bf2e413dbb9ada4a7b864ef93c7b0e75249",
+        "https://github.com/Personed/Unify/pull/53",
+        "https://github.com/Personed/Unify/actions/runs/47305848163",
+        "https://github.com/Personed/Unify/actions/runs/47305848133"
+      ]
     }
   },
   "gateEvidence": {

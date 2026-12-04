@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "created_at": 1764862800,
+  "expires_at": 1764863100,
+  "effects": [
+    {
+      "kind": "package",
+      "description": "efeito estimado antes da resolu\u00e7\u00e3o nativa",
+      "reversible": false
+    }
+  ],
+  "preconditions": [
+    {
+      "kind": "authorization",
+      "description": "autoriza\u00e7\u00e3o e confirma\u00e7\u00e3o do plano exato necess\u00e1rias"
+    }
+  ],
+  "confidence": "estimated",
+  "id": "plan-example-pacman-update",
+  "action": "update",
+  "target": {
+    "source": {
+      "provider": "pacman",
+      "scope": "system"
+    },
+    "native_id": "bash",
+    "locator": "bash",
+    "version": "5.2.0-1",
+    "architecture": "x86_64",
+    "origin": "core"
+  },
+  "from_version": "5.2.0-1",
+  "to_version": "5.2.1-1",
+  "state_fingerprint": "example-state-pacman",
+  "effects_fingerprint": "example-effects-pacman"
+}

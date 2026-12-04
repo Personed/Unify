@@ -88,7 +88,7 @@ O scan usa gerações monotônicas e publicação curta por fonte. Consultas de 
 ### Sequência de implementação
 
 1. Com JSON, execução limitada de leitura e concorrência por gerações entregues (UNI-006 a UNI-008), preparar ambientes descartáveis e diagnóstico prévio (UNI-004) e fixar a matriz de suporte (UNI-005).
-2. Definir planos e pré-condições (UNI-013), journal/fila (UNI-014) e transporte/autorização (UNI-015, UNI-016).
+2. Com planos tipados definidos (UNI-013), implementar journal/fila (UNI-014) e transporte/autorização (UNI-015, UNI-016).
 3. Validar o serviço e a matriz de falhas em ambientes com serviços reais (UNI-017, UNI-018).
 4. Entregar fatias completas de Pacman e Flatpak, com catálogo, operações e provas de estado final (UNI-019 a UNI-021).
 5. Completar registro de fontes, importações e AppImages gerenciadas (UNI-022, UNI-023, UNI-025 a UNI-027), mantendo descoberta e posse separadas.

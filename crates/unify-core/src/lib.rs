@@ -1,12 +1,19 @@
 //! Shared identity model and read-only provider boundary.
 mod contract;
 mod identity;
+mod operation;
 
 pub use contract::{
     AvailabilityState, BackendDescription, BackendKind, ContractRef, Envelope, ErrorCode,
     ProviderAvailability, PublicError, ResponseStatus, CONTRACT_NAME, CONTRACT_VERSION,
 };
 pub use identity::{appstream_id, fallback_id, IdentityIndex};
+pub use operation::{
+    build_plan, fingerprint_effects, fingerprint_installation, select_exact_target,
+    validate_confirmation, validate_plan, validate_target, OperationAction, OperationPlan,
+    PlanConfidence, PlanConfirmation, PlanError, PlanPrecondition, PlannedEffect,
+    PLAN_SCHEMA_VERSION,
+};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
