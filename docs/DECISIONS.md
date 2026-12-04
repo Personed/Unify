@@ -35,3 +35,5 @@ The versioned support matrix is `project/support_matrix.json`. CI-container inve
 - Compatibilidade de escrita nativa é tri-estado: tradicional comprovada, bloqueada por modelo imagem/imutável ou desconhecida. `ID_LIKE` e o nome da distribuição não provam mutabilidade. A recusa conservadora é o comportamento seguro até existir provider dedicado validado.
 
 - 2026-12-04: Registry metadata trust uses a locally pinned Ed25519 root, detached domain-separated signatures, monotonic revisions and explicit key rotation/revocation. Registry trust authenticates metadata only; it does not prove installation ownership or authorize writes. Offline cache never extends signed expiration.
+
+- 2026-12-04: Inventory watching is optional, unprivileged polling of bounded metadata roots. Any event batch, overflow or degraded observation reconciles through the existing full scan/publication path rather than incremental SQLite edits; scan remains the explicit no-watcher mode.
