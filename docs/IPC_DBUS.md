@@ -1,19 +1,29 @@
 # IPC D-Bus tipado e versionado
 
-UNI-015 define o IPC de sessão `dev.unify.Manager1` em `/dev/unify/Manager1`. O serviço é executado sem elevação e não oferece shell, comando arbitrário ou caminho privilegiado arbitrário.
+UNI-015 define o IPC `dev.unify.Manager1` em `/dev/unify/Manager1`. O serviço não oferece shell, comando arbitrário, caminho privilegiado arbitrário nem parâmetros livres de gerenciador.
 
 ## Contrato
 
-Versão atual: `1`. Mensagens JSON têm limite de 64 KiB. Campos textuais são obrigatórios, limitados a 256 bytes lógicos e rejeitam caracteres de controle. Campos desconhecidos são rejeitados. `schema_version` diferente de 1 é erro de compatibilidade; consumidores devem usar `Ping`.
+Versão atual: `1`. Mensagens JSON têm limite de 64 KiB. Campos textuais são limitados e rejeitam caracteres de controle. Campos desconhecidos são rejeitados. `schema_version` diferente de 1 é erro de compatibilidade; consumidores devem usar `Ping`.
 
-| Método | Entrada | Saída | Erros |
+| Método | Entrada | Saída | Uso |
 |---|---|---|---|
-| `Ping` | `u16 schema_version` | `u16 min(cliente, serviço)` | `InvalidArgs` para versão zero |
-| `SubmitOperation` | `s` JSON `SubmitOperationRequest` | `s` JSON `SubmitOperationReply` | `InvalidArgs` para mensagem malformada/versão/campo inseguro; `Failed` para conflito ou journal indisponível |
-| `GetOperation` | `s operation_id` | `s` JSON `OperationView` | `InvalidArgs` para ID inválido; `Failed` para inexistente/indisponível |
+| `Ping` | `u16 schema_version` | `u16 min(cliente, serviço)` | Negociação de versão. |
+| `SubmitOperation` | `s` JSON `SubmitOperationRequest` | `s` JSON `SubmitOperationReply` | Enfileira metadados legados sem payload executável; não é suficiente para lifecycle Pacman. |
+| `SubmitPlannedOperation` | `s` JSON `SubmitPlannedOperationRequest` | `s` JSON `SubmitOperationReply` | Enfileira um `OperationPlan` completo e confirmado para execução suportada. |
+| `CancelOperation` | `s operation_id` | `s` JSON `CancelOperationReply` | Cancela antes do início do provider; não mata transação nativa em andamento. |
+| `GetOperation` | `s operation_id` | `s` JSON `OperationView` | Consulta estado persistido. |
 
-`SubmitOperationRequest` contém `schema_version`, `idempotency_key`, `plan_id`, `provider`, `scope`, `action`, `target_key` e `resource_key`. Não há campo de UID, usuário alvo nem comando. A identidade do chamador registrada na resposta é o nome único fornecido pelo barramento (`:1.x`), não um valor declarado pelo cliente. Uma vez que a conexão cai, o cliente reenvia a mesma `idempotency_key`; o serviço retorna o mesmo `operation_id` com `duplicate=true`, permitindo reconexão/consulta sem repetir a operação.
+`SubmitPlannedOperationRequest` contém `schema_version`, `idempotency_key`, `plan`, `confirmation` e `resource_key`. O plano precisa estar íntegro, dentro da validade, ter alvo seguro e pertencer ao recurso informado. `confirmation.plan_id` e `confirmation.effects_fingerprint` precisam corresponder exatamente ao plano; alteração de efeitos exige nova confirmação. Não há campo de UID, usuário alvo, shell nem comando. A identidade do chamador registrada na resposta é o nome único fornecido pelo barramento (`:1.x`), não um valor declarado pelo cliente.
 
-## Limites atuais
+Uma vez que a conexão cai, o cliente reenvia a mesma `idempotency_key`; o serviço retorna o mesmo `operation_id` com `duplicate=true`. Reutilizar a chave com outro plano, alvo ou efeitos é conflito `idempotency_key_reuse`.
 
-O IPC apenas enfileira operações no journal UNI-014 e não executa lifecycle. No serviço de sessão, usado sem elevação, não há autorização administrativa. No serviço de sistema com `with_polkit_authorization`, `SubmitOperation` verifica Polkit antes de enfileirar conforme [POLKIT_AUTHORIZATION.md](POLKIT_AUTHORIZATION.md). A integração systemd e o executor nativo continuam sem evidência. O contrato pode evoluir de forma aditiva dentro da mesma versão; mudanças de tipo, significado ou remoção exigem nova versão.
+## Autorização e execução
+
+No serviço de sistema, a submissão verifica Polkit antes de enfileirar, conforme [POLKIT_AUTHORIZATION.md](POLKIT_AUTHORIZATION.md). Além de `install`, `update` e `remove`, a ação `dev.unify.operation.cancel` autoriza cancelamento. O fingerprint autorizado inclui os efeitos serializados do plano executável.
+
+UNI-020 conecta operações planejadas de `pacman/system` ao executor Pacman descrito em [PACMAN_LIFECYCLE.md](PACMAN_LIFECYCLE.md). O executor revalida o plano contra o estado nativo no momento do despacho; plano expirado ou estado alterado é rejeitado sem executar transação. Outros providers permanecem sem lifecycle. O binário `pacman_contract_client` é uma ferramenta de contrato/validação que monta e submete planos reais; a CLI pública de catálogo/execução é escopo posterior de UNI-029.
+
+## Limites
+
+O IPC não prova disponibilidade de um agente gráfico Polkit e não substitui a revalidação nativa. O modo de sessão usado em testes continua sem elevação e não é evidência de lifecycle privilegiado. Cancelamento durante `provider_transaction` é recusado para o Pacman nesta fatia; a transação pertence ao Pacman e seu resultado é reconciliado por nova consulta.

@@ -1,0 +1,57 @@
+# Saídas observadas na VM Arch durante UNI-020
+
+Install op-054e21c64e1fda74:
+{"schema_version":1,"operation_id":"op-054e21c64e1fda74","status":"SuccessConfirmed","phase":"Completed","cancel_requested":false,"idempotency_key":"e2e-install-2"}
+unify-e2e-test 1.0-1
+version-1.0-release-1
+
+Update op-89721cdebb575c5c:
+{"schema_version":1,"operation_id":"op-89721cdebb575c5c","status":"SuccessConfirmed","phase":"Completed","cancel_requested":false,"idempotency_key":"e2e-update-real"}
+unify-e2e-test 1.0-2
+version-1.0-release-2
+
+Remove op-3850118478f6113f:
+{"schema_version":1,"operation_id":"op-3850118478f6113f","status":"SuccessConfirmed","phase":"Completed","cancel_requested":false,"idempotency_key":"e2e-remove-real"}
+error: package 'unify-e2e-test' was not found
+ls: cannot access '/usr/share/unify-e2e-test/content': No such file or directory
+personal-data-before-remove
+
+Lock cancel op-1890075c4fdc6a98:
+{"schema_version":1,"operation_id":"op-1890075c4fdc6a98","status":"Queued","phase":"Queued","cancel_requested":false,"idempotency_key":"e2e-lock-cancel"}
+{"schema_version":1,"operation_id":"op-1890075c4fdc6a98","outcome":"cancelled"}
+lock-present:yes
+{"schema_version":1,"operation_id":"op-1890075c4fdc6a98","status":"Cancelled","phase":"Completed","cancel_requested":false,"idempotency_key":"e2e-lock-cancel"}
+error: package 'unify-e2e-test' was not found
+
+Lock resume op-3588ba15b21a6fc5:
+{"schema_version":1,"operation_id":"op-3588ba15b21a6fc5","status":"Queued","phase":"Queued","cancel_requested":false,"idempotency_key":"e2e-lock-resume"}
+{"schema_version":1,"operation_id":"op-3588ba15b21a6fc5","status":"SuccessConfirmed","phase":"Completed","cancel_requested":false,"idempotency_key":"e2e-lock-resume"}
+unify-e2e-test 1.0-2
+
+Authorization denied e2e-auth-denied:
+Error: org.freedesktop.DBus.Error.AccessDenied: authorization_denied
+journal count for e2e-auth-denied: 0
+unify-e2e-test 1.0-2
+
+Stale remove op-d1c65fe11c333e4c:
+plano rejeitado antes da transação: plano obsoleto: pacote não está instalado
+
+Network interruption op-37bfb4c2407b3d81:
+network_interruption: pacman saiu com exit status: 1 antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log /var/lib/unify/transactions/op-37bfb4c2407b3d81.pacman.log)
+unify-e2e-test 1.0-2
+
+Disk full op-ae9c35f56f957b36:
+disk_full: pacman saiu com exit status: 1 antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log /var/lib/unify/transactions/op-ae9c35f56f957b36.pacman.log)
+unify-e2e-test 1.0-2
+version-1.0-release-2
+
+File conflict op-b931d1fd70bc3d1f:
+file_conflict: pacman saiu com exit status: 1 antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log /var/lib/unify/transactions/op-b931d1fd70bc3d1f.pacman.log)
+error: package 'unify-e2e-test' was not found
+preexisting-user-managed-file
+
+Restart recovery op-ac830803e377e957:
+antes do kill: {"schema_version":1,"operation_id":"op-ac830803e377e957","status":"ProviderStarted","phase":"ProviderTransaction","cancel_requested":false,"idempotency_key":"e2e-restart"}
+após reconciliação: {"schema_version":1,"operation_id":"op-ac830803e377e957","status":"SuccessConfirmed","phase":"Completed","cancel_requested":false,"idempotency_key":"e2e-restart"}
+unify-e2e-test 1.0-4
+version-1.0-release-4

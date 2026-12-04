@@ -1,0 +1,286 @@
+use anyhow::Result;
+use std::path::PathBuf;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc,
+};
+use std::thread;
+use std::time::Duration;
+use unify_core::{OperationPlan, ProviderId, Scope};
+use unify_operations::{BeginOutcome, OperationJournal, OperationRecord, VerificationResult};
+use unify_providers::pacman::{
+    execute_lifecycle_transaction, validate_lifecycle_plan, verify_lifecycle_state,
+    PacmanLifecycleConfig, PacmanStateVerification, PACMAN_SYSTEM_RESOURCE_KEY,
+};
+
+pub fn spawn_pacman_lifecycle_executor(journal_path: PathBuf) -> thread::JoinHandle<()> {
+    thread::spawn(move || loop {
+        if let Err(error) = process_pacman_executor_cycle(
+            &journal_path,
+            &PacmanLifecycleConfig::default(),
+            unix_now(),
+        ) {
+            eprintln!("executor Pacman: {error:#}");
+        }
+        thread::sleep(Duration::from_millis(500));
+    })
+}
+
+pub fn process_pacman_executor_cycle(
+    journal_path: &std::path::Path,
+    config: &PacmanLifecycleConfig,
+    now: u64,
+) -> Result<bool> {
+    let mut worked = false;
+    let mut journal = OperationJournal::open(journal_path)?;
+    let pending = journal.operations_pending_verification()?;
+    for record in pending {
+        worked = true;
+        reconcile_pending_record(&mut journal, &record, config, now, true);
+    }
+
+    let Some(record) = journal.next_queued()? else {
+        return Ok(worked);
+    };
+    worked = true;
+    dispatch_record(&mut journal, journal_path, &record, config, now)?;
+    Ok(worked)
+}
+
+fn reconcile_pending_record(
+    journal: &mut OperationJournal,
+    record: &OperationRecord,
+    config: &PacmanLifecycleConfig,
+    now: u64,
+    success_is_confirmed: bool,
+) {
+    let Some(plan) = parse_stored_plan(record) else {
+        let _ = journal.reconcile(
+            record.operation_id.as_str(),
+            VerificationResult::Inconclusive,
+            now,
+        );
+        return;
+    };
+    match verify_lifecycle_state(&plan, config) {
+        PacmanStateVerification::DesiredState if success_is_confirmed => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::ConfirmedSuccess,
+                now,
+            );
+        }
+        PacmanStateVerification::DesiredState | PacmanStateVerification::UnexpectedState(_) => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::PartialFailure,
+                now,
+            );
+        }
+        PacmanStateVerification::Unchanged => {
+            let _ = journal.mark_failed(
+                &record.operation_id,
+                "nova consulta confirmou que o estado nativo não mudou",
+                now,
+            );
+        }
+        PacmanStateVerification::Inconclusive(_) => {
+            let _ = journal.reconcile(&record.operation_id, VerificationResult::Inconclusive, now);
+        }
+    }
+}
+
+fn transaction_failure_class(log_path: &std::path::Path) -> &'static str {
+    let Ok(bytes) = std::fs::read(log_path) else {
+        return "provider_error";
+    };
+    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(1024 * 1024)]).to_ascii_lowercase();
+    if text.contains("unable to lock database") || text.contains("database is locked") {
+        "external_lock"
+    } else if text.contains("no space left on device")
+        || text.contains("disk full")
+        || text.contains("too full")
+        || text.contains("not enough free disk space")
+    {
+        "disk_full"
+    } else if text.contains("conflicting files") || text.contains("file conflict") {
+        "file_conflict"
+    } else if text.contains("failed retrieving")
+        || text.contains("could not resolve")
+        || text.contains("connection reset")
+        || text.contains("network is unreachable")
+        || text.contains("temporary failure in name resolution")
+    {
+        "network_interruption"
+    } else {
+        "provider_error"
+    }
+}
+
+fn transaction_reached_mutation(log_path: &std::path::Path) -> Option<bool> {
+    let bytes = std::fs::read(log_path).ok()?;
+    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(1024 * 1024)]).to_ascii_lowercase();
+    Some(text.contains("processing package changes"))
+}
+
+fn parse_stored_plan(record: &OperationRecord) -> Option<OperationPlan> {
+    serde_json::from_str(record.plan_json.as_deref()?).ok()
+}
+
+fn fail_queued(journal: &mut OperationJournal, record: &OperationRecord, detail: &str, now: u64) {
+    let _ = journal.mark_failed(&record.operation_id, detail, now);
+}
+
+fn dispatch_record(
+    journal: &mut OperationJournal,
+    journal_path: &std::path::Path,
+    record: &OperationRecord,
+    config: &PacmanLifecycleConfig,
+    now: u64,
+) -> Result<()> {
+    if record.provider != ProviderId::Pacman.as_str()
+        || record.scope != Scope::System.as_str()
+        || record.resource_key != PACMAN_SYSTEM_RESOURCE_KEY
+    {
+        fail_queued(
+            journal,
+            record,
+            "executor desta fatia suporta somente pacman/system",
+            now,
+        );
+        return Ok(());
+    }
+    let Some(plan) = parse_stored_plan(record) else {
+        fail_queued(
+            journal,
+            record,
+            "plano completo ausente ou inválido; use SubmitPlannedOperation",
+            now,
+        );
+        return Ok(());
+    };
+    if plan.id != record.plan_id || plan.target.key() != record.target_key {
+        fail_queued(
+            journal,
+            record,
+            "plano persistido diverge do alvo enfileirado",
+            now,
+        );
+        return Ok(());
+    }
+    if let Err(error) = validate_lifecycle_plan(&plan, now, config) {
+        fail_queued(
+            journal,
+            record,
+            &format!("plano rejeitado antes da transação: {error}"),
+            now,
+        );
+        return Ok(());
+    }
+
+    match journal.begin_dispatch(&record.operation_id, &[config.lock_path.as_path()], now)? {
+        BeginOutcome::Dispatching => {}
+        BeginOutcome::ExternalLockBusy(_) => return Ok(()),
+        BeginOutcome::NotQueued(_) => return Ok(()),
+    }
+
+    let started = Arc::new(AtomicBool::new(false));
+    let started_callback = Arc::clone(&started);
+    let journal_path = journal_path.to_path_buf();
+    let operation_id = record.operation_id.clone();
+    let outcome = execute_lifecycle_transaction(&plan, &record.operation_id, config, move || {
+        started_callback.store(true, Ordering::SeqCst);
+        if let Ok(mut callback_journal) = OperationJournal::open(&journal_path) {
+            let _ = callback_journal.mark_provider_started(&operation_id, unix_now());
+        }
+    });
+
+    match outcome {
+        Ok(output) => {
+            if !started.load(Ordering::SeqCst) {
+                let _ = journal.mark_provider_started(&record.operation_id, unix_now());
+            }
+            if output.status.success() {
+                let reported = journal.mark_success_reported(&record.operation_id, unix_now());
+                if !reported.unwrap_or(false) {
+                    let _ = journal.mark_unknown(
+                        &record.operation_id,
+                        "journal não aceitou o resultado reportado pelo provider",
+                        unix_now(),
+                    );
+                    return Ok(());
+                }
+                reconcile_pending_record(journal, record, config, unix_now(), true);
+            } else if transaction_reached_mutation(&output.log_path) == Some(false) {
+                let _ = journal.mark_failed(
+                    &record.operation_id,
+                    &format!(
+                        "{}: pacman saiu com {} antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log {})",
+                        transaction_failure_class(&output.log_path),
+                        output.status,
+                        output.log_path.display()
+                    ),
+                    unix_now(),
+                );
+            } else {
+                match verify_lifecycle_state(&plan, config) {
+                    PacmanStateVerification::Unchanged => {
+                        let _ = journal.mark_failed(
+                            &record.operation_id,
+                            &format!(
+                                "{}: pacman saiu com {}; nova consulta confirmou ausência de efeito (log {})",
+                                transaction_failure_class(&output.log_path),
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    PacmanStateVerification::DesiredState
+                    | PacmanStateVerification::UnexpectedState(_) => {
+                        let _ = journal.mark_partial_failure(
+                            &record.operation_id,
+                            &format!(
+                                "{}: pacman saiu com {} e a nova consulta não confirmou falta de efeito (log {})",
+                                transaction_failure_class(&output.log_path),
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    PacmanStateVerification::Inconclusive(detail) => {
+                        let _ = journal.mark_unknown(
+                            &record.operation_id,
+                            &format!("verificação inconclusiva após falha do pacman: {detail}"),
+                            unix_now(),
+                        );
+                    }
+                }
+            }
+        }
+        Err(error) => {
+            if error.contains("aguardar") {
+                let _ = journal.mark_unknown(
+                    &record.operation_id,
+                    &format!("resultado da transação nativa perdido: {error}"),
+                    unix_now(),
+                );
+            } else {
+                let _ = journal.mark_failed(
+                    &record.operation_id,
+                    &format!("transação não iniciada: {error}"),
+                    unix_now(),
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::SystemTime::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs()
+}

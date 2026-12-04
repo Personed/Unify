@@ -12,6 +12,7 @@ fn enqueue_request() -> EnqueueRequest {
         action: "update".into(),
         target_key: "pacman/system/recovery-test".into(),
         resource_key: "pacman/system".into(),
+        plan_json: None,
     }
 }
 

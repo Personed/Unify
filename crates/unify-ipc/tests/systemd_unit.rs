@@ -11,11 +11,16 @@ fn systemd_unit_defines_state_restart_and_hardening_boundaries() {
         "LogsDirectory=unify",
         "UMask=0077",
         "NoNewPrivileges=true",
-        "ProtectSystem=strict",
+        "ProtectSystem=false",
         "ProtectHome=true",
         "LimitNOFILE=1024",
         "TimeoutStopSec=15s",
+        "KillMode=process",
     ] {
         assert!(unit.contains(directive), "missing {directive}");
     }
+    assert!(
+        !unit.contains("User=root"),
+        "User=root remove CAP_SETUID necessário ao sandbox de download do Pacman; root é o padrão do systemd"
+    );
 }

@@ -33,7 +33,7 @@ impl AuthorizationRequest {
         anyhow::ensure!(
             matches!(
                 self.operation_action.as_str(),
-                "install" | "update" | "remove"
+                "install" | "update" | "remove" | "cancel"
             ),
             "ação Polkit desconhecida"
         );

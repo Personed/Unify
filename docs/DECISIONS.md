@@ -37,3 +37,6 @@ The versioned support matrix is `project/support_matrix.json`. CI-container inve
 - 2026-12-04: Registry metadata trust uses a locally pinned Ed25519 root, detached domain-separated signatures, monotonic revisions and explicit key rotation/revocation. Registry trust authenticates metadata only; it does not prove installation ownership or authorize writes. Offline cache never extends signed expiration.
 
 - 2026-12-04: Inventory watching is optional, unprivileged polling of bounded metadata roots. Any event batch, overflow or degraded observation reconciles through the existing full scan/publication path rather than incremental SQLite edits; scan remains the explicit no-watcher mode.
+
+- 2026-12-04: Pacman package updates execute the native full-system transaction `pacman -Syu`; partial update after sync is not offered. The plan must display `pacman_full_system_upgrade`, native state is revalidated immediately before dispatch, and success requires a fresh Pacman query.
+- 2026-12-04: Mutable Pacman transactions have no Unify timeout or process-tree kill. Service restart terminates only `unifyd`, leaves the native transaction under Pacman authority, and reconciles through fresh native state queries. The systemd unit must not declare `User=root` because that drops CAP_SETUID required by Pacman's `alpm` download sandbox.

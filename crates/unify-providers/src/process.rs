@@ -271,6 +271,66 @@ pub fn run_read_query(
     }
 }
 
+#[derive(Debug)]
+pub struct TransactionOutput {
+    pub status: ExitStatus,
+    pub log_path: std::path::PathBuf,
+}
+
+/// Executa uma transação nativa mutável sem timeout nem encerramento automático.
+/// A saída vai para um arquivo em disco para que a morte do serviço não transforme
+/// um pipe fechado em interrupção do gerenciador nativo.
+pub fn run_native_transaction(
+    executable: &str,
+    args: &[&str],
+    log_path: &Path,
+    on_provider_started: impl FnOnce(),
+) -> Result<TransactionOutput, QueryError> {
+    if executable.is_empty() || !Path::new(executable).is_absolute() {
+        return Err(QueryError::InvalidExecutable {
+            executable: executable.into(),
+        });
+    }
+    if let Some(parent) = log_path.parent() {
+        std::fs::create_dir_all(parent).map_err(|source| QueryError::Spawn {
+            executable: executable.into(),
+            source,
+        })?;
+    }
+    let stdout = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(log_path)
+        .map_err(|source| QueryError::Spawn {
+            executable: executable.into(),
+            source,
+        })?;
+    let stderr = stdout.try_clone().map_err(|source| QueryError::Spawn {
+        executable: executable.into(),
+        source,
+    })?;
+    let mut command = Command::new(executable);
+    command
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(stdout)
+        .stderr(stderr);
+    controlled_environment(&mut command);
+    let mut child = command.spawn().map_err(|source| QueryError::Spawn {
+        executable: executable.into(),
+        source,
+    })?;
+    on_provider_started();
+    let status = child.wait().map_err(|source| QueryError::Wait {
+        executable: executable.into(),
+        source,
+    })?;
+    Ok(TransactionOutput {
+        status,
+        log_path: log_path.to_path_buf(),
+    })
+}
+
 enum QueryEnd {
     Exited(ExitStatus),
     Timeout,
@@ -615,5 +675,22 @@ mod tests {
         let error =
             run_read_query("sh", &["-c", "true"], limits(Duration::from_secs(1))).unwrap_err();
         assert!(matches!(error, QueryError::InvalidExecutable { .. }));
+    }
+
+    #[test]
+    fn native_transaction_waits_without_timeout_and_preserves_output_in_a_file() {
+        let directory = tempfile::tempdir().unwrap();
+        let log = directory.path().join("transaction.log");
+        let output = run_native_transaction(
+            "/bin/sh",
+            &["-c", "printf stdout; printf stderr >&2; exit 7"],
+            &log,
+            || {},
+        )
+        .unwrap();
+        assert_eq!(output.status.code(), Some(7));
+        let text = fs::read_to_string(&log).unwrap();
+        assert!(text.contains("stdout"));
+        assert!(text.contains("stderr"));
     }
 }

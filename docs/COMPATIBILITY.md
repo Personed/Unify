@@ -13,7 +13,7 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 | Ubuntu 24.04 | APT/dpkg | Contêiner CI: pacotes instalados, versão de Bash e vínculo AppStream exato. | Não implementadas na baseline. | Instalação de fixture pelo comando Flatpak, seguida de inventário Unify de usuário; leitura do escopo de sistema sem fixture instalada nesse escopo. |
 | Debian 13 | APT/dpkg | Contêiner CI; registro local anterior de 169 pacotes em `debian:13-slim` e 1.441 entradas APT no host Debian. | Não implementadas. | Operações não verificadas. |
 | Fedora 44 | DNF/RPM | Contêiner CI: consulta RPM nativa, versão de Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
-| Arch Linux base | Pacman | Contêiner CI: consulta Pacman nativa, versão de Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
+| Arch Linux base | Pacman | Contêiner CI: consulta Pacman nativa; VM Arch descartável UNI-020: instalação, atualização completa, remoção, lock, falhas e restart. | `install`/`update`/`remove` exigem autorização no host tradicional; atualização usa alcance completo `pacman -Syu`; rollback permanece indisponível. | Somente Arch x86_64 tradicional validado; derivados e Link-OS ainda não qualificados. |
 | openSUSE Leap 16.0 | Zypper | Contêiner CI; registro local anterior de 115 pacotes, consulta Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
 | Linux Mint, Zorin OS | APT selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |
 | CachyOS, Manjaro | Pacman selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |

@@ -1,6 +1,6 @@
 # Serviço systemd e recuperação de execução
 
-UNI-017 adiciona `unifyd`, o serviço mínimo de sistema para a fronteira privilegiada. Ele não executa lifecycle nesta fatia: recebe submissões D-Bus autorizadas por Polkit, grava o journal e recupera estados interrompidos sem presumir sucesso.
+UNI-017 adiciona `unifyd`, o serviço mínimo de sistema para a fronteira privilegiada. UNI-020 conecta esse serviço ao executor Pacman; ele recebe submissões D-Bus autorizadas por Polkit, grava o journal, executa transações nativas permitidas e recupera estados interrompidos sem presumir sucesso.
 
 ## Serviço implementado
 
@@ -8,12 +8,12 @@ UNI-017 adiciona `unifyd`, o serviço mínimo de sistema para a fronteira privil
 - Barramento: `dev.unify.Manager1` no system bus, usando a política D-Bus de UNI-016 e `with_polkit_authorization`.
 - Journal padrão: `/var/lib/unify/operations.sqlite3`; o modo de teste aceita um caminho posicional alternativo.
 - Na inicialização, `recover_interrupted_operations` abre o journal e marca operações em `dispatching`/`provider_started` como `unknown` + `verifying`, com detalhe `processo interrompido antes do resultado`. Operações nesse estado permanecem bloqueando conflitos até reconciliação com o gerenciador nativo; o serviço não as transforma em sucesso nem repete escrita.
-- A fila não pertence à conexão do cliente. Um cliente pode desconectar após `SubmitOperation`; o registro persistido não é cancelado nem morto por causa disso. Como lifecycle ainda não está implementado, nenhuma transação nativa é iniciada nesta fatia e a proteção de transações mutáveis será exercida pelas tarefas dos providers/UNI-018.
+- A fila não pertence à conexão do cliente. Um cliente pode desconectar após a submissão; o registro persistido não é cancelado nem morto por causa disso. Depois que o Pacman inicia, a transação também não é morta por timeout, desconexão ou restart do serviço.
 - `GetOperation` e leituras de inventário/CLI comuns não exigem root. Somente o serviço de sistema precisa de privilégio para consultar Polkit com detalhes e, futuramente, executar transações nativas.
 
 ## Unidade e fronteira
 
-`systemd/unifyd.service` define `Restart=on-failure`, `RestartSec=2s`, `StateDirectory=unify` modo `0750`, `LogsDirectory=unify`, `UMask=0077`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`, `ProtectHome`, restrições de kernel/cgroups/realtime e `LimitNOFILE=1024`. `ProtectSystem=strict` é adequado ao substrato atual, que não executa lifecycle; quando um provider de escrita for implementado, a exceção mínima necessária deverá ser revista explicitamente junto com o executor, sem abrir shell ou comandos arbitrários.
+`systemd/unifyd.service` define `Restart=on-failure`, `RestartSec=2s`, `StateDirectory=unify` modo `0750`, `LogsDirectory=unify`, `UMask=0077`, `NoNewPrivileges`, `PrivateTmp`, `ProtectHome`, restrições de kernel/cgroups/realtime e `LimitNOFILE=1024`. Para o executor Pacman, `ProtectSystem=false` e `RestrictSUIDSGID=false` são exceções documentadas: o gerenciador nativo precisa escrever a base e preservar bits legítimos de pacotes. `KillMode=process` evita matar um Pacman filho em restart do serviço. A unidade não declara `User=root`; essa diretiva removeria `CAP_SETUID`, que o sandbox de download `alpm` do Pacman 7 exige. Root é o padrão do systemd.
 
 Diagnósticos de cliente mapeiam serviço indisponível para `systemctl status unifyd`/`journalctl -u unifyd`, agente ausente para ativação do agente Polkit na sessão, negação para falta de permissão e cancelamento para ausência de enqueue. A GUI/CLI nunca deve ser instruída a rodar como root.
 
@@ -27,4 +27,4 @@ sudo systemctl daemon-reload
 sudo systemctl restart unifyd
 ```
 
-Na VM Ubuntu 24.04 com systemd, system bus e Polkit reais, o serviço ficou `active`, registrou `unifyd journal recuperado` e `unifyd pronto`, aceitou uma submissão uid 1000 autorizada e produziu diagnóstico acionável quando parado. Para a prova de recuperação, uma operação persistida foi colocada artificialmente em `dispatching` e o serviço foi reiniciado; o journal registrou `operacoes_interrompidas=1` e a operação ficou `unknown`/`verifying` com detalhe de interrupção. Isso valida recuperação do journal, não uma transação de pacote real.
+Na VM Ubuntu 24.04 com systemd, system bus e Polkit reais, o serviço ficou `active`, registrou `unifyd journal recuperado` e `unifyd pronto`, aceitou uma submissão uid 1000 autorizada e produziu diagnóstico acionável quando parado. Para a prova de recuperação, uma operação persistida foi colocada artificialmente em `dispatching` e o serviço foi reiniciado; o journal registrou `operacoes_interrompidas=1` e a operação ficou `unknown`/`verifying` com detalhe de interrupção. Isso valida recuperação do journal. UNI-020 complementa a prova com uma transação Pacman real de 200 MiB: o processo principal foi morto durante `provider_transaction`, o Pacman continuou fora do controle do cliente/serviço e a reconciliação terminou `success_confirmed` somente após nova consulta nativa.
