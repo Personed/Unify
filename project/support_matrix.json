@@ -48,7 +48,9 @@
       "inventory": "inventory_verified",
       "lifecycle": "unverified",
       "flatpak": "fixture_user_only",
-      "scope": "v1"
+      "scope": "v1",
+      "operation": "inventory_scan",
+      "evidenceCommit": "6d2aaba5fe69df20a635b7465e9ac086601deed7"
     },
     {
       "system": "debian",
@@ -59,7 +61,9 @@
       "inventory": "inventory_verified",
       "lifecycle": "unverified",
       "flatpak": "unverified",
-      "scope": "v1"
+      "scope": "v1",
+      "operation": "inventory_scan",
+      "evidenceCommit": "6d2aaba5fe69df20a635b7465e9ac086601deed7"
     },
     {
       "system": "fedora",
@@ -70,7 +74,9 @@
       "inventory": "inventory_verified",
       "lifecycle": "unverified",
       "flatpak": "unverified",
-      "scope": "v1"
+      "scope": "v1",
+      "operation": "inventory_scan",
+      "evidenceCommit": "6d2aaba5fe69df20a635b7465e9ac086601deed7"
     },
     {
       "system": "archlinux",
@@ -81,7 +87,9 @@
       "inventory": "inventory_verified",
       "lifecycle": "unverified",
       "flatpak": "unverified",
-      "scope": "linkos,v1"
+      "scope": "linkos,v1",
+      "operation": "inventory_scan",
+      "evidenceCommit": "6d2aaba5fe69df20a635b7465e9ac086601deed7"
     },
     {
       "system": "opensuse-leap",
@@ -92,7 +100,22 @@
       "inventory": "inventory_verified",
       "lifecycle": "unverified",
       "flatpak": "unverified",
-      "scope": "v1"
+      "scope": "v1",
+      "operation": "inventory_scan",
+      "evidenceCommit": "169f1707d16fbd40d8b7081d853142fe47487bc8"
+    },
+    {
+      "system": "ubuntu",
+      "version": "22.04.5",
+      "arch": "x86_64",
+      "provider": "snap",
+      "evidenceClass": "vm_snapd_real",
+      "inventory": "inventory_verified",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "v1",
+      "operation": "inventory_scan",
+      "evidenceCommit": "169f1707d16fbd40d8b7081d853142fe47487bc8"
     },
     {
       "system": "linux-mint",
