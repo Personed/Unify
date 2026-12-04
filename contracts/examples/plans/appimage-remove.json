@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "created_at": 1764862800,
+  "expires_at": 1764863100,
+  "effects": [
+    {
+      "kind": "package",
+      "description": "efeito estimado antes da resolu\u00e7\u00e3o nativa",
+      "reversible": false
+    }
+  ],
+  "preconditions": [
+    {
+      "kind": "authorization",
+      "description": "autoriza\u00e7\u00e3o e confirma\u00e7\u00e3o do plano exato necess\u00e1rias"
+    }
+  ],
+  "confidence": "estimated",
+  "id": "plan-example-appimage-remove",
+  "action": "remove",
+  "target": {
+    "source": {
+      "provider": "appimage",
+      "scope": "user"
+    },
+    "native_id": "example.AppImage",
+    "locator": "/home/user/Applications/example.AppImage",
+    "version": "1.0",
+    "architecture": "x86_64",
+    "origin": "managed-registry",
+    "path": "/home/user/Applications/example.AppImage"
+  },
+  "from_version": "1.0",
+  "to_version": null,
+  "state_fingerprint": "example-state-appimage",
+  "effects_fingerprint": "example-effects-appimage"
+}
