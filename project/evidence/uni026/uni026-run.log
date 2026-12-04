@@ -33,4 +33,10 @@ status:SuccessConfirmed:remove-wait.json
 nonutf8-source-preserved=yes
 remove-checks=managed-and-owned-launcher-removed source-and-discovered-preserved no-execution
 == journal resumido ==
-Error: in prepare, database is locked (5)
+operation_id,action,status,phase,target_key,outcome_detail
+op-b14d671980e48cc0,install,success_confirmed,completed,appimage:user:managed/fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76#uid=1000,"confirmado por nova consulta do provider"
+op-fafba25468790060,install,failed,completed,appimage:user:managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138#uid=1000,"plano rejeitado antes da mutação: arquivo substituído após planejamento"
+op-274ea30a6e016dac,install,success_confirmed,completed,appimage:user:managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138#uid=1000,"confirmado por nova consulta do provider"
+op-9ed224e9084eaa47,remove,failed,completed,appimage:user:managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138#uid=1000,"ownership_conflict: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-9ed224e9084eaa47.appimage.log)"
+op-ceeb8c72fc79fe63,remove,success_confirmed,completed,appimage:user:managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138#uid=1000,"confirmado por nova consulta do provider"
+E2E_RESULT=PASS

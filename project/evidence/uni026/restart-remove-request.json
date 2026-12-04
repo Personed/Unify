@@ -1,6 +1,6 @@
 {
   "confirmation": {
-    "confirmed_at": 1796408178,
+    "confirmed_at": 1796409464,
     "effects_fingerprint": "4983fd61a39d83e8",
     "plan_id": "plan-3a9120494eba9f26"
   },
@@ -8,7 +8,7 @@
   "plan": {
     "action": "remove",
     "confidence": "provider_reported",
-    "created_at": 1796408156,
+    "created_at": 1796409445,
     "effects": [
       {
         "description": "Remover artifact e ownership gerenciados do digest 2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387",
@@ -27,7 +27,7 @@
       }
     ],
     "effects_fingerprint": "4983fd61a39d83e8",
-    "expires_at": 1796408456,
+    "expires_at": 1796409745,
     "from_version": "2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387",
     "id": "plan-3a9120494eba9f26",
     "preconditions": [

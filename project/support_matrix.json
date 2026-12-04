@@ -223,7 +223,7 @@
       "flatpak": "unverified",
       "scope": "v1,foundation",
       "operation": "appimage_user_import_remove",
-      "evidenceCommit": "b9ab78155a7dc369329f61b29a27888f7034c264"
+      "evidenceCommit": "d47a7d746e91eb6d5776759d07066e59a9b92b02"
     }
   ],
   "requirementTaskGateLinks": [

@@ -1,10 +1,10 @@
 ● unifyd.service - Unify privileged operation manager
      Loaded: loaded (/etc/systemd/system/unifyd.service; enabled; preset: enabled)
-     Active: active (running) since Fri 2026-12-04 18:14:27 UTC; 3min 43s ago
+     Active: active (running) since Fri 2026-12-04 18:36:11 UTC; 2min 54s ago
        Docs: https://github.com/Personed/Unify
-   Main PID: 11462 (unifyd)
+   Main PID: 13225 (unifyd)
       Tasks: 6 (limit: 4653)
-     Memory: 3.2M (peak: 531.8M)
-        CPU: 2min 35.613s
+     Memory: 3.1M (peak: 531.7M)
+        CPU: 2min 9.350s
      CGroup: /system.slice/unifyd.service
-             └─11462 /usr/bin/unifyd
+             └─13225 /usr/bin/unifyd

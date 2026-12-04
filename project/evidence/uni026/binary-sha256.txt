@@ -1,4 +1,4 @@
-2b33b7aba1933e3e545bfdad61e6009f1de3a635ed7d93f500069e0cac5c067e  /usr/bin/unifyd
-681feaa90a22d97501f2752a83076fd2822c13096c95128983ea6c72a12f43ce  /usr/bin/unify-appimage-helper
-75418aac69da7ce11795e488c71bdc1a69dbf5ef5ea7076ba55765c977b7fded  /tmp/appimage-contract-client
-4b21d7a4e9464d3ad72dcf7d126cde6f6d73e26c5350ca0ff925695f29f1773f  /tmp/unify-cli
+d84ee085d05115d11a339d673ac366e303d2ec2c02f71dd7705a9550681eef27  /usr/bin/unifyd
+61ce06413a9dcac6b2373a84348fb5930451a71060ce26f81a7339e6134f8098  /usr/bin/unify-appimage-helper
+dbf0a33912261df50da5962edfe566cf848da2d1e04562777c582f786e06f052  /tmp/appimage-contract-client
+f9a82079acd99c52e968f2bcace3f5a1f4919ae17a42b13c725e11a21dffc30e  /tmp/unify-cli
