@@ -17,7 +17,7 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 | openSUSE Leap 16.0 | Zypper | Contêiner CI; registro local anterior de 115 pacotes, consulta Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
 | Linux Mint, Zorin OS | APT selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |
 | CachyOS, Manjaro | Pacman selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |
-| Fedora Atomic, rpm-ostree, bootc | Modelo ainda não qualificado | Sem suporte comprovado para esses modelos. | Indisponíveis; não presumir transação mutável compatível. | Não verificado. |
+| Fedora Atomic, rpm-ostree, bootc | Modelo ainda não qualificado | Variantes declaradas e `/run/ostree-booted` são bloqueadas como imagem/imutável; imagem bootc em contêiner sem marcador é tratada como desconhecida. | Indisponíveis com `write_operations_note`; não presumir transação mutável compatível. | Prova de recusa conservadora em imagem real bootc; execução em sistema bootado continua não verificada. |
 | Link-OS live/instalado | Pacman esperado pela base Arch | Pacote experimental testado em contêiner Arch; composição live e instalada ainda pendente. | Não implementadas na revisão empacotada. | Integração na composição ainda pendente. |
 
 O job verde qualifica somente o que o script executou. Uma distribuição identificada por fixture não está automaticamente validada como sistema instalado, e um pacote DEB/RPM construído não aprova todos os providers desse sistema.

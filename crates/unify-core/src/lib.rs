@@ -170,7 +170,7 @@ pub enum UpdateSemantics {
     Transactional,
 }
 
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
 pub struct Capabilities {
     pub discovery: bool,
     pub search: Operation,
@@ -184,6 +184,8 @@ pub struct Capabilities {
     pub rollback: Operation,
     pub integrity: Operation,
     pub update_semantics: UpdateSemantics,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub write_operations_note: Option<String>,
 }
 
 impl Capabilities {
@@ -200,7 +202,13 @@ impl Capabilities {
         rollback: Operation::Unsupported,
         integrity: Operation::Unsupported,
         update_semantics: UpdateSemantics::Unsupported,
+        write_operations_note: None,
     };
+
+    pub fn with_write_operations_note(mut self, note: impl Into<String>) -> Self {
+        self.write_operations_note = Some(note.into());
+        self
+    }
 }
 
 /// Each invocation returns a complete snapshot for exactly one source.

@@ -417,6 +417,10 @@ fn contract_examples_keep_the_versioned_envelope_and_distinct_states() {
             include_str!("../../../contracts/examples/providers.json"),
         ),
         (
+            "providers",
+            include_str!("../../../contracts/examples/providers-immutable-ambiguous.json"),
+        ),
+        (
             "info",
             include_str!("../../../contracts/examples/info-flatpak.json"),
         ),

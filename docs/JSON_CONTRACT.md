@@ -61,7 +61,7 @@ Autorização negada é um erro/estado operacional. Ela não é tratada como cap
 
 ## Capacidades e disponibilidade são dimensões separadas
 
-`capabilities` descreve o contrato implementado pelo provider:
+`capabilities` descreve o contrato implementado pelo provider. O campo opcional `write_operations_note` explica uma restrição do modelo de deployment da base (por exemplo, sistema imutável ou compatibilidade desconhecida); ele nunca transforma uma operação `unsupported` em suporte.
 
 - `discovery` é booleano porque a descoberta é o requisito mínimo do provider atual.
 - Operações usam `unsupported` quando não implementadas, `unprivileged` quando implementadas sem privilégio e `requires_authorization` quando implementadas mediante autorização.

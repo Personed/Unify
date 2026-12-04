@@ -1,0 +1,6 @@
+NAME="Fedora Linux"
+VERSION="44 (Forty Four)"
+RELEASE_TYPE=stable
+ID=fedora
+VERSION_ID=44
+PRETTY_NAME="Fedora Linux 44 (Forty Four)"

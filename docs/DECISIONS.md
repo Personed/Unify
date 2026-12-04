@@ -31,3 +31,5 @@ The detailed proposed behavior is in [SDD.md](../SDD.md), its component boundari
 ## Support matrix — 2026-12-04
 
 The versioned support matrix is `project/support_matrix.json`. CI-container inventory evidence is distinct from lifecycle support; Mint, Zorin, CachyOS and Manjaro remain fixture-only variants. The Link-OS candidate is Arch x86_64 with Pacman full-system updates, user/system Flatpak, managed AppImages, GUI, D-Bus/Polkit and exact Unify/Link-OS/ISO evidence. The v1 profile retains at least 50 official applications and Arch/DEB/RPM/portable artifacts. Scope changes require a dated decision and matrix update.
+
+- Compatibilidade de escrita nativa é tri-estado: tradicional comprovada, bloqueada por modelo imagem/imutável ou desconhecida. `ID_LIKE` e o nome da distribuição não provam mutabilidade. A recusa conservadora é o comportamento seguro até existir provider dedicado validado.
