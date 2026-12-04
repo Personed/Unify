@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/unify-core", "crates/unify-providers", "crates/unify-inventory", "crates/unify-operations", "crates/unify-cli"]
+members = ["crates/unify-core", "crates/unify-providers", "crates/unify-inventory", "crates/unify-operations", "crates/unify-ipc", "crates/unify-cli"]
 resolver = "2"
 
 [workspace.package]
@@ -24,6 +24,9 @@ unify-core = { path = "crates/unify-core" }
 unify-providers = { path = "crates/unify-providers" }
 unify-inventory = { path = "crates/unify-inventory" }
 unify-operations = { path = "crates/unify-operations" }
+unify-ipc = { path = "crates/unify-ipc" }
+zbus = { version = "5", features = ["tokio"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

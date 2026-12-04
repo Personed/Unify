@@ -53,6 +53,10 @@ The `unify-operations` journal tests cover idempotent retry, active target/resou
 
 Fixtures cover real `pacman -Si bash` shape, dependency metadata, `[installed]` search markers, missing/current/stale sync databases, package plans and the full-system-upgrade effect. A disposable `archlinux:base` container (digest `sha256:2c5ac1ad1892a11f26b77c0de62d15556ab4b11e97c166db9706f13e35ab77a7`) refreshed package metadata only into temporary `--dbpath /tmp/pdb`; the probe then ran real `pacman -Si/-Ss` through Unify and parsed bash `5.3.20-1` from `core` with 22 search rows and dependencies including `libreadline.so=8-64`. No package transaction or system database mutation occurred.
 
+## D-Bus IPC — UNI-015
+
+Contract tests cover malformed JSON, wrong schema versions, oversized messages and control characters. A real `dbus-run-session` execution on the agent Ubuntu VM ran the session-bus integration test: `Ping` negotiated version 1, `SubmitOperation` returned a persistent operation ID, the caller was the bus unique name (`:1.x`), retrying the same idempotency key returned the same ID with `duplicate=true`, and `GetOperation` returned `Queued`. This validates the session bus contract only; it is not Polkit, system-bus or lifecycle evidence.
+
 ## Limits
 Flatpak was validated end to end on Ubuntu. This environment's proxy blocked Fedora and Arch mirror metadata with HTTP 403. The native inventory smoke used installed databases without refreshing them. The SQLite guard walks each existing path component without following symlinks, rejects group/world writable directories except root-owned sticky directories such as /tmp, canonicalizes the parent, and opens the database with O_NOFOLLOW. This protects cross-user path redirection. Same-UID hostile process races are outside the isolation boundary. Desktop-entry parsing is a bounded subset of the format and records launcher evidence only; it does not establish application provenance or package ownership. Existing checks do not validate Unify lifecycle write flows.
 
