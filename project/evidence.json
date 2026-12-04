@@ -188,6 +188,31 @@
         "https://github.com/Personed/Unify/actions/runs/47305848163",
         "https://github.com/Personed/Unify/actions/runs/47305848133"
       ]
+    },
+    "UNI-012": {
+      "status": "passed",
+      "commit": "6553c8788fc170fcc2c43e0c04989ec549d843e8",
+      "environment": "Ubuntu 24.04 do agente, GitHub Actions nas cinco distribuições descartáveis e contêiner real quay.io/fedora/fedora-bootc@sha256:044ce78a23043bbfbd2ca29a55a40c5e2cb26b65be848d0f0ef8276661e1f856. Execução sem elevação; nenhuma transação mutável foi executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "docker run --rm --user 1000:1000 -e XDG_STATE_HOME=/tmp/unify-state -v target/debug/unify:/unify:ro quay.io/fedora/fedora-bootc:44 /unify providers --json",
+        "GitHub Actions backend nas cinco distribuições"
+      ],
+      "summary": "Compatibilidade de escrita nativa ficou tri-estado: tradicional comprovada, bloqueada por imagem/imutável ou desconhecida. Variantes rpm-ostree/bootc, /run/ostree-booted e openSUSE MicroOS bloqueiam; Fedora sem variante positiva e derivados ficam desconhecidos sem herdar mutabilidade por ID_LIKE. O provider nativo publica write_operations_note; install/update/remove permanecem unsupported. Fixtures cobrem casos conhecidos e ambíguos. Na imagem real bootc em contêiner, a ausência de marcador/variante produziu recusa conservadora de DNF com nota, sem habilitar escrita.",
+      "validatedAt": "2026-12-04T09:46:30Z",
+      "reviewer": "Devin — revisão do modelo de compatibilidade, fixtures, contrato JSON, prova em imagem real e CI",
+      "reviewedAt": "2026-12-04T09:46:30Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/6553c8788fc170fcc2c43e0c04989ec549d843e8",
+        "https://github.com/Personed/Unify/pull/54",
+        "https://github.com/Personed/Unify/actions/runs/47309084308",
+        "https://github.com/Personed/Unify/actions/runs/47309084427"
+      ]
     }
   },
   "gateEvidence": {
