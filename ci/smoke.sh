@@ -64,7 +64,10 @@ import sys
 scratch, distro, provider, version, mode = sys.argv[1:]
 root = pathlib.Path(scratch)
 def read(filename):
-    return json.loads((root / filename).read_text())
+    envelope = json.loads((root / filename).read_text())
+    assert envelope["contract"] == {"name": "unify.cli", "version": 1}, envelope
+    assert envelope["status"] in {"ok", "partial_failure"}, envelope
+    return envelope["data"]
 
 scan = read("scan.json")
 assert scan["distribution"] == distro, scan
@@ -78,7 +81,7 @@ row = read("native.json")["installations"][0]
 assert row["installation"]["native_id"] == "bash", row
 assert row["installation"]["version"] == version, row
 assert row["identity_evidence"] == "app_stream_package", row
-assert any(app["application"]["id"] == "appstream:org.example.UnifySmokeBash" for app in read("list.json"))
+assert any(app["application"]["id"] == "appstream:org.example.UnifySmokeBash" for app in read("list.json")["applications"])
 if mode == "flatpak":
     assert sources["flatpak", "system"]["status"] == "updated", sources
     assert sources["flatpak", "user"]["installations"] == 1, sources
