@@ -1,0 +1,6 @@
+operation_id	action	status	phase	target_key	resource_key	detail
+op-5b70b5bb538a6e1b	install	success_confirmed	completed	flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000	flatpak/user/1000	confirmado por nova consulta do provider
+op-66b90f1fb56427b9	install	success_confirmed	completed	flatpak:system:app/org.example.UnifyFlatpakFixture/x86_64/stable	flatpak/system	confirmado por nova consulta do provider
+op-3cd8de10570f8a29	update	success_confirmed	completed	flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000	flatpak/user/1000	confirmado por nova consulta do provider
+op-acd5dbee3e8f8430	remove	success_confirmed	completed	flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000	flatpak/user/1000	confirmado por nova consulta do provider
+op-dbb1e0428049259e	remove	success_confirmed	completed	flatpak:system:app/org.example.UnifyFlatpakFixture/x86_64/stable	flatpak/system	confirmado por nova consulta do provider

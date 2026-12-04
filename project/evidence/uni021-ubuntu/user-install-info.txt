@@ -1,0 +1,9 @@
+793dd3f55e71f2003c7c1885cf1ffdb3509e69328297ae644a1a781ad91a998e
+[Application]
+name=org.example.UnifyFlatpakFixture
+runtime=org.freedesktop.Platform/x86_64/25.08
+command=fixture
+
+[Context]
+shared=network;
+sockets=wayland;

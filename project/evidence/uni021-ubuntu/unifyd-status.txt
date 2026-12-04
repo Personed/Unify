@@ -1,0 +1,25 @@
+● unifyd.service - Unify privileged operation manager
+     Loaded: loaded (/etc/systemd/system/unifyd.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-12-04 16:54:18 UTC; 5min ago
+       Docs: https://github.com/Personed/Unify
+   Main PID: 4917 (unifyd)
+      Tasks: 5 (limit: 4653)
+     Memory: 2.9G (peak: 3.0G)
+        CPU: 51.819s
+     CGroup: /system.slice/unifyd.service
+             └─4917 /usr/bin/unifyd
+
+Dec 04 16:54:31 unify-ubuntu-flatpak-e2e flatpak[5097]: user: Pulled runtime/org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra from flathub
+Dec 04 16:54:31 unify-ubuntu-flatpak-e2e flatpak[5097]: user: Installed runtime/org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra from flathub
+Dec 04 16:54:39 unify-ubuntu-flatpak-e2e flatpak[5097]: libostree pull from 'flathub' for runtime/org.freedesktop.Platform/x86_64/25.08 complete
+                                                        security: GPG: summary+commit 
+                                                        security: SIGN: disabled http: TLS
+                                                        delta: parts: 10 loose: 88
+                                                        transfer: secs: 7 size: 205.8 MB
+Dec 04 16:54:39 unify-ubuntu-flatpak-e2e flatpak[5097]: user: Pulled runtime/org.freedesktop.Platform/x86_64/25.08 from flathub
+Dec 04 16:54:40 unify-ubuntu-flatpak-e2e flatpak[5097]: user: Installed runtime/org.freedesktop.Platform/x86_64/25.08 from flathub
+Dec 04 16:54:40 unify-ubuntu-flatpak-e2e flatpak[5097]: user: Pulled app/org.example.UnifyFlatpakFixture/x86_64/stable from unify-e2e
+Dec 04 16:54:40 unify-ubuntu-flatpak-e2e flatpak[5097]: user: Installed app/org.example.UnifyFlatpakFixture/x86_64/stable from unify-e2e
+Dec 04 16:55:02 unify-ubuntu-flatpak-e2e flatpak[5648]: user: Pulled app/org.example.UnifyFlatpakFixture/x86_64/stable from unify-e2e
+Dec 04 16:55:02 unify-ubuntu-flatpak-e2e flatpak[5648]: user: Updated app/org.example.UnifyFlatpakFixture/x86_64/stable from unify-e2e
+Dec 04 16:55:04 unify-ubuntu-flatpak-e2e flatpak[5787]: user: Uninstalled app/org.example.UnifyFlatpakFixture/x86_64/stable

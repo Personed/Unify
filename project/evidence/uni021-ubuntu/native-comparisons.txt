@@ -1,0 +1,12 @@
+user-apps
+system-apps
+user-runtimes
+org.freedesktop.Platform	25.08	x86_64
+org.freedesktop.Platform.GL.default	25.08	x86_64
+org.freedesktop.Platform.GL.default	25.08-extra	x86_64
+org.freedesktop.Platform.codecs-extra	25.08-extra	x86_64
+system-runtimes
+org.freedesktop.Platform	25.08	x86_64
+org.freedesktop.Platform.GL.default	25.08	x86_64
+org.freedesktop.Platform.GL.default	25.08-extra	x86_64
+org.freedesktop.Platform.codecs-extra	25.08-extra	x86_64

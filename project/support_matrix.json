@@ -198,6 +198,19 @@
       "scope": "linkos,foundation",
       "operation": "flatpak_user_system_install_update_remove",
       "evidenceCommit": "2e9f854e2c0e70b5a924ce3b125f21f171558593"
+    },
+    {
+      "system": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "provider": "flatpak",
+      "evidenceClass": "qemu_ubuntu_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "lifecycle_validated",
+      "scope": "v1,foundation",
+      "operation": "flatpak_user_system_install_update_remove",
+      "evidenceCommit": "8bb1770ae366a7d0b85c2cb3e55cda1c935caa5f"
     }
   ],
   "requirementTaskGateLinks": [
