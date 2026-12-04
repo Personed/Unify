@@ -1,18 +1,10 @@
-[
-  {
-    "name": "code",
-    "version": "1.95.2",
-    "rev": "172",
-    "tracking": "latest/stable",
-    "publisher": "vscode",
-    "notes": "classic"
-  },
-  {
-    "name": "core22",
-    "version": "20251015",
-    "rev": 2111,
-    "tracking": "latest/stable",
-    "publisher": "canonical",
-    "notes": ""
-  }
-]
+{
+  "type": "sync",
+  "status-code": 200,
+  "status": "OK",
+  "result": [
+    {"name":"code","version":"1.95.2","revision":"172","tracking-channel":"latest/stable"},
+    {"name":"core22","version":"20251015","revision":2111,"tracking-channel":"latest/stable"},
+    {"name":"local-snap","version":"1.0","revision":"x1","channel":""}
+  ]
+}

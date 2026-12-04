@@ -31,9 +31,19 @@ class PreflightDefinitionTests(unittest.TestCase):
         self.assertEqual(data["profiles"]["v1"]["catalogMinimumOfficialApplications"], 50)
         self.assertIn("x86_64", data["profiles"]["linkos"]["architecture"])
         self.assertIn("managed_appimage", data["profiles"]["linkos"]["requiredCapabilities"])
-        systems = {cell["system"]: cell for cell in data["cells"]}
+        systems = {}
+        for cell in data["cells"]:
+            systems.setdefault(cell["system"], cell)
         for name in ["ubuntu", "debian", "fedora", "archlinux", "opensuse-leap"]:
             self.assertEqual(systems[name]["evidenceClass"], "ci_container")
+        for cell in data["cells"]:
+            if cell["inventory"] == "inventory_verified":
+                self.assertEqual(cell["operation"], "inventory_scan")
+                self.assertRegex(cell["evidenceCommit"], r"^[0-9a-f]{40}$")
+        snap_rows = [cell for cell in data["cells"] if cell["provider"] == "snap"]
+        self.assertEqual(len(snap_rows), 1)
+        self.assertEqual(snap_rows[0]["system"], "ubuntu")
+        self.assertEqual(snap_rows[0]["version"], "22.04.5")
         for name in ["linux-mint", "zorin-os", "cachyos", "manjaro"]:
             self.assertEqual(systems[name]["inventory"], "fixture_only")
         link = data["requirementTaskGateLinks"][0]

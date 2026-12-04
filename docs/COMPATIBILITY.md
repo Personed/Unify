@@ -26,9 +26,10 @@ O job verde qualifica somente o que o script executou. Uma distribuição identi
 
 | Capacidade | Evidência existente | Limite |
 | --- | --- | --- |
-| Snap | Parser JSON e associação por `pkgname` AppStream exato e único em fixtures. | Consulta a daemon Snap real ainda não comprovada; identidade não prova posse nem autoriza escrita. |
+| Snap | API snapd `/v2/snaps` no socket do sistema; em Ubuntu 22.04.5/snapd 2.76 o scan do Unify publicou 4 instalações, mesmo total da resposta real da API; fixtures preservam revisão/canal. | Inventário somente leitura; identidade não prova posse nem autoriza escrita. |
 | AppImage | Leitura passiva de cabeçalhos, fixtures e registro de descoberta de AppImage oficial. | Não monta nem executa arquivos; importação gerenciada, atualização e remoção ainda não validadas. |
 | Lançadores XDG | Fixtures de parser e vínculos exatos; registro histórico de 53 lançadores de sistema no host Debian, 11 vínculos AppStream e nenhum lançador de usuário. | `Exec` não é executado; descoberta e identidade não estabelecem posse de pacote ou capacidade de remoção. |
+| Zypper | Em `opensuse/leap:16.0` sem rede, `/usr/bin/zypper ... --installed-only` saiu 106 por repositório não renovado, mas emitiu 115 solvables instalados; o scan do Unify publicou 115. Comparação com RPM: 121 linhas menos 6 pseudopacotes `gpg-pubkey` = 115. | O resultado aceito com status 106 precisa ser completo antes de substituir o snapshot; falhas de parse continuam preservando o snapshot anterior. |
 | SQLite | Testes de snapshots, concorrência, interrupção e migração de identidade descritos em `VALIDATION.md`. | Integridade do inventário não comprova recuperação das transações dos gerenciadores. |
 | Pacote Unify no Link-OS | [Receita e relatório experimentais](https://github.com/Personed/Link-OS/blob/700c2130cb50c2fd8272983a82903339642649be/docs/UNIFY.md): pacote anterior e atual instalados/atualizados/removidos pelo pacman com preservação do banco. | Não são operações de aplicativos pelo Unify; não substituem build normal limpo, licença decidida ou validação na ISO. |
 

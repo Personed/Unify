@@ -658,7 +658,7 @@ fn scan(
             Source::new(ProviderId::Snap, Scope::System),
             ProviderAvailability::new(
                 AvailabilityState::ToolMissing,
-                "executável /usr/bin/snap ausente",
+                "socket /run/snapd.socket ausente",
             ),
         ));
     }

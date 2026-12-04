@@ -419,6 +419,36 @@
         "https://github.com/Personed/Unify/actions/runs/47329469568",
         "https://github.com/Personed/Unify/actions/runs/47329469669"
       ]
+    },
+    "UNI-011": {
+      "status": "passed",
+      "commit": "169f1707d16fbd40d8b7081d853142fe47487bc8",
+      "environment": "Ubuntu 22.04.5 LTS da VM descartável do agente com snapd 2.76 real e /run/snapd.socket; contêiner descartável opensuse/leap:16.0 com e sem rede; GitHub Actions nas cinco distribuições. Nenhuma operação de escrita/lifecycle executada.",
+      "commands": [
+        "snap list --help e snap version no host real",
+        "curl --unix-socket /run/snapd.socket http://localhost/v2/snaps",
+        "target/debug/unify --db <fixture> --json scan --appimage-dir <fixture>",
+        "docker run --rm --network none opensuse/leap:16.0 /usr/bin/zypper --no-color --no-abbrev --non-interactive --no-cd --no-refresh --xmlout search --details --type package --installed-only",
+        "scan do Unify como uid 65534 em opensuse/leap:16.0 --network none",
+        "comparação rpm -qa com XML Zypper",
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "git diff --check",
+        "GitHub Actions backend nas cinco distribuições e workflow de projeto"
+      ],
+      "summary": "A consulta Snap foi corrigida porque snap list --format=json não existe no Snap 2.76 real. O provider agora usa a API somente leitura /v2/snaps no socket /run/snapd.socket, com timeout, resposta limitada e parser HTTP chunked/envelope. Scan real no host publicou 4 instalações Snap, mesmo total da resposta da API. Em openSUSE Leap 16.0 sem rede, o comando Zypper saiu 106 por repositório não renovado, mas emitiu 115 solvables instalados; scan do Unify publicou 115. A comparação nativa confirmou 121 linhas rpm -qa menos 6 pseudopacotes gpg-pubkey = 115, sem pacotes reais ausentes. Matrix agora exige operation=inventory_scan e evidenceCommit de 40 hex nas linhas inventory_verified e registra ubuntu/22.04.5/x86_64/snap. Flatpak/tool ausente continua unavailable/unverified; nada disso habilita escrita.",
+      "validatedAt": "2026-12-04T12:19:53Z",
+      "reviewer": "Devin — revisão da correção snapd, comparação com gerenciadores reais, matriz e CI",
+      "reviewedAt": "2026-12-04T12:19:53Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/169f1707d16fbd40d8b7081d853142fe47487bc8",
+        "https://github.com/Personed/Unify/pull/63",
+        "https://github.com/Personed/Unify/actions/runs/47332547125",
+        "https://github.com/Personed/Unify/actions/runs/47332547297"
+      ]
     }
   },
   "gateEvidence": {
