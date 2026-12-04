@@ -143,6 +143,27 @@
         "https://github.com/Personed/Unify/actions/runs/47302720970",
         "https://github.com/Personed/Unify/actions/runs/47302720952"
       ]
+    },
+    "UNI-005": {
+      "status": "passed",
+      "commit": "6d8842f9ff0a61ebddc79486ad7e8ce86422afa0",
+      "environment": "Revisão de planejamento/rastreabilidade no Ubuntu 24.04 do agente e validação da automação em GitHub Actions. Nenhum teste de lifecycle ou nova execução de distribuição nesta entrega.",
+      "commands": [
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py check",
+        "git diff --check",
+        "GitHub Actions backend e validate no PR #52"
+      ],
+      "summary": "Matriz versionada fixa células por sistema/versão/arquitetura/provider/escopo e separa inventário verificado em contêiner, variantes apenas fixture-only e modelos não prometidos. O perfil Link-OS fica limitado a Arch x86_64 com Pacman, Flatpak usuário/sistema, AppImages gerenciadas, GUI e serviço real; v1 preserva 50 aplicações oficiais e artefatos Arch/DEB/RPM/portátil. Mudança de escopo exige decisão rastreável. Não aprova UG-10 nem lifecycle.",
+      "validatedAt": "2026-12-04T09:13:41Z",
+      "reviewer": "Devin — revisão da matriz, vínculos e testes de automação",
+      "reviewedAt": "2026-12-04T09:13:41Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/6d8842f9ff0a61ebddc79486ad7e8ce86422afa0",
+        "https://github.com/Personed/Unify/pull/52",
+        "https://github.com/Personed/Unify/actions/runs/47304037660",
+        "https://github.com/Personed/Unify/actions/runs/47304037864"
+      ]
     }
   },
   "gateEvidence": {

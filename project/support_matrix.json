@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "decisionDate": "2026-12-04",
+  "decision": "docs/DECISIONS.md#support-matrix-2026-12-04",
+  "states": [
+    "fixture_only",
+    "inventory_verified",
+    "unverified",
+    "unsupported_model"
+  ],
+  "profiles": {
+    "linkos": {
+      "architecture": [
+        "x86_64"
+      ],
+      "requiredCapabilities": [
+        "pacman_full_system_update",
+        "flatpak_user",
+        "flatpak_system",
+        "managed_appimage",
+        "gtk4_libadwaita",
+        "dbus_polkit_service"
+      ],
+      "artifactEvidence": [
+        "unify_commit",
+        "linkos_commit",
+        "iso_hash"
+      ]
+    },
+    "v1": {
+      "catalogMinimumOfficialApplications": 50,
+      "artifacts": [
+        "arch_package",
+        "deb",
+        "rpm",
+        "portable"
+      ],
+      "multidistribution": true
+    }
+  },
+  "cells": [
+    {
+      "system": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "provider": "apt",
+      "evidenceClass": "ci_container",
+      "inventory": "inventory_verified",
+      "lifecycle": "unverified",
+      "flatpak": "fixture_user_only",
+      "scope": "v1"
+    },
+    {
+      "system": "debian",
+      "version": "13",
+      "arch": "x86_64",
+      "provider": "apt",
+      "evidenceClass": "ci_container",
+      "inventory": "inventory_verified",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "v1"
+    },
+    {
+      "system": "fedora",
+      "version": "44",
+      "arch": "x86_64",
+      "provider": "dnf",
+      "evidenceClass": "ci_container",
+      "inventory": "inventory_verified",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "v1"
+    },
+    {
+      "system": "archlinux",
+      "version": "base",
+      "arch": "x86_64",
+      "provider": "pacman",
+      "evidenceClass": "ci_container",
+      "inventory": "inventory_verified",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "linkos,v1"
+    },
+    {
+      "system": "opensuse-leap",
+      "version": "16.0",
+      "arch": "x86_64",
+      "provider": "zypper",
+      "evidenceClass": "ci_container",
+      "inventory": "inventory_verified",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "v1"
+    },
+    {
+      "system": "linux-mint",
+      "version": "unspecified",
+      "arch": "x86_64",
+      "provider": "apt",
+      "evidenceClass": "fixture",
+      "inventory": "fixture_only",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "variant"
+    },
+    {
+      "system": "zorin-os",
+      "version": "unspecified",
+      "arch": "x86_64",
+      "provider": "apt",
+      "evidenceClass": "fixture",
+      "inventory": "fixture_only",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "variant"
+    },
+    {
+      "system": "cachyos",
+      "version": "unspecified",
+      "arch": "x86_64",
+      "provider": "pacman",
+      "evidenceClass": "fixture",
+      "inventory": "fixture_only",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "variant"
+    },
+    {
+      "system": "manjaro",
+      "version": "unspecified",
+      "arch": "x86_64",
+      "provider": "pacman",
+      "evidenceClass": "fixture",
+      "inventory": "fixture_only",
+      "lifecycle": "unverified",
+      "flatpak": "unverified",
+      "scope": "variant"
+    },
+    {
+      "system": "fedora-atomic",
+      "version": "unspecified",
+      "arch": "x86_64",
+      "provider": "rpm-ostree",
+      "evidenceClass": "none",
+      "inventory": "unsupported_model",
+      "lifecycle": "unsupported_model",
+      "flatpak": "unverified",
+      "scope": "explicitly_not_promised"
+    }
+  ],
+  "requirementTaskGateLinks": [
+    {
+      "requirement": "UR-005",
+      "tasks": [
+        "UNI-005",
+        "UNI-011",
+        "UNI-012",
+        "UNI-037"
+      ],
+      "gates": [
+        "UG-10"
+      ]
+    }
+  ],
+  "changePolicy": "Scope changes require a dated tracked decision in docs/DECISIONS.md plus a matrix update; absence of tests never implies support."
+}

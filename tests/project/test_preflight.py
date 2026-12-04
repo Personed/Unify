@@ -25,5 +25,20 @@ class PreflightDefinitionTests(unittest.TestCase):
         for item in data["inventoryContainers"]:
             self.assertIn(f"image: {item['image']}", workflow)
 
+    def test_support_matrix_is_versioned_and_traceable(self):
+        data = json.loads((ROOT / "project/support_matrix.json").read_text())
+        self.assertEqual(data["schemaVersion"], 1)
+        self.assertEqual(data["profiles"]["v1"]["catalogMinimumOfficialApplications"], 50)
+        self.assertIn("x86_64", data["profiles"]["linkos"]["architecture"])
+        self.assertIn("managed_appimage", data["profiles"]["linkos"]["requiredCapabilities"])
+        systems = {cell["system"]: cell for cell in data["cells"]}
+        for name in ["ubuntu", "debian", "fedora", "archlinux", "opensuse-leap"]:
+            self.assertEqual(systems[name]["evidenceClass"], "ci_container")
+        for name in ["linux-mint", "zorin-os", "cachyos", "manjaro"]:
+            self.assertEqual(systems[name]["inventory"], "fixture_only")
+        link = data["requirementTaskGateLinks"][0]
+        self.assertEqual(link["requirement"], "UR-005")
+        self.assertIn("UG-10", link["gates"])
+
 if __name__ == "__main__":
     unittest.main()
