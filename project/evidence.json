@@ -120,6 +120,29 @@
         "https://github.com/Personed/Unify/actions/runs/47301442787",
         "https://github.com/Personed/Unify/actions/runs/47301442720"
       ]
+    },
+    "UNI-004": {
+      "status": "passed",
+      "commit": "6b3cdcdb9c88482e75e553462fb1b559b057be03",
+      "environment": "Ubuntu 24.04 do agente e GitHub Actions em contêineres descartáveis ubuntu:24.04, debian:13-slim, fedora:44, archlinux:base e opensuse/leap:16.0. Apenas diagnóstico/preparação e consultas de leitura; nenhum PC principal, produção ou lifecycle mutável.",
+      "commands": [
+        "python3 ci/preflight.py --distro ubuntu --network-probe --json-out /tmp/uni004-preflight-local.json",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py check",
+        "bash -n ci/container.sh ci/smoke.sh",
+        "python3 -m py_compile ci/preflight.py",
+        "GitHub Actions backend: preflight, cargo test --locked --workspace e ci/smoke.sh nas cinco distribuições"
+      ],
+      "summary": "Preflight reproduzível registra imagem/modo, ferramentas/versões, espaço, capacidades e probe de rede em JSON. HTTP 403 é classificado como bloqueio de proxy/mirror com orientação de respeitar a política; ferramentas ausentes, pouco espaço e fase production são bloqueios. A matriz de contêineres e a política desenvolvimento-somente estão declaradas e testadas; CI executou preflight antes do toolchain em cinco distribuições. Nenhum ambiente systemd/D-Bus/Polkit foi declarado capaz; imagens usam tags, não digests.",
+      "validatedAt": "2026-12-04T09:04:51Z",
+      "reviewer": "Devin — revisão da implementação, do preflight local e da matriz de CI",
+      "reviewedAt": "2026-12-04T09:04:51Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/6b3cdcdb9c88482e75e553462fb1b559b057be03",
+        "https://github.com/Personed/Unify/pull/51",
+        "https://github.com/Personed/Unify/actions/runs/47302720970",
+        "https://github.com/Personed/Unify/actions/runs/47302720952"
+      ]
     }
   },
   "gateEvidence": {
