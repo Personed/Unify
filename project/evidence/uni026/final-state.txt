@@ -1,0 +1,8 @@
+-rw-r--r-- 1 ubuntu ubuntu    320 Dec  4 18:12 /home/ubuntu/.local/share/applications/unify-appimage-fcd91ad440152fa6.desktop
+-rwxr-xr-x 1 ubuntu ubuntu 900248 Dec  4 18:12 /home/ubuntu/.local/share/unify/appimages/fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76/artifact.AppImage
+-rw------- 1 ubuntu ubuntu    483 Dec  4 18:12 /home/ubuntu/.local/share/unify/appimages/fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76/ownership.json
+fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76  fixture.AppImage
+fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76  /home/ubuntu/.local/share/unify/appimages/fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76/artifact.AppImage
+755 ubuntu ubuntu /home/ubuntu/.local/share/unify/appimages/fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76/artifact.AppImage
+644 ubuntu ubuntu /home/ubuntu/.local/share/applications/unify-appimage-fcd91ad440152fa6.desktop
+no-execution-marker=yes

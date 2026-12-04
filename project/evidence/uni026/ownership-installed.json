@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "digest": "fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76",
+  "origin_hex": "2f746d702f666978747572652e417070496d616765",
+  "architecture": "x86_64",
+  "owner_uid": 1000,
+  "artifact": "/home/ubuntu/.local/share/unify/appimages/fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76/artifact.AppImage",
+  "launcher": "/home/ubuntu/.local/share/applications/unify-appimage-fcd91ad440152fa6.desktop",
+  "imported_at": 1796407940
+}

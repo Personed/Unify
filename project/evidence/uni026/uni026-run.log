@@ -1,0 +1,36 @@
+== ambiente ==
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION="24.04.5 LTS (Noble Numbat)"
+x86_64
+active
+PrivateTmp=no
+fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76  fixture.AppImage
+digest=fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76
+== descoberta passiva sem execução ==
+discovery-appimage-count=1
+discovery-marker=absent
+== importação normal ==
+status:SuccessConfirmed:install-wait.json
+ownership-valid=yes
+install-checks=artifact-digest executable-mode ownership launcher source-preserved no-execution
+== symlink recusado no planejamento ==
+symlink-planning=rejected
+Error: abrir AppImage /tmp/link-fixture.AppImage
+
+Caused by:
+== substituição após planejamento ==
+status:Failed:replaced-wait.json
+replacement=no-managed-install
+== caminho com bytes não UTF-8 ==
+nonutf8-plan-created=yes
+status:SuccessConfirmed:nonutf8-wait.json
+nonutf8-origin-preserved=yes
+== remoção bloqueada preserva conteúdo extra ==
+status:Failed:remove-blocked-wait.json
+blocked-remove=preserved-extra-and-managed-files
+== remoção final só remove posse comprovada ==
+status:SuccessConfirmed:remove-wait.json
+nonutf8-source-preserved=yes
+remove-checks=managed-and-owned-launcher-removed source-and-discovered-preserved no-execution
+== journal resumido ==
+Error: in prepare, database is locked (5)

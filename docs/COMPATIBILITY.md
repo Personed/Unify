@@ -36,7 +36,7 @@ Nos dois ambientes, a remoção omitiu `--delete-data`. A busca é listagem/filt
 
 ## Lifecycle AppImage gerenciada validado em UNI-026
 
-A validação desta fatia usa uma VM QEMU/KVM descartável Ubuntu 24.04.5 x86_64 com systemd, D-Bus e Polkit reais. O artifact de teste é um ELF executável x86_64 estaticamente ligado, marcado como AppImage tipo 2 e instrumentado para criar `/tmp/unify-appimage-executed` caso seja executado; nenhum fluxo do Unify executou esse arquivo e o marcador permaneceu ausente. Artefatos ficam em `project/evidence/uni026/`.
+A referência desta atualização é o commit [`b9ab78155a7dc369329f61b29a27888f7034c264`](https://github.com/Personed/Unify/commit/b9ab78155a7dc369329f61b29a27888f7034c264). A validação desta fatia usa uma VM QEMU/KVM descartável Ubuntu 24.04.5 x86_64 com systemd, D-Bus e Polkit reais. O artifact de teste é um ELF executável x86_64 estaticamente ligado, marcado como AppImage tipo 2 e instrumentado para criar `/tmp/unify-appimage-executed` caso seja executado; nenhum fluxo do Unify executou esse arquivo e o marcador permaneceu ausente. Artefatos ficam em `project/evidence/uni026/`.
 
 | Fluxo | Resultado observado |
 | --- | --- |
