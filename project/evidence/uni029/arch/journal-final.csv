@@ -1,0 +1,7 @@
+operation_id,provider,scope,action,status,phase,target_key,outcome_detail
+op-ef46a9849bcf7c44,pacman,system,install,cancelled,completed,pacman:system:sl,
+op-6b555d62ff579ea3,pacman,system,install,success_confirmed,completed,pacman:system:sl,confirmado por nova consulta do provider
+op-ddf434cc1359b87a,pacman,system,remove,success_confirmed,completed,pacman:system:sl,confirmado por nova consulta do provider
+op-8d8c77105ee1b030,pacman,system,remove,success_confirmed,completed,pacman:system:sl,confirmado por nova consulta do provider
+op-88cf9f6a757ab940,pacman,system,update,success_confirmed,completed,pacman:system:libcap-ng,confirmado por nova consulta do provider
+op-a2112def01c573f5,pacman,system,update,success_confirmed,completed,pacman:system:arch-base-system,confirmado por nova consulta do provider

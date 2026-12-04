@@ -1,0 +1,20 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "catalog",
+  "status": "ok",
+  "data": {
+    "provider": "flatpak",
+    "remote": "unify-e2e",
+    "results": [
+      {
+        "reference": "app/org.example.UnifyFlatpakFixture/x86_64/stable"
+      }
+    ],
+    "scope": "system",
+    "term": "fixture"
+  },
+  "errors": []
+}

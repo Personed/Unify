@@ -1,0 +1,58 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "update",
+      "confidence": "provider_reported",
+      "created_at": 1796419346,
+      "effects": [
+        {
+          "description": "Update core libcap-ng",
+          "kind": "pacman_package",
+          "reversible": false
+        },
+        {
+          "description": "glibc",
+          "kind": "pacman_dependency",
+          "reversible": false
+        },
+        {
+          "description": "Pacman exige consistência da base completa; atualização parcial após sincronização não é fluxo suportado",
+          "kind": "pacman_system_consistency",
+          "reversible": false
+        },
+        {
+          "description": "a execução usa transação completa equivalente a pacman -Syu; o alvo é verificado dentro desse alcance",
+          "kind": "pacman_full_system_upgrade",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "0db7c33f8e840a37",
+      "expires_at": 1796420246,
+      "from_version": "0.9.6-1",
+      "id": "plan-f23d3f0312bf0ef2",
+      "preconditions": [],
+      "schema_version": 1,
+      "state_fingerprint": "1f4e38d3d0e9c2cb",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "libcap-ng",
+        "native_id": "libcap-ng",
+        "origin": "core",
+        "path": null,
+        "source": {
+          "provider": "pacman",
+          "scope": "system"
+        },
+        "version": "0.9.6-1"
+      },
+      "to_version": "1.0-1"
+    }
+  },
+  "errors": []
+}

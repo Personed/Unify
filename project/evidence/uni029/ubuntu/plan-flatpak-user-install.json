@@ -1,0 +1,59 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796419499,
+      "effects": [
+        {
+          "description": "Install app/org.example.UnifyFlatpakFixture/x86_64/stable no escopo user",
+          "kind": "flatpak_install",
+          "reversible": false
+        },
+        {
+          "description": "Flatpak resolve/instala runtime exigido: org.freedesktop.Platform/x86_64/25.08",
+          "kind": "flatpak_runtime_dependency",
+          "reversible": false
+        },
+        {
+          "description": "[Context] shared=network;; [Context] sockets=wayland;",
+          "kind": "flatpak_permissions",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "1c1ae9a10e921ec3",
+      "expires_at": 1796420399,
+      "from_version": null,
+      "id": "plan-77486feb1d747294",
+      "preconditions": [
+        {
+          "description": "remote e instalação Flatpak são consultados novamente antes do despacho",
+          "kind": "flatpak_remote_exists"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "00b4d36a5f3f72da",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "app/org.example.UnifyFlatpakFixture/x86_64/stable",
+        "native_id": "org.example.UnifyFlatpakFixture",
+        "origin": "unify-e2e",
+        "owner_uid": 1000,
+        "path": null,
+        "source": {
+          "provider": "flatpak",
+          "scope": "user"
+        },
+        "version": null
+      },
+      "to_version": "793dd3f55e71f2003c7c1885cf1ffdb3509e69328297ae644a1a781ad91a998e"
+    }
+  },
+  "errors": []
+}

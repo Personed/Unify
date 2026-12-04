@@ -1,0 +1,53 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "remove",
+      "confidence": "provider_reported",
+      "created_at": 1796419352,
+      "effects": [
+        {
+          "description": "Remove sl",
+          "kind": "pacman_package",
+          "reversible": false
+        },
+        {
+          "description": "dados pessoais fora da base de pacotes são preservados por padrão",
+          "kind": "pacman_user_data",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "83681a9e7c6c284b",
+      "expires_at": 1796420252,
+      "from_version": "5.05-6",
+      "id": "plan-693f6ef2ed28173d",
+      "preconditions": [
+        {
+          "description": "sl 5.05-6 permanece instalado",
+          "kind": "exact_installed_version"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "c651e12fd8216ef7",
+      "target": {
+        "architecture": null,
+        "locator": "sl",
+        "native_id": "sl",
+        "origin": null,
+        "path": null,
+        "source": {
+          "provider": "pacman",
+          "scope": "system"
+        },
+        "version": "5.05-6"
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}

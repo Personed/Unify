@@ -1,0 +1,61 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "remove",
+      "confidence": "provider_reported",
+      "created_at": 1796419522,
+      "effects": [
+        {
+          "description": "Remover artifact e ownership gerenciados do digest e771c319f7e3f65e943264cce96d3b2dad4b997f03addf42079eec63ec50fed9",
+          "kind": "appimage_remove_managed",
+          "reversible": false
+        },
+        {
+          "description": "Remover somente launcher comprovadamente pertencente à instalação",
+          "kind": "appimage_remove_owned_launcher",
+          "reversible": false
+        },
+        {
+          "description": "Preservar dados pessoais, origem importada e arquivos não gerenciados",
+          "kind": "appimage_user_data_preserved",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "2f3c73dbbd1688e1",
+      "expires_at": 1796419822,
+      "from_version": "e771c319f7e3f65e943264cce96d3b2dad4b997f03addf42079eec63ec50fed9",
+      "id": "plan-9e52a410a590ae9a",
+      "preconditions": [
+        {
+          "description": "ownership/digest/launcher são verificados antes de remover",
+          "kind": "appimage_ownership"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "73daa3a2d40c9a15",
+      "target": {
+        "architecture": "x86_64",
+        "desktop_entry_id": "unify-appimage-b3fedc323e75eaf6.desktop",
+        "locator": "managed/e771c319f7e3f65e943264cce96d3b2dad4b997f03addf42079eec63ec50fed9",
+        "native_id": "e771c319f7e3f65e943264cce96d3b2dad4b997f03addf42079eec63ec50fed9",
+        "origin": "filehex:2f686f6d652f7562756e74752f756e693032392d6e65772e417070496d616765",
+        "owner_uid": 1000,
+        "path": null,
+        "revision": "e771c319f7e3f65e943264cce96d3b2dad4b997f03addf42079eec63ec50fed9",
+        "source": {
+          "provider": "appimage",
+          "scope": "user"
+        },
+        "version": null
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,9 @@
+submit-appimage-install.json ok op-eeb25229d847f852 SuccessConfirmed Completed
+submit-appimage-remove.json ok op-5911e89a6927a745 SuccessConfirmed Completed
+submit-appimage-update.json ok op-05936c8a1315a156 SuccessConfirmed Completed
+submit-flatpak-system-install.json ok op-910afab3ef655ac2 SuccessConfirmed Completed
+submit-flatpak-system-remove.json ok op-cfce76b4b4312bbc SuccessConfirmed Completed
+submit-flatpak-system-update.json ok op-23c4810b1b25ca89 SuccessConfirmed Completed
+submit-flatpak-user-install.json ok op-0acd4db8b25ca7c4 SuccessConfirmed Completed
+submit-flatpak-user-remove.json ok op-5f81f730cd3c0d3c SuccessConfirmed Completed
+submit-flatpak-user-update.json ok op-c020d3b7f7846e6d SuccessConfirmed Completed

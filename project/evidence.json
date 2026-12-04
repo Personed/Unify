@@ -630,6 +630,32 @@
         "https://github.com/Personed/Unify/commit/4c4251986e0ae5c230ee6d3bd5b87e4bc4641d05",
         "https://github.com/Personed/Unify/pull/71"
       ]
+    },
+    "UNI-029": {
+      "status": "passed",
+      "commit": "b3160ac33d6739ab0196ee46c4fe69200f8234b8",
+      "environment": "VMs QEMU/KVM descartáveis Arch x86_64 e Ubuntu 24.04 x86_64 com systemd, D-Bus, Polkit e backends nativos reais. CLI uid 1000 sem elevação; mutações somente via dev.unify.Manager1. Testes locais adicionais na VM Ubuntu do agente.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "E2E CLI em Arch: catalog/plan/submit/operation para Pacman install, update libcap-ng, update-system, remove e cancelamento com lock externo",
+        "E2E CLI em Ubuntu 24.04: catalog/plan/submit/operation para Flatpak user/system install/update/remove e AppImage user install/update/remove"
+      ],
+      "summary": "CLI de gerenciamento implementada sobre os contratos IPC validados: catálogo Pacman/Flatpak, planos explícitos Pacman/Flatpak/AppImage, submissão confirmada, acompanhamento/reconexão e cancelamento. Envelope JSON v1 e documentação ampliados de forma aditiva. Modo não interativo sem confirmação, plano expirado e provider sem execução validada falham antes do IPC em testes. E2E real passou em Arch e Ubuntu 24.04; 14 operações mutáveis terminaram success_confirmed e uma operação Pacman foi cancelada antes do provider sem remover lock externo. Não há bypass de serviço/autorização nem suporte novo para outros providers.",
+      "validatedAt": "2026-12-04T21:35:00Z",
+      "reviewer": "Devin — implementação, testes de contrato e evidência E2E em VMs descartáveis",
+      "reviewedAt": "2026-12-04T21:35:00Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/b3160ac33d6739ab0196ee46c4fe69200f8234b8",
+        "https://github.com/Personed/Unify/pull/72",
+        "https://github.com/Personed/Unify/blob/b3160ac33d6739ab0196ee46c4fe69200f8234b8/project/evidence/uni029/README.md",
+        "https://github.com/Personed/Unify/blob/b3160ac33d6739ab0196ee46c4fe69200f8234b8/docs/CLI_MANAGEMENT.md"
+      ]
     }
   },
   "gateEvidence": {

@@ -584,3 +584,148 @@ fn watch_sigint_cancels_and_reports_final_counters() {
     assert_eq!(report["data"]["cancelled"], true);
     assert!(report["data"]["observations"].as_u64().unwrap() >= 1);
 }
+
+fn write_appimage_fixture(path: &std::path::Path) {
+    let mut bytes = vec![0u8; 64];
+    bytes[..4].copy_from_slice(b"\x7fELF");
+    bytes[4] = 2;
+    bytes[5] = 1;
+    bytes[6] = 1;
+    bytes[8..10].copy_from_slice(b"AI");
+    bytes[10] = 2;
+    bytes[18..20].copy_from_slice(&62u16.to_le_bytes());
+    fs::write(path, bytes).unwrap();
+}
+
+#[test]
+fn management_commands_are_discoverable_in_help() {
+    let temp = tempfile::tempdir().unwrap();
+    let output = isolated_unify(&temp).arg("--help").output().unwrap();
+    assert!(output.status.success());
+    let text = String::from_utf8(output.stdout).unwrap();
+    for command in ["catalog", "plan", "submit", "operation"] {
+        assert!(text.contains(command), "missing command {command}");
+    }
+}
+
+#[test]
+fn appimage_plan_json_is_explicit_and_contract_shaped() {
+    let temp = tempfile::tempdir().unwrap();
+    let image = temp.path().join("Managed.AppImage");
+    write_appimage_fixture(&image);
+    let output = isolated_unify(&temp)
+        .arg("--json")
+        .args(["plan", "appimage", "install"])
+        .arg(&image)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let envelope: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_matches_json_contract(&envelope);
+    assert_eq!(envelope["command"], "plan");
+    let plan = &envelope["data"]["plan"];
+    assert_eq!(plan["target"]["source"]["provider"], "appimage");
+    assert_eq!(plan["target"]["source"]["scope"], "user");
+    assert_eq!(plan["action"], "install");
+    assert_eq!(plan["target"]["native_id"].as_str().unwrap().len(), 64);
+    assert!(plan["target"]["owner_uid"].is_number());
+    assert!(plan["target"]["locator"]
+        .as_str()
+        .unwrap()
+        .starts_with("managed/"));
+    assert!(plan["target"]["origin"]
+        .as_str()
+        .unwrap()
+        .starts_with("filehex:"));
+}
+
+#[test]
+fn noninteractive_submit_requires_confirmation_before_contact_with_service() {
+    let temp = tempfile::tempdir().unwrap();
+    let image = temp.path().join("Managed.AppImage");
+    write_appimage_fixture(&image);
+    let plan_output = isolated_unify(&temp)
+        .arg("--json")
+        .args(["plan", "appimage", "install"])
+        .arg(&image)
+        .output()
+        .unwrap();
+    assert!(plan_output.status.success());
+    let plan_file = temp.path().join("plan.json");
+    fs::write(&plan_file, &plan_output.stdout).unwrap();
+
+    let output = isolated_unify(&temp)
+        .arg("--json")
+        .arg("submit")
+        .arg(&plan_file)
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    let envelope: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_matches_json_contract(&envelope);
+    assert_eq!(envelope["status"], "failed");
+    assert_eq!(envelope["errors"][0]["code"], "invalid_usage");
+    assert!(envelope["errors"][0]["message"]
+        .as_str()
+        .unwrap()
+        .contains("--yes"));
+}
+
+#[test]
+fn expired_or_unsupported_plans_fail_before_service_submission() {
+    let temp = tempfile::tempdir().unwrap();
+    let image = temp.path().join("Managed.AppImage");
+    write_appimage_fixture(&image);
+    let plan_output = isolated_unify(&temp)
+        .arg("--json")
+        .args(["plan", "appimage", "install"])
+        .arg(&image)
+        .output()
+        .unwrap();
+    assert!(plan_output.status.success());
+    let mut envelope: serde_json::Value = serde_json::from_slice(&plan_output.stdout).unwrap();
+    envelope["data"]["plan"]["expires_at"] = serde_json::json!(1);
+    let expired_file = temp.path().join("expired.json");
+    fs::write(&expired_file, serde_json::to_vec(&envelope).unwrap()).unwrap();
+    let expired = isolated_unify(&temp)
+        .arg("--json")
+        .arg("submit")
+        .arg(&expired_file)
+        .arg("--yes")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(expired.status.code(), Some(2));
+    let expired_json: serde_json::Value = serde_json::from_slice(&expired.stdout).unwrap();
+    assert_eq!(expired_json["errors"][0]["code"], "invalid_usage");
+    assert!(expired_json["errors"][0]["message"]
+        .as_str()
+        .unwrap()
+        .contains("expirado"));
+
+    let mut unsupported = envelope.clone();
+    unsupported["data"]["plan"]["expires_at"] = serde_json::json!(4_000_000_000u64);
+    unsupported["data"]["plan"]["target"]["source"]["provider"] = serde_json::json!("apt");
+    let unsupported_file = temp.path().join("unsupported.json");
+    fs::write(&unsupported_file, serde_json::to_vec(&unsupported).unwrap()).unwrap();
+    let output = isolated_unify(&temp)
+        .arg("--json")
+        .arg("submit")
+        .arg(&unsupported_file)
+        .arg("--yes")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(json["errors"][0]["code"], "invalid_usage");
+    assert!(json["errors"][0]["message"]
+        .as_str()
+        .unwrap()
+        .contains("não possui execução CLI validada"));
+}

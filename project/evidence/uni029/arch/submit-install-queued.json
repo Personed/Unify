@@ -1,0 +1,19 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "ok",
+  "data": {
+    "operation": null,
+    "progress": [],
+    "submission": {
+      "caller": ":1.2294",
+      "duplicate": false,
+      "operation_id": "op-ef46a9849bcf7c44",
+      "schema_version": 1
+    }
+  },
+  "errors": []
+}

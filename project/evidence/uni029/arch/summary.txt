@@ -1,0 +1,7 @@
+submit-install-queued.json ok op-ef46a9849bcf7c44 None None
+submit-install.json ok op-6b555d62ff579ea3 SuccessConfirmed Completed
+submit-remove-final.json ok op-ddf434cc1359b87a SuccessConfirmed Completed
+submit-remove-initial.json ok op-8d8c77105ee1b030 SuccessConfirmed Completed
+submit-update-libcap-ng.json ok op-88cf9f6a757ab940 SuccessConfirmed Completed
+submit-update-system.json ok op-a2112def01c573f5 SuccessConfirmed Completed
+cancel {'operation_id': 'op-ef46a9849bcf7c44', 'outcome': 'cancelled', 'schema_version': 1}

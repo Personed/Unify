@@ -1,0 +1,59 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "update",
+      "confidence": "provider_reported",
+      "created_at": 1796419514,
+      "effects": [
+        {
+          "description": "Update app/org.example.UnifyFlatpakFixture/x86_64/stable no escopo system",
+          "kind": "flatpak_update",
+          "reversible": false
+        },
+        {
+          "description": "Flatpak resolve/instala runtime exigido: org.freedesktop.Platform/x86_64/25.08",
+          "kind": "flatpak_runtime_dependency",
+          "reversible": false
+        },
+        {
+          "description": "+ [Context] filesystems=home;",
+          "kind": "flatpak_permission_change",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "efae89d3fb08d17c",
+      "expires_at": 1796420414,
+      "from_version": "793dd3f55e71f2003c7c1885cf1ffdb3509e69328297ae644a1a781ad91a998e",
+      "id": "plan-aa91d4ce8dcb4448",
+      "preconditions": [
+        {
+          "description": "remote e instalação Flatpak são consultados novamente antes do despacho",
+          "kind": "flatpak_remote_exists"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "b30b5994891c7083",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "app/org.example.UnifyFlatpakFixture/x86_64/stable",
+        "native_id": "org.example.UnifyFlatpakFixture",
+        "origin": "unify-e2e",
+        "path": null,
+        "revision": "793dd3f55e71f2003c7c1885cf1ffdb3509e69328297ae644a1a781ad91a998e",
+        "source": {
+          "provider": "flatpak",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": "b3d993d08383a166dc0373fa68e3fa13310b3b97d743ba822e2ac9cd464e77cf"
+    }
+  },
+  "errors": []
+}

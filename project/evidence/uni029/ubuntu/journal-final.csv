@@ -1,0 +1,10 @@
+operation_id,provider,scope,action,status,phase,target_key,outcome_detail
+op-eeb25229d847f852,appimage,user,install,success_confirmed,completed,appimage:user:managed/b3fedc323e75eaf62fbb60e31e126fc4598337f17c6c14ecc9f7737325fc2f5e#uid=1000,confirmado por nova consulta do provider
+op-5911e89a6927a745,appimage,user,remove,success_confirmed,completed,appimage:user:managed/e771c319f7e3f65e943264cce96d3b2dad4b997f03addf42079eec63ec50fed9#uid=1000,confirmado por nova consulta do provider
+op-05936c8a1315a156,appimage,user,update,success_confirmed,completed,appimage:user:managed/b3fedc323e75eaf62fbb60e31e126fc4598337f17c6c14ecc9f7737325fc2f5e#uid=1000,confirmado por nova consulta do provider
+op-910afab3ef655ac2,flatpak,system,install,success_confirmed,completed,flatpak:system:app/org.example.UnifyFlatpakFixture/x86_64/stable,confirmado por nova consulta do provider
+op-cfce76b4b4312bbc,flatpak,system,remove,success_confirmed,completed,flatpak:system:app/org.example.UnifyFlatpakFixture/x86_64/stable,confirmado por nova consulta do provider
+op-23c4810b1b25ca89,flatpak,system,update,success_confirmed,completed,flatpak:system:app/org.example.UnifyFlatpakFixture/x86_64/stable,confirmado por nova consulta do provider
+op-0acd4db8b25ca7c4,flatpak,user,install,success_confirmed,completed,flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000,confirmado por nova consulta do provider
+op-5f81f730cd3c0d3c,flatpak,user,remove,success_confirmed,completed,flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000,confirmado por nova consulta do provider
+op-c020d3b7f7846e6d,flatpak,user,update,success_confirmed,completed,flatpak:user:app/org.example.UnifyFlatpakFixture/x86_64/stable#uid=1000,confirmado por nova consulta do provider

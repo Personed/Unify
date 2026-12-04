@@ -1,0 +1,64 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796419521,
+      "effects": [
+        {
+          "description": "Importar cópia byte a byte SHA-256 b3fedc323e75eaf62fbb60e31e126fc4598337f17c6c14ecc9f7737325fc2f5e sem executar o arquivo",
+          "kind": "appimage_import",
+          "reversible": false
+        },
+        {
+          "description": "Criar somente launcher marcado como pertencente à instalação gerenciada",
+          "kind": "appimage_owned_launcher",
+          "reversible": false
+        },
+        {
+          "description": "Preservar o arquivo de origem e todos os dados pessoais",
+          "kind": "appimage_source_preserved",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "b37a3368c0f81a1f",
+      "expires_at": 1796419821,
+      "from_version": null,
+      "id": "plan-f3e753181e5418c3",
+      "preconditions": [
+        {
+          "description": "Origem revalidada com SHA-256 b3fedc323e75eaf62fbb60e31e126fc4598337f17c6c14ecc9f7737325fc2f5e antes e durante a importação",
+          "kind": "appimage_digest"
+        },
+        {
+          "description": "Nenhuma execução da AppImage ocorre na descoberta, importação ou verificação",
+          "kind": "appimage_no_execute"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "2915d0badc91b07a",
+      "target": {
+        "architecture": "x86_64",
+        "desktop_entry_id": "unify-appimage-b3fedc323e75eaf6.desktop",
+        "locator": "managed/b3fedc323e75eaf62fbb60e31e126fc4598337f17c6c14ecc9f7737325fc2f5e",
+        "native_id": "b3fedc323e75eaf62fbb60e31e126fc4598337f17c6c14ecc9f7737325fc2f5e",
+        "origin": "filehex:2f686f6d652f7562756e74752f756e693032392d6f6c642e417070496d616765",
+        "owner_uid": 1000,
+        "path": null,
+        "source": {
+          "provider": "appimage",
+          "scope": "user"
+        },
+        "version": null
+      },
+      "to_version": "b3fedc323e75eaf62fbb60e31e126fc4598337f17c6c14ecc9f7737325fc2f5e"
+    }
+  },
+  "errors": []
+}

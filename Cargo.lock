@@ -1725,10 +1725,13 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "tokio",
  "unify-core",
  "unify-inventory",
+ "unify-ipc",
  "unify-providers",
  "yaml_serde",
+ "zbus",
 ]
 
 [[package]]

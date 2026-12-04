@@ -24,6 +24,9 @@ yaml_serde.workspace = true
 unify-core.workspace = true
 unify-providers.workspace = true
 unify-inventory.workspace = true
+unify-ipc.workspace = true
+zbus.workspace = true
+tokio.workspace = true
 ctrlc.workspace = true
 
 [dev-dependencies]

@@ -1,0 +1,2303 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "catalog",
+  "status": "ok",
+  "data": {
+    "provider": "pacman",
+    "remote": null,
+    "results": [
+      {
+        "installed": true,
+        "name": "brotli",
+        "repository": "core",
+        "version": "1.2.1-1"
+      },
+      {
+        "installed": false,
+        "name": "brotli-testdata",
+        "repository": "core",
+        "version": "1.2.1-1"
+      },
+      {
+        "installed": true,
+        "name": "libevent",
+        "repository": "core",
+        "version": "2.1.13-3"
+      },
+      {
+        "installed": false,
+        "name": "libisl",
+        "repository": "core",
+        "version": "0.28-1"
+      },
+      {
+        "installed": true,
+        "name": "libngtcp2",
+        "repository": "core",
+        "version": "1.26.0-2"
+      },
+      {
+        "installed": true,
+        "name": "libnsl",
+        "repository": "core",
+        "version": "2.0.1-2"
+      },
+      {
+        "installed": true,
+        "name": "libpsl",
+        "repository": "core",
+        "version": "0.21.5-2"
+      },
+      {
+        "installed": true,
+        "name": "libsasl",
+        "repository": "core",
+        "version": "2.1.28-6"
+      },
+      {
+        "installed": true,
+        "name": "lzo",
+        "repository": "core",
+        "version": "2.10-5"
+      },
+      {
+        "installed": false,
+        "name": "openssl",
+        "repository": "core",
+        "version": "4.1.1-1"
+      },
+      {
+        "installed": false,
+        "name": "openssl-3",
+        "repository": "core",
+        "version": "3.5.10-1"
+      },
+      {
+        "installed": false,
+        "name": "perl",
+        "repository": "core",
+        "version": "5.44.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-brotli",
+        "repository": "core",
+        "version": "1.2.1-1"
+      },
+      {
+        "installed": false,
+        "name": "syslinux",
+        "repository": "core",
+        "version": "6.04.pre3.r3.g05ac953c-5"
+      },
+      {
+        "installed": false,
+        "name": "acpica",
+        "repository": "extra",
+        "version": "20251212-1"
+      },
+      {
+        "installed": false,
+        "name": "aisleriot",
+        "repository": "extra",
+        "version": "3.22.35-2"
+      },
+      {
+        "installed": false,
+        "name": "angle-grinder",
+        "repository": "extra",
+        "version": "0.19.6-3"
+      },
+      {
+        "installed": false,
+        "name": "antlr4",
+        "repository": "extra",
+        "version": "4.13.2-2"
+      },
+      {
+        "installed": false,
+        "name": "arduino-fwuploader",
+        "repository": "extra",
+        "version": "2.4.1-3"
+      },
+      {
+        "installed": false,
+        "name": "atomicparsley",
+        "repository": "extra",
+        "version": "20240608.083822.1ed9031-1"
+      },
+      {
+        "installed": false,
+        "name": "audiocd-kio",
+        "repository": "extra",
+        "version": "26.08.3-1"
+      },
+      {
+        "installed": false,
+        "name": "aws-crt-cpp",
+        "repository": "extra",
+        "version": "0.43.8-1"
+      },
+      {
+        "installed": false,
+        "name": "bearssl",
+        "repository": "extra",
+        "version": "0.6-6"
+      },
+      {
+        "installed": false,
+        "name": "bslizr",
+        "repository": "extra",
+        "version": "1.2.16-4"
+      },
+      {
+        "installed": false,
+        "name": "cargo-ndk",
+        "repository": "extra",
+        "version": "4.1.2-2"
+      },
+      {
+        "installed": false,
+        "name": "cfssl",
+        "repository": "extra",
+        "version": "1.6.5-2"
+      },
+      {
+        "installed": false,
+        "name": "cinnamon-translations",
+        "repository": "extra",
+        "version": "6.8.2-1"
+      },
+      {
+        "installed": false,
+        "name": "coin-or-asl",
+        "repository": "extra",
+        "version": "2.1.1-1"
+      },
+      {
+        "installed": false,
+        "name": "crow-translate",
+        "repository": "extra",
+        "version": "4.1.0-2"
+      },
+      {
+        "installed": false,
+        "name": "curtail",
+        "repository": "extra",
+        "version": "1.17.0-1"
+      },
+      {
+        "installed": false,
+        "name": "cyrus-sasl",
+        "repository": "extra",
+        "version": "2.1.28-5"
+      },
+      {
+        "installed": false,
+        "name": "cyrus-sasl-gssapi",
+        "repository": "extra",
+        "version": "2.1.28-5"
+      },
+      {
+        "installed": false,
+        "name": "cyrus-sasl-ldap",
+        "repository": "extra",
+        "version": "2.1.28-5"
+      },
+      {
+        "installed": false,
+        "name": "cyrus-sasl-sql",
+        "repository": "extra",
+        "version": "2.1.28-5"
+      },
+      {
+        "installed": false,
+        "name": "dialect",
+        "repository": "extra",
+        "version": "2.6.1-3"
+      },
+      {
+        "installed": false,
+        "name": "directx-shader-compiler",
+        "repository": "extra",
+        "version": "1.10.2611-1"
+      },
+      {
+        "installed": false,
+        "name": "docbook-dsssl",
+        "repository": "extra",
+        "version": "1.79-10"
+      },
+      {
+        "installed": false,
+        "name": "docbook-xsl",
+        "repository": "extra",
+        "version": "1.79.2-9"
+      },
+      {
+        "installed": false,
+        "name": "dotslash",
+        "repository": "extra",
+        "version": "0.5.8-1"
+      },
+      {
+        "installed": false,
+        "name": "emacs-slime",
+        "repository": "extra",
+        "version": "2.32-1"
+      },
+      {
+        "installed": false,
+        "name": "enjarify",
+        "repository": "extra",
+        "version": "1.0.3-11"
+      },
+      {
+        "installed": false,
+        "name": "erlang-sasl",
+        "repository": "extra",
+        "version": "29.1.1-2"
+      },
+      {
+        "installed": false,
+        "name": "erlang-ssl",
+        "repository": "extra",
+        "version": "29.1.1-2"
+      },
+      {
+        "installed": false,
+        "name": "eslint",
+        "repository": "extra",
+        "version": "10.16.0-1"
+      },
+      {
+        "installed": false,
+        "name": "eslint-language-server",
+        "repository": "extra",
+        "version": "3.0.24-1"
+      },
+      {
+        "installed": false,
+        "name": "eslint_d",
+        "repository": "extra",
+        "version": "15.0.3-1"
+      },
+      {
+        "installed": false,
+        "name": "firefox-developer-edition-i18n-sk",
+        "repository": "extra",
+        "version": "162.0b5-1"
+      },
+      {
+        "installed": false,
+        "name": "firefox-developer-edition-i18n-sl",
+        "repository": "extra",
+        "version": "162.0b5-1"
+      },
+      {
+        "installed": false,
+        "name": "firefox-i18n-sk",
+        "repository": "extra",
+        "version": "161.0.1-1"
+      },
+      {
+        "installed": false,
+        "name": "firefox-i18n-sl",
+        "repository": "extra",
+        "version": "161.0.1-1"
+      },
+      {
+        "installed": false,
+        "name": "fkill",
+        "repository": "extra",
+        "version": "9.0.0-1"
+      },
+      {
+        "installed": false,
+        "name": "flac",
+        "repository": "extra",
+        "version": "1.5.0-1"
+      },
+      {
+        "installed": false,
+        "name": "flac-doc",
+        "repository": "extra",
+        "version": "1.5.0-1"
+      },
+      {
+        "installed": false,
+        "name": "fop",
+        "repository": "extra",
+        "version": "2.11-3"
+      },
+      {
+        "installed": false,
+        "name": "gambas3-gb-gsl",
+        "repository": "extra",
+        "version": "3.22.2-3"
+      },
+      {
+        "installed": false,
+        "name": "gambas3-gb-opengl-glsl",
+        "repository": "extra",
+        "version": "3.22.2-3"
+      },
+      {
+        "installed": false,
+        "name": "gambas3-gb-openssl",
+        "repository": "extra",
+        "version": "3.22.2-3"
+      },
+      {
+        "installed": false,
+        "name": "gambas3-gb-xml-xslt",
+        "repository": "extra",
+        "version": "3.22.2-3"
+      },
+      {
+        "installed": false,
+        "name": "gap-packages",
+        "repository": "extra",
+        "version": "4.16.1-1"
+      },
+      {
+        "installed": false,
+        "name": "gdal",
+        "repository": "extra",
+        "version": "3.13.3-11"
+      },
+      {
+        "installed": false,
+        "name": "gimp-help-sk",
+        "repository": "extra",
+        "version": "3.2.0-2"
+      },
+      {
+        "installed": false,
+        "name": "gimp-help-sl",
+        "repository": "extra",
+        "version": "3.2.0-2"
+      },
+      {
+        "installed": false,
+        "name": "glab",
+        "repository": "extra",
+        "version": "1.135.0-1"
+      },
+      {
+        "installed": false,
+        "name": "glm",
+        "repository": "extra",
+        "version": "1.0.3-1"
+      },
+      {
+        "installed": false,
+        "name": "glslang",
+        "repository": "extra",
+        "version": "1:1.4.363.0-1"
+      },
+      {
+        "installed": false,
+        "name": "gnome-klotski",
+        "repository": "extra",
+        "version": "3.38.2-5"
+      },
+      {
+        "installed": false,
+        "name": "gnomon",
+        "repository": "extra",
+        "version": "1.5.0-5"
+      },
+      {
+        "installed": false,
+        "name": "gopass",
+        "repository": "extra",
+        "version": "1.17.5-1"
+      },
+      {
+        "installed": false,
+        "name": "gsasl",
+        "repository": "extra",
+        "version": "2.2.4-1"
+      },
+      {
+        "installed": false,
+        "name": "gsl",
+        "repository": "extra",
+        "version": "2.9-1"
+      },
+      {
+        "installed": false,
+        "name": "gst-plugin-mpegtslive",
+        "repository": "extra",
+        "version": "0.15.4-2"
+      },
+      {
+        "installed": false,
+        "name": "gtranslator",
+        "repository": "extra",
+        "version": "51.0-1"
+      },
+      {
+        "installed": false,
+        "name": "haskell-async",
+        "repository": "extra",
+        "version": "2.2.6-166"
+      },
+      {
+        "installed": false,
+        "name": "haskell-bindings-dsl",
+        "repository": "extra",
+        "version": "1.1.0-2"
+      },
+      {
+        "installed": false,
+        "name": "haskell-citeproc",
+        "repository": "extra",
+        "version": "0.14.2-6"
+      },
+      {
+        "installed": false,
+        "name": "haskell-dbus-hslogger",
+        "repository": "extra",
+        "version": "0.1.1.1-50"
+      },
+      {
+        "installed": false,
+        "name": "haskell-esqueleto",
+        "repository": "extra",
+        "version": "3.5.14.0-6"
+      },
+      {
+        "installed": false,
+        "name": "haskell-gsasl",
+        "repository": "extra",
+        "version": "0.4.0-1"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslogger",
+        "repository": "extra",
+        "version": "1.3.2.0-114"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua",
+        "repository": "extra",
+        "version": "2.5.0-41"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-aeson",
+        "repository": "extra",
+        "version": "2.3.2.1-5"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-classes",
+        "repository": "extra",
+        "version": "2.3.2-34"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-core",
+        "repository": "extra",
+        "version": "2.3.2.1-31"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-list",
+        "repository": "extra",
+        "version": "1.1.4-104"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-marshalling",
+        "repository": "extra",
+        "version": "2.3.2-40"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-module-doclayout",
+        "repository": "extra",
+        "version": "1.2.1.1-43"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-module-path",
+        "repository": "extra",
+        "version": "1.2.0-29"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-module-system",
+        "repository": "extra",
+        "version": "1.3.0-29"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-module-text",
+        "repository": "extra",
+        "version": "1.2.0-29"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-module-version",
+        "repository": "extra",
+        "version": "1.2.0.1-29"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-module-zip",
+        "repository": "extra",
+        "version": "1.2.1-30"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-objectorientation",
+        "repository": "extra",
+        "version": "2.5.0-30"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-packaging",
+        "repository": "extra",
+        "version": "2.4.1-30"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-repl",
+        "repository": "extra",
+        "version": "0.1.2-218"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hslua-typing",
+        "repository": "extra",
+        "version": "0.2.0-30"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hsopenssl",
+        "repository": "extra",
+        "version": "0.11.7.11-23"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hsopenssl-x509-system",
+        "repository": "extra",
+        "version": "0.1.0.4-236"
+      },
+      {
+        "installed": false,
+        "name": "haskell-hsyslog",
+        "repository": "extra",
+        "version": "5.0.2-5"
+      },
+      {
+        "installed": false,
+        "name": "haskell-language-glsl",
+        "repository": "extra",
+        "version": "0.3.0-27"
+      },
+      {
+        "installed": false,
+        "name": "haskell-lifted-async",
+        "repository": "extra",
+        "version": "0.11.0-311"
+      },
+      {
+        "installed": false,
+        "name": "haskell-lucid",
+        "repository": "extra",
+        "version": "2.11.20260427-39"
+      },
+      {
+        "installed": false,
+        "name": "haskell-openssl-streams",
+        "repository": "extra",
+        "version": "1.2.3.0-401"
+      },
+      {
+        "installed": false,
+        "name": "haskell-pgp-wordlist",
+        "repository": "extra",
+        "version": "0.1.0.3-863"
+      },
+      {
+        "installed": false,
+        "name": "haskell-slist",
+        "repository": "extra",
+        "version": "0.3.0.0-33"
+      },
+      {
+        "installed": false,
+        "name": "haskell-svg-builder",
+        "repository": "extra",
+        "version": "0.1.1-368"
+      },
+      {
+        "installed": false,
+        "name": "haskell-tasty-hslua",
+        "repository": "extra",
+        "version": "1.1.1.1-68"
+      },
+      {
+        "installed": false,
+        "name": "hevea",
+        "repository": "extra",
+        "version": "2.38-1"
+      },
+      {
+        "installed": false,
+        "name": "hipblas-common",
+        "repository": "extra",
+        "version": "10.2-1"
+      },
+      {
+        "installed": false,
+        "name": "hipblaslt",
+        "repository": "extra",
+        "version": "10.2-2"
+      },
+      {
+        "installed": false,
+        "name": "hslua-cli",
+        "repository": "extra",
+        "version": "1.4.4-42"
+      },
+      {
+        "installed": false,
+        "name": "img2pdf",
+        "repository": "extra",
+        "version": "0.6.3-1"
+      },
+      {
+        "installed": false,
+        "name": "itstool",
+        "repository": "extra",
+        "version": "1:2.0.7-3"
+      },
+      {
+        "installed": false,
+        "name": "jupyterlab-rise",
+        "repository": "extra",
+        "version": "0.43.1-3"
+      },
+      {
+        "installed": false,
+        "name": "kdesdk-kio",
+        "repository": "extra",
+        "version": "26.08.3-1"
+      },
+      {
+        "installed": false,
+        "name": "kernel-headers-musl",
+        "repository": "extra",
+        "version": "6.12.77-1"
+      },
+      {
+        "installed": false,
+        "name": "kio-gdrive",
+        "repository": "extra",
+        "version": "26.08.3-1"
+      },
+      {
+        "installed": false,
+        "name": "laszip",
+        "repository": "extra",
+        "version": "3.5.0-2"
+      },
+      {
+        "installed": false,
+        "name": "laszip2",
+        "repository": "extra",
+        "version": "2.2.0-3"
+      },
+      {
+        "installed": false,
+        "name": "libasyncns",
+        "repository": "extra",
+        "version": "1:0.8+r3+g68cd5af-3"
+      },
+      {
+        "installed": false,
+        "name": "libcrypto-awslc",
+        "repository": "extra",
+        "version": "5.15.0-1"
+      },
+      {
+        "installed": false,
+        "name": "libinput-touch-translator",
+        "repository": "extra",
+        "version": "1.0.0-1"
+      },
+      {
+        "installed": false,
+        "name": "liblouis",
+        "repository": "extra",
+        "version": "3.40.0-1"
+      },
+      {
+        "installed": false,
+        "name": "libnewt",
+        "repository": "extra",
+        "version": "0.52.25-2"
+      },
+      {
+        "installed": false,
+        "name": "librashader",
+        "repository": "extra",
+        "version": "0.12.1-1"
+      },
+      {
+        "installed": false,
+        "name": "libreoffice-fresh-sk",
+        "repository": "extra",
+        "version": "26.8.3-1"
+      },
+      {
+        "installed": false,
+        "name": "libreoffice-fresh-sl",
+        "repository": "extra",
+        "version": "26.8.3-1"
+      },
+      {
+        "installed": false,
+        "name": "libreoffice-still-sk",
+        "repository": "extra",
+        "version": "26.2.7-1"
+      },
+      {
+        "installed": false,
+        "name": "libreoffice-still-sl",
+        "repository": "extra",
+        "version": "26.2.7-1"
+      },
+      {
+        "installed": false,
+        "name": "libressl",
+        "repository": "extra",
+        "version": "4.4.1-1"
+      },
+      {
+        "installed": false,
+        "name": "libretls",
+        "repository": "extra",
+        "version": "3.8.1-4"
+      },
+      {
+        "installed": false,
+        "name": "libretro-shaders-slang",
+        "repository": "extra",
+        "version": "20260620.024025.g8ec4c82cf61a-1"
+      },
+      {
+        "installed": false,
+        "name": "libslirp",
+        "repository": "extra",
+        "version": "4.9.8-1"
+      },
+      {
+        "installed": false,
+        "name": "libsonic",
+        "repository": "extra",
+        "version": "0.2.0-2"
+      },
+      {
+        "installed": false,
+        "name": "libuninameslist",
+        "repository": "extra",
+        "version": "20260918-1"
+      },
+      {
+        "installed": false,
+        "name": "libwslay",
+        "repository": "extra",
+        "version": "1.1.1-7"
+      },
+      {
+        "installed": false,
+        "name": "libxslt",
+        "repository": "extra",
+        "version": "1.1.45-3"
+      },
+      {
+        "installed": false,
+        "name": "libxslt-docs",
+        "repository": "extra",
+        "version": "1.1.45-3"
+      },
+      {
+        "installed": false,
+        "name": "lightdm-slick-greeter",
+        "repository": "extra",
+        "version": "2.2.12-1"
+      },
+      {
+        "installed": false,
+        "name": "lokalize",
+        "repository": "extra",
+        "version": "26.08.3-1"
+      },
+      {
+        "installed": false,
+        "name": "lowdown",
+        "repository": "extra",
+        "version": "3.2.1-1"
+      },
+      {
+        "installed": false,
+        "name": "lua-luaossl",
+        "repository": "extra",
+        "version": "20260910-2"
+      },
+      {
+        "installed": false,
+        "name": "lua-psl",
+        "repository": "extra",
+        "version": "0.3-5"
+      },
+      {
+        "installed": false,
+        "name": "lua-sec",
+        "repository": "extra",
+        "version": "2:1.3.2-6"
+      },
+      {
+        "installed": false,
+        "name": "lua51-luaossl",
+        "repository": "extra",
+        "version": "20260910-2"
+      },
+      {
+        "installed": false,
+        "name": "lua51-psl",
+        "repository": "extra",
+        "version": "0.3-5"
+      },
+      {
+        "installed": false,
+        "name": "lua51-sec",
+        "repository": "extra",
+        "version": "2:1.3.2-6"
+      },
+      {
+        "installed": false,
+        "name": "lua52-luaossl",
+        "repository": "extra",
+        "version": "20260910-2"
+      },
+      {
+        "installed": false,
+        "name": "lua52-psl",
+        "repository": "extra",
+        "version": "0.3-5"
+      },
+      {
+        "installed": false,
+        "name": "lua52-sec",
+        "repository": "extra",
+        "version": "2:1.3.2-6"
+      },
+      {
+        "installed": false,
+        "name": "lua53-luaossl",
+        "repository": "extra",
+        "version": "20260910-2"
+      },
+      {
+        "installed": false,
+        "name": "lua53-psl",
+        "repository": "extra",
+        "version": "0.3-5"
+      },
+      {
+        "installed": false,
+        "name": "lua53-sec",
+        "repository": "extra",
+        "version": "2:1.3.2-6"
+      },
+      {
+        "installed": false,
+        "name": "lua54-luaossl",
+        "repository": "extra",
+        "version": "20260910-2"
+      },
+      {
+        "installed": false,
+        "name": "lua54-psl",
+        "repository": "extra",
+        "version": "0.3-5"
+      },
+      {
+        "installed": false,
+        "name": "lua54-sec",
+        "repository": "extra",
+        "version": "2:1.3.2-6"
+      },
+      {
+        "installed": false,
+        "name": "lzip",
+        "repository": "extra",
+        "version": "1.26-1"
+      },
+      {
+        "installed": false,
+        "name": "masscan",
+        "repository": "extra",
+        "version": "1.3.2-2"
+      },
+      {
+        "installed": false,
+        "name": "matterbridge",
+        "repository": "extra",
+        "version": "1.26.0-3"
+      },
+      {
+        "installed": false,
+        "name": "mattermost",
+        "repository": "extra",
+        "version": "12.1.1-1"
+      },
+      {
+        "installed": false,
+        "name": "mbedtls",
+        "repository": "extra",
+        "version": "4.2.0-1"
+      },
+      {
+        "installed": false,
+        "name": "mcabber",
+        "repository": "extra",
+        "version": "1.1.2-3"
+      },
+      {
+        "installed": false,
+        "name": "metalog",
+        "repository": "extra",
+        "version": "20260221-1"
+      },
+      {
+        "installed": false,
+        "name": "microsoft-gsl",
+        "repository": "extra",
+        "version": "5.0.1-1"
+      },
+      {
+        "installed": false,
+        "name": "mitmproxy",
+        "repository": "extra",
+        "version": "12.3.1-3"
+      },
+      {
+        "installed": false,
+        "name": "mmctl",
+        "repository": "extra",
+        "version": "12.1.1-1"
+      },
+      {
+        "installed": false,
+        "name": "mtdev",
+        "repository": "extra",
+        "version": "1.1.7-1"
+      },
+      {
+        "installed": false,
+        "name": "musl",
+        "repository": "extra",
+        "version": "1.2.6-2"
+      },
+      {
+        "installed": false,
+        "name": "musl-aarch64",
+        "repository": "extra",
+        "version": "1.2.6-2"
+      },
+      {
+        "installed": false,
+        "name": "musl-riscv64",
+        "repository": "extra",
+        "version": "1.2.6-2"
+      },
+      {
+        "installed": false,
+        "name": "nginx-mainline-mod-xslt",
+        "repository": "extra",
+        "version": "1.31.10-1"
+      },
+      {
+        "installed": false,
+        "name": "nginx-mod-echo",
+        "repository": "extra",
+        "version": "0.66-1"
+      },
+      {
+        "installed": false,
+        "name": "nginx-mod-xslt",
+        "repository": "extra",
+        "version": "1.30.8-1"
+      },
+      {
+        "installed": false,
+        "name": "nix-busybox",
+        "repository": "extra",
+        "version": "1.37.0-1"
+      },
+      {
+        "installed": false,
+        "name": "noctalia",
+        "repository": "extra",
+        "version": "5.6.0-2"
+      },
+      {
+        "installed": false,
+        "name": "nss-pam-ldapd",
+        "repository": "extra",
+        "version": "0.9.13-1"
+      },
+      {
+        "installed": false,
+        "name": "onionshare",
+        "repository": "extra",
+        "version": "2.7.3-1"
+      },
+      {
+        "installed": false,
+        "name": "openfortivpn",
+        "repository": "extra",
+        "version": "1.24.1-2"
+      },
+      {
+        "installed": false,
+        "name": "openjade",
+        "repository": "extra",
+        "version": "1.3.2-10"
+      },
+      {
+        "installed": false,
+        "name": "openslide",
+        "repository": "extra",
+        "version": "4.0.1-2"
+      },
+      {
+        "installed": false,
+        "name": "otf-opendyslexic-nerd",
+        "repository": "extra",
+        "version": "3.5.1-2"
+      },
+      {
+        "installed": false,
+        "name": "oxipng",
+        "repository": "extra",
+        "version": "10.2.1-1"
+      },
+      {
+        "installed": false,
+        "name": "pdal",
+        "repository": "extra",
+        "version": "2.10.2-1"
+      },
+      {
+        "installed": false,
+        "name": "pdfslicer",
+        "repository": "extra",
+        "version": "1.8.8-8"
+      },
+      {
+        "installed": false,
+        "name": "perl-async-interrupt",
+        "repository": "extra",
+        "version": "1.26-9"
+      },
+      {
+        "installed": false,
+        "name": "perl-authen-sasl",
+        "repository": "extra",
+        "version": "2.2100-1"
+      },
+      {
+        "installed": false,
+        "name": "perl-crypt-openssl-bignum",
+        "repository": "extra",
+        "version": "0.09-14"
+      },
+      {
+        "installed": false,
+        "name": "perl-crypt-openssl-dsa",
+        "repository": "extra",
+        "version": "0.20-10"
+      },
+      {
+        "installed": false,
+        "name": "perl-crypt-openssl-guess",
+        "repository": "extra",
+        "version": "0.15-7"
+      },
+      {
+        "installed": false,
+        "name": "perl-crypt-openssl-random",
+        "repository": "extra",
+        "version": "0.17-5"
+      },
+      {
+        "installed": false,
+        "name": "perl-crypt-openssl-rsa",
+        "repository": "extra",
+        "version": "0.41-3"
+      },
+      {
+        "installed": false,
+        "name": "perl-device-modem",
+        "repository": "extra",
+        "version": "1.59-3"
+      },
+      {
+        "installed": false,
+        "name": "perl-file-nfslock",
+        "repository": "extra",
+        "version": "1.29-4"
+      },
+      {
+        "installed": false,
+        "name": "perl-file-slurp",
+        "repository": "extra",
+        "version": "9999.32-5"
+      },
+      {
+        "installed": false,
+        "name": "perl-file-slurp-tiny",
+        "repository": "extra",
+        "version": "0.004-13"
+      },
+      {
+        "installed": false,
+        "name": "perl-file-slurper",
+        "repository": "extra",
+        "version": "0.014-6"
+      },
+      {
+        "installed": false,
+        "name": "perl-file-tail",
+        "repository": "extra",
+        "version": "1.3-13"
+      },
+      {
+        "installed": false,
+        "name": "perl-http-daemon-ssl",
+        "repository": "extra",
+        "version": "1.04-3"
+      },
+      {
+        "installed": false,
+        "name": "perl-io-socket-ssl",
+        "repository": "extra",
+        "version": "2.099-1"
+      },
+      {
+        "installed": false,
+        "name": "perl-lingua-translit",
+        "repository": "extra",
+        "version": "0.29-6"
+      },
+      {
+        "installed": false,
+        "name": "perl-log-report",
+        "repository": "extra",
+        "version": "1.46-1"
+      },
+      {
+        "installed": false,
+        "name": "perl-moox-late",
+        "repository": "extra",
+        "version": "0.100-8"
+      },
+      {
+        "installed": false,
+        "name": "perl-net-smtp-ssl",
+        "repository": "extra",
+        "version": "1.04-5"
+      },
+      {
+        "installed": false,
+        "name": "perl-net-ssleay",
+        "repository": "extra",
+        "version": "1.96-3"
+      },
+      {
+        "installed": false,
+        "name": "perl-pod-parser",
+        "repository": "extra",
+        "version": "1.67-4"
+      },
+      {
+        "installed": false,
+        "name": "perl-role-tiny",
+        "repository": "extra",
+        "version": "2.002005-1"
+      },
+      {
+        "installed": false,
+        "name": "perl-text-unidecode",
+        "repository": "extra",
+        "version": "1.30-5"
+      },
+      {
+        "installed": false,
+        "name": "perl-unix-syslog",
+        "repository": "extra",
+        "version": "1.1-21"
+      },
+      {
+        "installed": false,
+        "name": "perl-xml-libxslt",
+        "repository": "extra",
+        "version": "2.003000-4"
+      },
+      {
+        "installed": false,
+        "name": "perl-xml-rsslite",
+        "repository": "extra",
+        "version": "0.17-2"
+      },
+      {
+        "installed": false,
+        "name": "php-legacy-xsl",
+        "repository": "extra",
+        "version": "8.3.37-1"
+      },
+      {
+        "installed": false,
+        "name": "php-xsl",
+        "repository": "extra",
+        "version": "8.5.13-1"
+      },
+      {
+        "installed": false,
+        "name": "pkcs11-helper",
+        "repository": "extra",
+        "version": "1.31.0-2"
+      },
+      {
+        "installed": false,
+        "name": "pkcs11-provider",
+        "repository": "extra",
+        "version": "1.3.0-2"
+      },
+      {
+        "installed": false,
+        "name": "playitslowly",
+        "repository": "extra",
+        "version": "1.5.1-15"
+      },
+      {
+        "installed": false,
+        "name": "po4a",
+        "repository": "extra",
+        "version": "0.74-1"
+      },
+      {
+        "installed": false,
+        "name": "poco",
+        "repository": "extra",
+        "version": "1.15.4-2"
+      },
+      {
+        "installed": false,
+        "name": "powerline",
+        "repository": "extra",
+        "version": "2.8.4-4"
+      },
+      {
+        "installed": false,
+        "name": "poxml",
+        "repository": "extra",
+        "version": "26.08.3-1"
+      },
+      {
+        "installed": false,
+        "name": "presenterm",
+        "repository": "extra",
+        "version": "0.16.1-1"
+      },
+      {
+        "installed": false,
+        "name": "prometheus-ssl-exporter",
+        "repository": "extra",
+        "version": "2.9.4-1"
+      },
+      {
+        "installed": false,
+        "name": "prusa-slicer",
+        "repository": "extra",
+        "version": "2.9.7-1"
+      },
+      {
+        "installed": false,
+        "name": "pslist",
+        "repository": "extra",
+        "version": "1.4.0-4"
+      },
+      {
+        "installed": false,
+        "name": "pstoedit",
+        "repository": "extra",
+        "version": "4.4-1"
+      },
+      {
+        "installed": false,
+        "name": "pypinyin",
+        "repository": "extra",
+        "version": "0.55.0-2"
+      },
+      {
+        "installed": false,
+        "name": "python-absl",
+        "repository": "extra",
+        "version": "2.5.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-aws-sam-translator",
+        "repository": "extra",
+        "version": "1.113.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-colour",
+        "repository": "extra",
+        "version": "0.1.5-16"
+      },
+      {
+        "installed": false,
+        "name": "python-cssselect",
+        "repository": "extra",
+        "version": "1.6.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-cuda-tile",
+        "repository": "extra",
+        "version": "1.8.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-django-modeltranslation",
+        "repository": "extra",
+        "version": "0.20.6-1"
+      },
+      {
+        "installed": false,
+        "name": "python-dnslib",
+        "repository": "extra",
+        "version": "0.9.26-3"
+      },
+      {
+        "installed": false,
+        "name": "python-erbsland-sphinx-ansi",
+        "repository": "extra",
+        "version": "1.2.4-1"
+      },
+      {
+        "installed": false,
+        "name": "python-fastmcp-slim",
+        "repository": "extra",
+        "version": "4.2.6-1"
+      },
+      {
+        "installed": false,
+        "name": "python-fluent.runtime",
+        "repository": "extra",
+        "version": "0.4.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-fluent.syntax",
+        "repository": "extra",
+        "version": "0.19.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-flydsl",
+        "repository": "extra",
+        "version": "0.3.1-4"
+      },
+      {
+        "installed": false,
+        "name": "python-gtts",
+        "repository": "extra",
+        "version": "2.5.4-3"
+      },
+      {
+        "installed": false,
+        "name": "python-hsluv",
+        "repository": "extra",
+        "version": "5.0.5-1"
+      },
+      {
+        "installed": false,
+        "name": "python-lxml",
+        "repository": "extra",
+        "version": "6.2.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-lxml-docs",
+        "repository": "extra",
+        "version": "6.2.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-mocket",
+        "repository": "extra",
+        "version": "3.15.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-ndg-httpsclient",
+        "repository": "extra",
+        "version": "0.5.1-17"
+      },
+      {
+        "installed": false,
+        "name": "python-numba",
+        "repository": "extra",
+        "version": "0.68.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslo-concurrency",
+        "repository": "extra",
+        "version": "7.7.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslo-config",
+        "repository": "extra",
+        "version": "10.8.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslo-context",
+        "repository": "extra",
+        "version": "6.6.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslo-db",
+        "repository": "extra",
+        "version": "18.2.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslo-i18n",
+        "repository": "extra",
+        "version": "6.9.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslo-log",
+        "repository": "extra",
+        "version": "8.4.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslo-serialization",
+        "repository": "extra",
+        "version": "5.11.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslo-utils",
+        "repository": "extra",
+        "version": "10.3.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-oslotest",
+        "repository": "extra",
+        "version": "6.2.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-owslib",
+        "repository": "extra",
+        "version": "0.36.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-passlib",
+        "repository": "extra",
+        "version": "1.9.6-1"
+      },
+      {
+        "installed": false,
+        "name": "python-persistent",
+        "repository": "extra",
+        "version": "6.9-1"
+      },
+      {
+        "installed": false,
+        "name": "python-psygnal",
+        "repository": "extra",
+        "version": "0.17.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-pure-sasl",
+        "repository": "extra",
+        "version": "0.6.2-11"
+      },
+      {
+        "installed": false,
+        "name": "python-pyclipper",
+        "repository": "extra",
+        "version": "1.4.0-2"
+      },
+      {
+        "installed": false,
+        "name": "python-pycountry",
+        "repository": "extra",
+        "version": "24.6.1-5"
+      },
+      {
+        "installed": false,
+        "name": "python-pyopenssl",
+        "repository": "extra",
+        "version": "26.5.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-pypcode",
+        "repository": "extra",
+        "version": "4.1.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-pytest-integration",
+        "repository": "extra",
+        "version": "0.2.3-5"
+      },
+      {
+        "installed": false,
+        "name": "python-securesystemslib",
+        "repository": "extra",
+        "version": "1.5.1-1"
+      },
+      {
+        "installed": false,
+        "name": "python-service-identity",
+        "repository": "extra",
+        "version": "26.1.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-should-dsl",
+        "repository": "extra",
+        "version": "2.1.2-8"
+      },
+      {
+        "installed": false,
+        "name": "python-slugify",
+        "repository": "extra",
+        "version": "9.1.3-1"
+      },
+      {
+        "installed": false,
+        "name": "python-smmap",
+        "repository": "extra",
+        "version": "1:6.0.0-3"
+      },
+      {
+        "installed": false,
+        "name": "python-sphinx-intl",
+        "repository": "extra",
+        "version": "2.4.0-1"
+      },
+      {
+        "installed": false,
+        "name": "python-unidecode",
+        "repository": "extra",
+        "version": "1.4.0-3"
+      },
+      {
+        "installed": false,
+        "name": "qoi",
+        "repository": "extra",
+        "version": "r350.4461cc3-1"
+      },
+      {
+        "installed": false,
+        "name": "qt5-translations",
+        "repository": "extra",
+        "version": "5.15.19-1"
+      },
+      {
+        "installed": false,
+        "name": "qt5-xmlpatterns",
+        "repository": "extra",
+        "version": "5.15.19-1"
+      },
+      {
+        "installed": false,
+        "name": "qt6-translations",
+        "repository": "extra",
+        "version": "6.12.1-1"
+      },
+      {
+        "installed": false,
+        "name": "r",
+        "repository": "extra",
+        "version": "4.6.2-1"
+      },
+      {
+        "installed": false,
+        "name": "rhvoice-language-slovak",
+        "repository": "extra",
+        "version": "1.16.5-1"
+      },
+      {
+        "installed": false,
+        "name": "rhvoice-voice-islom",
+        "repository": "extra",
+        "version": "1.16.5-1"
+      },
+      {
+        "installed": false,
+        "name": "rhvoice-voice-jasietka",
+        "repository": "extra",
+        "version": "1.16.5-1"
+      },
+      {
+        "installed": false,
+        "name": "rhvoice-voice-ondro",
+        "repository": "extra",
+        "version": "1.16.5-1"
+      },
+      {
+        "installed": false,
+        "name": "rhvoice-voice-slt",
+        "repository": "extra",
+        "version": "1.16.5-1"
+      },
+      {
+        "installed": false,
+        "name": "ruby",
+        "repository": "extra",
+        "version": "3.4.13-1"
+      },
+      {
+        "installed": false,
+        "name": "ruby-docile",
+        "repository": "extra",
+        "version": "1.4.1-3"
+      },
+      {
+        "installed": false,
+        "name": "ruby-em-proxy",
+        "repository": "extra",
+        "version": "0.1.9-11"
+      },
+      {
+        "installed": false,
+        "name": "ruby-hiera-eyaml",
+        "repository": "extra",
+        "version": "5.0.1-3"
+      },
+      {
+        "installed": false,
+        "name": "ruby-parslet",
+        "repository": "extra",
+        "version": "2.0.0-5"
+      },
+      {
+        "installed": false,
+        "name": "ruby-sinatra",
+        "repository": "extra",
+        "version": "4.2.2-1"
+      },
+      {
+        "installed": false,
+        "name": "ruby-slim",
+        "repository": "extra",
+        "version": "5.2.2-1"
+      },
+      {
+        "installed": false,
+        "name": "ruby-sus-fixtures-openssl",
+        "repository": "extra",
+        "version": "0.2.1-3"
+      },
+      {
+        "installed": false,
+        "name": "ruby-syslog",
+        "repository": "extra",
+        "version": "0.4.0-2"
+      },
+      {
+        "installed": false,
+        "name": "ruby-treetop",
+        "repository": "extra",
+        "version": "1.6.18-1"
+      },
+      {
+        "installed": false,
+        "name": "ruby-xpath",
+        "repository": "extra",
+        "version": "3.2.0-5"
+      },
+      {
+        "installed": false,
+        "name": "rust-aarch64-musl",
+        "repository": "extra",
+        "version": "1:1.100.1-1"
+      },
+      {
+        "installed": false,
+        "name": "rust-musl",
+        "repository": "extra",
+        "version": "1:1.100.1-1"
+      },
+      {
+        "installed": false,
+        "name": "rustup",
+        "repository": "extra",
+        "version": "1.29.3-1"
+      },
+      {
+        "installed": false,
+        "name": "s2n-tls",
+        "repository": "extra",
+        "version": "1.7.11-2"
+      },
+      {
+        "installed": false,
+        "name": "shader-slang",
+        "repository": "extra",
+        "version": "2026.18.2-2"
+      },
+      {
+        "installed": true,
+        "name": "sl",
+        "repository": "extra",
+        "version": "5.05-6"
+      },
+      {
+        "installed": false,
+        "name": "slang",
+        "repository": "extra",
+        "version": "2.3.3-4"
+      },
+      {
+        "installed": false,
+        "name": "sleuthkit",
+        "repository": "extra",
+        "version": "4.15.0-1"
+      },
+      {
+        "installed": false,
+        "name": "slicer-udev",
+        "repository": "extra",
+        "version": "2.9.7-1"
+      },
+      {
+        "installed": false,
+        "name": "slim",
+        "repository": "extra",
+        "version": "1:1.4.1-4"
+      },
+      {
+        "installed": false,
+        "name": "slimevolley",
+        "repository": "extra",
+        "version": "2.4.2-7"
+      },
+      {
+        "installed": false,
+        "name": "slirp4netns",
+        "repository": "extra",
+        "version": "1.3.8-1"
+      },
+      {
+        "installed": false,
+        "name": "sloccount",
+        "repository": "extra",
+        "version": "2.26-11"
+      },
+      {
+        "installed": false,
+        "name": "slock",
+        "repository": "extra",
+        "version": "1.7-1"
+      },
+      {
+        "installed": false,
+        "name": "slop",
+        "repository": "extra",
+        "version": "7.7-4"
+      },
+      {
+        "installed": false,
+        "name": "slowhttptest",
+        "repository": "extra",
+        "version": "1.10.0-2"
+      },
+      {
+        "installed": false,
+        "name": "slumber",
+        "repository": "extra",
+        "version": "5.4.4-1"
+      },
+      {
+        "installed": false,
+        "name": "slurm-llnl",
+        "repository": "extra",
+        "version": "26.05.5.1-1"
+      },
+      {
+        "installed": false,
+        "name": "slurp",
+        "repository": "extra",
+        "version": "1.5.0-2"
+      },
+      {
+        "installed": false,
+        "name": "spirv-llvm-translator",
+        "repository": "extra",
+        "version": "23.1.3-1"
+      },
+      {
+        "installed": false,
+        "name": "srslte",
+        "repository": "extra",
+        "version": "25.10-5"
+      },
+      {
+        "installed": false,
+        "name": "srslte-avx2",
+        "repository": "extra",
+        "version": "25.10-5"
+      },
+      {
+        "installed": false,
+        "name": "sse2neon",
+        "repository": "extra",
+        "version": "1.9.1-1"
+      },
+      {
+        "installed": false,
+        "name": "sslh",
+        "repository": "extra",
+        "version": "2.3.1-1"
+      },
+      {
+        "installed": false,
+        "name": "sslscan",
+        "repository": "extra",
+        "version": "2.2.4-1"
+      },
+      {
+        "installed": false,
+        "name": "sslsplit",
+        "repository": "extra",
+        "version": "0.5.5-5"
+      },
+      {
+        "installed": false,
+        "name": "stunnel",
+        "repository": "extra",
+        "version": "5.82-2"
+      },
+      {
+        "installed": false,
+        "name": "sws",
+        "repository": "extra",
+        "version": "2.14.0.7-2"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-amqp",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-geoip2",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-kafka",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-mongodb",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-python",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-redis",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-smtp",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-snmp",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "syslog-ng-sql",
+        "repository": "extra",
+        "version": "4.12.0-4"
+      },
+      {
+        "installed": false,
+        "name": "talkfilters",
+        "repository": "extra",
+        "version": "2.3.8-8"
+      },
+      {
+        "installed": false,
+        "name": "tcpreplay",
+        "repository": "extra",
+        "version": "4.6.2-1"
+      },
+      {
+        "installed": false,
+        "name": "tesseract-data-isl",
+        "repository": "extra",
+        "version": "2:4.1.0-5"
+      },
+      {
+        "installed": false,
+        "name": "tesseract-data-slk",
+        "repository": "extra",
+        "version": "2:4.1.0-5"
+      },
+      {
+        "installed": false,
+        "name": "tesseract-data-slk_frak",
+        "repository": "extra",
+        "version": "2:4.1.0-5"
+      },
+      {
+        "installed": false,
+        "name": "tesseract-data-slv",
+        "repository": "extra",
+        "version": "2:4.1.0-5"
+      },
+      {
+        "installed": false,
+        "name": "testssl.sh",
+        "repository": "extra",
+        "version": "3.2.5-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-basic",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-context",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-fontsextra",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-langcyrillic",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-langczechslovak",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-langenglish",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-langeuropean",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-langfrench",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-langgerman",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-langitalian",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-langother",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-latex",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-latexextra",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-latexrecommended",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-metapost",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-plaingeneric",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-pstricks",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "texlive-publishers",
+        "repository": "extra",
+        "version": "2026.1-1"
+      },
+      {
+        "installed": false,
+        "name": "thunderbird-i18n-sk",
+        "repository": "extra",
+        "version": "161.0-1"
+      },
+      {
+        "installed": false,
+        "name": "thunderbird-i18n-sl",
+        "repository": "extra",
+        "version": "161.0-1"
+      },
+      {
+        "installed": false,
+        "name": "tpm2-openssl",
+        "repository": "extra",
+        "version": "1.3.1rc1.r3.gb3da8eb-1"
+      },
+      {
+        "installed": false,
+        "name": "tpm2-tss-engine",
+        "repository": "extra",
+        "version": "1.2.0-3"
+      },
+      {
+        "installed": false,
+        "name": "transifex-cli",
+        "repository": "extra",
+        "version": "1.6.17-4"
+      },
+      {
+        "installed": false,
+        "name": "translate-shell",
+        "repository": "extra",
+        "version": "0.9.7.1-2"
+      },
+      {
+        "installed": false,
+        "name": "translate-toolkit",
+        "repository": "extra",
+        "version": "3.20.0-1"
+      },
+      {
+        "installed": false,
+        "name": "tslib",
+        "repository": "extra",
+        "version": "1.24-1"
+      },
+      {
+        "installed": false,
+        "name": "ttc-iosevka-curly-slab",
+        "repository": "extra",
+        "version": "34.9.0-1"
+      },
+      {
+        "installed": false,
+        "name": "ttc-iosevka-slab",
+        "repository": "extra",
+        "version": "34.9.0-1"
+      },
+      {
+        "installed": false,
+        "name": "ttf-iosevkatermslab-nerd",
+        "repository": "extra",
+        "version": "3.5.1-2"
+      },
+      {
+        "installed": false,
+        "name": "ttf-meslo-nerd",
+        "repository": "extra",
+        "version": "3.5.1-2"
+      },
+      {
+        "installed": false,
+        "name": "ttf-sarasa-gothic",
+        "repository": "extra",
+        "version": "1.0.44-1"
+      },
+      {
+        "installed": false,
+        "name": "udp514-journal",
+        "repository": "extra",
+        "version": "0.3.0-2"
+      },
+      {
+        "installed": false,
+        "name": "usleep",
+        "repository": "extra",
+        "version": "20160311.094456-1"
+      },
+      {
+        "installed": false,
+        "name": "vehicle-command",
+        "repository": "extra",
+        "version": "0.3.4-1"
+      },
+      {
+        "installed": false,
+        "name": "vim-spell-sl",
+        "repository": "extra",
+        "version": "20220628-2"
+      },
+      {
+        "installed": false,
+        "name": "vkd3d",
+        "repository": "extra",
+        "version": "2.1-1"
+      },
+      {
+        "installed": false,
+        "name": "vkd3d-docs",
+        "repository": "extra",
+        "version": "2.1-1"
+      },
+      {
+        "installed": false,
+        "name": "wavpack",
+        "repository": "extra",
+        "version": "5.9.0-1"
+      },
+      {
+        "installed": false,
+        "name": "wcslib",
+        "repository": "extra",
+        "version": "8.10-1"
+      },
+      {
+        "installed": false,
+        "name": "wolfssl",
+        "repository": "extra",
+        "version": "5.9.4-1"
+      },
+      {
+        "installed": false,
+        "name": "xalan-c",
+        "repository": "extra",
+        "version": "1:1.12-12"
+      },
+      {
+        "installed": false,
+        "name": "xca",
+        "repository": "extra",
+        "version": "2.9.0-3"
+      },
+      {
+        "installed": false,
+        "name": "xfce4-generic-slider",
+        "repository": "extra",
+        "version": "1.1.0-1"
+      },
+      {
+        "installed": false,
+        "name": "xmlsec",
+        "repository": "extra",
+        "version": "1.3.13-2"
+      },
+      {
+        "installed": false,
+        "name": "xsv",
+        "repository": "extra",
+        "version": "0.13.0-4"
+      },
+      {
+        "installed": false,
+        "name": "yelp-xsl",
+        "repository": "extra",
+        "version": "49.0-1"
+      }
+    ],
+    "scope": "system",
+    "term": "sl"
+  },
+  "errors": []
+}

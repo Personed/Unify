@@ -1,0 +1,48 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "update",
+      "confidence": "estimated",
+      "created_at": 1796419350,
+      "effects": [
+        {
+          "description": "transação completa de atualização da base Arch pelo Pacman; nenhuma atualização parcial é planejada",
+          "kind": "pacman_full_system_upgrade",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "ff5683caed7050e5",
+      "expires_at": 1796420250,
+      "from_version": null,
+      "id": "plan-3ded752904522218",
+      "preconditions": [
+        {
+          "description": "índices core/extra sincronizados e dentro da validade",
+          "kind": "sync_database_current"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "52ad06d8fd8fc8f5",
+      "target": {
+        "architecture": null,
+        "locator": "arch-base-system",
+        "native_id": "arch-base-system",
+        "origin": null,
+        "path": null,
+        "source": {
+          "provider": "pacman",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}
