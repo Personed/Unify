@@ -260,6 +260,7 @@ pub fn decode_path_hex(encoded: &str) -> Result<PathBuf> {
         bytes.first() == Some(&b'/'),
         "caminho de AppImage deve ser absoluto"
     );
+    ensure!(!bytes.contains(&0), "caminho não pode conter NUL");
     use std::os::unix::ffi::OsStringExt;
     Ok(PathBuf::from(std::ffi::OsString::from_vec(bytes)))
 }
@@ -459,6 +460,20 @@ pub fn verify_present(home: &Path, digest: &str) -> AppImageStateVerification {
         Err(error) => {
             return AppImageStateVerification::Inconclusive(format!(
                 "estado de mutação ilegível: {error}"
+            ))
+        }
+    }
+    match fs::symlink_metadata(managed_dir(home, digest)) {
+        Ok(metadata) if metadata.is_dir() && !metadata.file_type().is_symlink() => {}
+        Ok(_) => {
+            return AppImageStateVerification::UnexpectedState(
+                "caminho gerenciado não é diretório real".into(),
+            )
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => {
+            return AppImageStateVerification::Inconclusive(format!(
+                "diretório gerenciado ilegível: {error}"
             ))
         }
     }
@@ -962,10 +977,18 @@ pub fn validate_appimage_plan(plan: &OperationPlan, home: &Path, now: u64) -> Re
                 plan.to_version.as_deref() == Some(digest),
                 "versão de destino diverge"
             );
-            ensure!(
-                verify_present(home, digest) != AppImageStateVerification::DesiredState,
-                "instalação gerenciada já existe"
-            );
+            match verify_present(home, digest) {
+                AppImageStateVerification::Unchanged => {}
+                AppImageStateVerification::DesiredState => {
+                    bail!("instalação gerenciada já existe")
+                }
+                AppImageStateVerification::UnexpectedState(detail) => {
+                    bail!("estado gerenciado divergente: {detail}")
+                }
+                AppImageStateVerification::Inconclusive(detail) => {
+                    bail!("estado gerenciado inconclusivo: {detail}")
+                }
+            }
         }
         OperationAction::Remove => {
             ensure!(
@@ -1213,6 +1236,25 @@ mod tests {
             AppImageStateVerification::DesiredState
         );
     }
+    #[test]
+    fn symlinked_managed_directory_is_not_trusted() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().join("home");
+        fs::create_dir(&home).unwrap();
+        let source = temp.path().join("fixture.AppImage");
+        fixture(&source);
+        let inspection = inspect_appimage(&source).unwrap();
+        import_appimage(&home, &source, &inspection.digest, "x86_64", 1000, 1).unwrap();
+        let managed = managed_dir(&home, &inspection.digest);
+        let real = temp.path().join("real-managed");
+        fs::rename(&managed, &real).unwrap();
+        std::os::unix::fs::symlink(&real, &managed).unwrap();
+        assert!(matches!(
+            verify_present(&home, &inspection.digest),
+            AppImageStateVerification::UnexpectedState(_)
+        ));
+    }
+
     #[test]
     fn symlink_launcher_is_rejected_without_following_target() {
         let temp = tempfile::tempdir().unwrap();
