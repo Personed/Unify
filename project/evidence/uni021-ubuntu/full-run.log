@@ -1,0 +1,123 @@
++ set -e
++ os-release
++ cat /etc/os-release
++ flatpak --version
++ systemctl --version
++ head -2
++ export DEBIAN_FRONTEND=noninteractive
++ DEBIAN_FRONTEND=noninteractive
++ sudo apt-get update
++ sudo apt-get install -y --no-install-recommends flatpak polkitd sqlite3
++ flatpak --version
++ sudo install -m755 /home/ubuntu/payload/unifyd /usr/bin/unifyd
++ sudo install -m755 /home/ubuntu/payload/flatpak_contract_client /usr/local/bin/flatpak_contract_client
++ sudo install -m644 /home/ubuntu/payload/unifyd.service /etc/systemd/system/unifyd.service
++ sudo install -m644 /home/ubuntu/payload/dev.unify.policy /usr/share/polkit-1/actions/dev.unify.policy
++ sudo install -m644 /home/ubuntu/payload/dev.unify.Manager1.conf /etc/dbus-1/system.d/dev.unify.Manager1.conf
++ sudo systemctl daemon-reload
++ sudo systemctl restart dbus
++ sudo systemctl restart polkit
++ sudo systemctl enable --now unifyd
++ for i in 1 2 3 4 5
++ systemctl is-active unifyd
++ grep -qx active
++ break
++ systemctl is-active unifyd polkit dbus
++ tee /home/ubuntu/evidence/service-states.txt
+active
+active
+active
+++ sed -n 1p /home/ubuntu/evidence/service-states.txt
++ test active = active
++ flatpak remote-add --user --if-not-exists --gpg-import=/home/ubuntu/payload/fixture-key.gpg unify-e2e file:///home/ubuntu/payload/repo-v1
++ flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
++ sudo flatpak remote-add --system --if-not-exists --gpg-import=/home/ubuntu/payload/fixture-key.gpg unify-e2e file:///home/ubuntu/payload/repo-v1
++ sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
++ flatpak remotes --user --columns=name,url
++ tee /home/ubuntu/evidence/user-remotes.txt
+flathub	https://dl.flathub.org/repo/
+unify-e2e	file:///home/ubuntu/payload/repo-v1
++ sudo flatpak remotes --system --columns=name,url
++ tee /home/ubuntu/evidence/system-remotes.txt
+flathub	https://dl.flathub.org/repo/
+unify-e2e	file:///home/ubuntu/payload/repo-v1
++ /usr/local/bin/flatpak_contract_client search --user unify-e2e fixture
++ tee /home/ubuntu/evidence/search-user.json
+[
+  "app/org.example.UnifyFlatpakFixture/x86_64/stable"
+]
++ run_op user-install ubuntu install --user ubuntu-uinstall
++ local prefix=user-install actor=ubuntu action=install scope=--user key=ubuntu-uinstall
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client plan-json install --user unify-e2e app/org.example.UnifyFlatpakFixture/x86_64/stable ubuntu-uinstall
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client submit /home/ubuntu/evidence/user-install-request.json
++ python3 - /home/ubuntu/evidence/user-install-submit.json /home/ubuntu/evidence/user-install-opid
+++ cat /home/ubuntu/evidence/user-install-opid
++ OP=op-5b70b5bb538a6e1b
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client wait op-5b70b5bb538a6e1b
++ flatpak info --user --show-commit --show-metadata app/org.example.UnifyFlatpakFixture/x86_64/stable
++ mkdir -p /home/ubuntu/.var/app/org.example.UnifyFlatpakFixture
++ printf 'ubuntu-preserve-me\n'
++ run_op system-install root install --system ubuntu-sinstall
++ local prefix=system-install actor=root action=install scope=--system key=ubuntu-sinstall
++ '[' root = root ']'
++ sudo /usr/local/bin/flatpak_contract_client plan-json install --system unify-e2e app/org.example.UnifyFlatpakFixture/x86_64/stable ubuntu-sinstall
++ '[' root = root ']'
++ sudo /usr/local/bin/flatpak_contract_client submit /home/ubuntu/evidence/system-install-request.json
++ python3 - /home/ubuntu/evidence/system-install-submit.json /home/ubuntu/evidence/system-install-opid
+++ cat /home/ubuntu/evidence/system-install-opid
++ OP=op-66b90f1fb56427b9
++ '[' root = root ']'
++ sudo /usr/local/bin/flatpak_contract_client wait op-66b90f1fb56427b9
++ sudo flatpak info --system --show-commit --show-metadata app/org.example.UnifyFlatpakFixture/x86_64/stable
++ sudo rm -rf /home/ubuntu/payload/repo-v1.original
++ cp -a /home/ubuntu/payload/repo-v1 /home/ubuntu/payload/repo-v1.original
++ sudo rm -rf /home/ubuntu/payload/repo-v1/config /home/ubuntu/payload/repo-v1/extensions /home/ubuntu/payload/repo-v1/objects /home/ubuntu/payload/repo-v1/refs /home/ubuntu/payload/repo-v1/state /home/ubuntu/payload/repo-v1/summaries /home/ubuntu/payload/repo-v1/summary /home/ubuntu/payload/repo-v1/summary.idx /home/ubuntu/payload/repo-v1/summary.idx.sig /home/ubuntu/payload/repo-v1/summary.sig /home/ubuntu/payload/repo-v1/tmp
++ cp -a /home/ubuntu/payload/repo-v2/. /home/ubuntu/payload/repo-v1/
++ run_op user-update ubuntu update --user ubuntu-uupdate
++ local prefix=user-update actor=ubuntu action=update scope=--user key=ubuntu-uupdate
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client plan-json update --user unify-e2e app/org.example.UnifyFlatpakFixture/x86_64/stable ubuntu-uupdate
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client submit /home/ubuntu/evidence/user-update-request.json
++ python3 - /home/ubuntu/evidence/user-update-submit.json /home/ubuntu/evidence/user-update-opid
+++ cat /home/ubuntu/evidence/user-update-opid
++ OP=op-3cd8de10570f8a29
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client wait op-3cd8de10570f8a29
++ flatpak info --user --show-commit --show-metadata app/org.example.UnifyFlatpakFixture/x86_64/stable
++ grep -q 'filesystems=home;' /home/ubuntu/evidence/user-update-info.txt
++ echo permission-home-confirmed
++ tee /home/ubuntu/evidence/user-update-permission.txt
+permission-home-confirmed
++ run_op user-remove ubuntu remove --user ubuntu-uremove
++ local prefix=user-remove actor=ubuntu action=remove scope=--user key=ubuntu-uremove
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client plan-json remove --user unify-e2e app/org.example.UnifyFlatpakFixture/x86_64/stable ubuntu-uremove
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client submit /home/ubuntu/evidence/user-remove-request.json
++ python3 - /home/ubuntu/evidence/user-remove-submit.json /home/ubuntu/evidence/user-remove-opid
+++ cat /home/ubuntu/evidence/user-remove-opid
++ OP=op-acd5dbee3e8f8430
++ '[' ubuntu = root ']'
++ /usr/local/bin/flatpak_contract_client wait op-acd5dbee3e8f8430
++ '[' -f /home/ubuntu/.var/app/org.example.UnifyFlatpakFixture/preserve.txt ']'
++ cat /home/ubuntu/.var/app/org.example.UnifyFlatpakFixture/preserve.txt
++ tee /home/ubuntu/evidence/user-data-preserved.txt
+ubuntu-preserve-me
++ sudo flatpak info --system --show-commit app/org.example.UnifyFlatpakFixture/x86_64/stable
++ run_op system-remove root remove --system ubuntu-sremove
++ local prefix=system-remove actor=root action=remove scope=--system key=ubuntu-sremove
++ '[' root = root ']'
++ sudo /usr/local/bin/flatpak_contract_client plan-json remove --system unify-e2e app/org.example.UnifyFlatpakFixture/x86_64/stable ubuntu-sremove
++ '[' root = root ']'
++ sudo /usr/local/bin/flatpak_contract_client submit /home/ubuntu/evidence/system-remove-request.json
++ python3 - /home/ubuntu/evidence/system-remove-submit.json /home/ubuntu/evidence/system-remove-opid
+++ cat /home/ubuntu/evidence/system-remove-opid
++ OP=op-dbb1e0428049259e
++ '[' root = root ']'
++ sudo /usr/local/bin/flatpak_contract_client wait op-dbb1e0428049259e
++ sudo cp /var/lib/unify/operations.db /home/ubuntu/evidence/operations.db
+cp: cannot stat '/var/lib/unify/operations.db': No such file or directory

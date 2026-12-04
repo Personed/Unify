@@ -1,0 +1,2 @@
+flathub	https://dl.flathub.org/repo/
+unify-e2e	file:///home/ubuntu/payload/repo-v1

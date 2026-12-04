@@ -540,8 +540,8 @@
     },
     "UNI-021": {
       "status": "passed",
-      "commit": "2e9f854e2c0e70b5a924ce3b125f21f171558593",
-      "environment": "VM QEMU/KVM descartável com imagem oficial Arch-Linux-x86_64-cloudimg.qcow2 SHA-256 5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361; Flatpak 1.18.6, D-Bus, Polkit e systemd reais; remote local assinado com chave GPG descartável e runtime real org.freedesktop.Platform/x86_64/25.08 do Flathub. Implementação/testes locais em Ubuntu 22.04.5 LTS.",
+      "commit": "8bb1770ae366a7d0b85c2cb3e55cda1c935caa5f",
+      "environment": "VMs QEMU/KVM descartáveis: Arch-Linux-x86_64-cloudimg.qcow2 SHA-256 5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361 com Flatpak 1.18.6; ubuntu-24.04-server-cloudimg-amd64.img SHA-256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94 com Ubuntu 24.04.5 LTS e Flatpak 1.14.6. D-Bus, Polkit e systemd reais nas duas VMs; remotes locais assinados com chaves descartáveis e runtime real org.freedesktop.Platform/x86_64/25.08 do Flathub. Implementação/testes locais em Ubuntu 22.04.5 LTS e GitHub Actions em Ubuntu, Debian, Fedora, Arch e openSUSE.",
       "commands": [
         "cargo fmt --all -- --check",
         "cargo clippy --locked --workspace --all-targets -- -D warnings",
@@ -554,14 +554,19 @@
         "git diff --check",
         "VM Arch: flatpak_contract_client plan-json/submit/wait para install/update/remove nos escopos user e system",
         "VM Arch: comparação com flatpak list/info, journal SQLite e logs transacionais",
+        "VM Ubuntu 24.04: flatpak_contract_client plan-json/submit/wait para install/update/remove nos escopos user e system",
+        "VM Ubuntu 24.04: comparação com flatpak list/info, journal SQLite e logs transacionais",
         "VM Arch: permissão adicionada filesystems=home, runtime ausente, plano obsoleto, negação Polkit, UID diverso e serviço parado"
       ],
-      "summary": "Implementado lifecycle Flatpak para refs app/ completas nos escopos user e system. O plano preserva remote, ref, arquitetura, branch, owner_uid em user e commit; expõe runtime/permissões e delta de permissões antes da confirmação. Polkit separa ações administrativas system de ações user, e o serviço exige owner_uid igual ao UID real do chamador. O executor usa flatpak/runuser sem timeout nem kill mutável, revalida commit remoto/instalado, executa install/update/uninstall sem --delete-data e confirma somente por nova consulta. Na VM Arch, instalação user e system resolveu runtime real e foi confirmada; atualização user com permissão nova foi confirmada; remoção user preservou marcador em ~/.var/app e não alterou a instalação system; remoção system foi confirmada. Runtime ausente terminou failed/runtime_missing sem mudança de commit; commit remoto alterado rejeitou plano obsoleto antes da transação; Polkit no negou instalação user; root foi impedido de operar plano user do uid 1000; serviço parado produziu ServiceUnknown. Artefatos versionados em project/evidence/uni021/. Limites: uma VM Arch x86_64; busca é listagem/filtro de refs, não índice AppStream completo; instalações nomeadas não suportadas; sem rollback, CLI pública ou qualificação de outras distribuições/Link-OS.",
-      "validatedAt": "2026-12-04T16:30:11Z",
-      "reviewer": "Devin — revisão da implementação, testes unitários/executor, E2E em VM Arch real com Flatpak/systemd/D-Bus/Polkit e validação local",
-      "reviewedAt": "2026-12-04T16:30:11Z",
+      "summary": "Implementado lifecycle Flatpak para refs app/ completas nos escopos user e system. O plano preserva remote, ref, arquitetura, branch, owner_uid em user e commit; expõe runtime/permissões e delta de permissões antes da confirmação. Polkit separa ações administrativas system de ações user, e o serviço exige owner_uid igual ao UID real do chamador. O executor usa flatpak/runuser sem timeout nem kill mutável, revalida commit remoto/instalado, executa install/update/uninstall sem --delete-data e confirma somente por nova consulta. Na VM Arch, instalação user/system, atualização user com permissão nova e remoções foram confirmadas; runtime ausente terminou failed/runtime_missing; commit remoto alterado rejeitou plano obsoleto; Polkit no negou operação user; root foi impedido de operar plano user do uid 1000; serviço parado produziu ServiceUnknown. Na VM Ubuntu 24.04, busca retornou a ref exata; instalação user e system resolveu runtime real; atualização user adicionou filesystems=home com confirmação de efeito; remoção user preservou marcador e não alterou system; remoção system foi confirmada. Artefatos versionados em project/evidence/uni021/ e project/evidence/uni021-ubuntu/. Limites: uma VM Arch x86_64 e uma VM Ubuntu 24.04 x86_64; busca é listagem/filtro de refs, não índice AppStream completo; instalações nomeadas não suportadas; sem rollback, CLI pública ou qualificação de outras distribuições/Link-OS.",
+      "validatedAt": "2026-12-04T17:01:59Z",
+      "reviewer": "Devin — revisão da implementação, testes unitários/executor, E2E em VMs Arch e Ubuntu reais com Flatpak/systemd/D-Bus/Polkit, validação local e CI",
+      "reviewedAt": "2026-12-04T17:01:59Z",
       "links": [
-        "https://github.com/Personed/Unify/commit/2e9f854e2c0e70b5a924ce3b125f21f171558593"
+        "https://github.com/Personed/Unify/commit/8bb1770ae366a7d0b85c2cb3e55cda1c935caa5f",
+        "https://github.com/Personed/Unify/pull/67",
+        "https://github.com/Personed/Unify/actions/runs/47378043313",
+        "https://github.com/Personed/Unify/actions/runs/47378043234"
       ]
     }
   },

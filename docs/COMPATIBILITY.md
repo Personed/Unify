@@ -22,10 +22,23 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 
 O job verde qualifica somente o que o script executou. Uma distribuição identificada por fixture não está automaticamente validada como sistema instalado, e um pacote DEB/RPM construído não aprova todos os providers desse sistema.
 
+
+## Lifecycle Flatpak validado em UNI-021
+
+A referência desta atualização é o commit [`8bb1770ae366a7d0b85c2cb3e55cda1c935caa5f`](https://github.com/Personed/Unify/commit/8bb1770ae366a7d0b85c2cb3e55cda1c935caa5f), mergeado por [PR #67](https://github.com/Personed/Unify/pull/67) com CI verde e verificação pós-merge. O contrato implementado cobre refs `app/` completas, remote explícito, branch, arquitetura, instalações padrão user/system e owner UID em user; instalações nomeadas não são selecionadas silenciosamente e permanecem fora da capability.
+
+| Sistema | Evidência | Fluxos confirmados | Falhas e preservação | Limite |
+| --- | --- | --- | --- | --- |
+| Arch Linux x86_64, Flatpak 1.18.6 | VM QEMU/KVM descartável com systemd, D-Bus e Polkit reais; remote local assinado descartável e runtime real Flathub. Artefatos em `project/evidence/uni021/`. | Instalação user/system, atualização user e remoção user/system confirmadas por nova consulta. | Runtime ausente classificado; plano obsoleto rejeitado; autenticação negada e UID diverso sem execução; serviço ausente diagnosticado; dados user preservados. | Uma VM Arch tradicional; não qualifica derivados nem Link-OS. |
+| Ubuntu 24.04 x86_64, Flatpak 1.14.6 | VM QEMU/KVM descartável Ubuntu 24.04.5 com systemd, D-Bus e Polkit reais; remote local assinado descartável e runtime real Flathub. Artefatos em `project/evidence/uni021-ubuntu/`. | Busca de ref exata, instalação user/system, atualização user com `filesystems=home` e remoção user/system confirmadas por nova consulta. | Dados user preservados; instalação system permaneceu ao remover user. | Uma VM Ubuntu 24.04; não qualifica Debian/Fedora/openSUSE ou derivados para lifecycle. |
+
+Nos dois ambientes, a remoção omitiu `--delete-data`. A busca é listagem/filtro de refs de um remote explícito, não índice AppStream completo. Não há rollback automático nem atomicidade entre refs ou providers. A validação de lifecycle não substitui a validação de inventário dos providers nativos nem aprova UG-04 para uma candidata de release.
+
 ## Evidências por capacidade
 
 | Capacidade | Evidência existente | Limite |
 | --- | --- | --- |
+| Flatpak | Lifecycle user/system validado em VMs Arch e Ubuntu 24.04 descritas na seção UNI-021, com refs/remotes explícitos, owner UID, confirmação de efeitos/permissões, preservação de dados e nova consulta nativa. | Somente essas duas VMs x86_64; busca limitada a refs, sem instalações nomeadas, rollback, CLI pública, atomicidade entre refs/providers ou qualificação de outras distribuições. |
 | Snap | API snapd `/v2/snaps` no socket do sistema; em Ubuntu 22.04.5/snapd 2.76 o scan do Unify publicou 4 instalações, mesmo total da resposta real da API; fixtures preservam revisão/canal. | Inventário somente leitura; identidade não prova posse nem autoriza escrita. |
 | AppImage | Leitura passiva de cabeçalhos, fixtures e registro de descoberta de AppImage oficial. | Não monta nem executa arquivos; importação gerenciada, atualização e remoção ainda não validadas. |
 | Lançadores XDG | Fixtures de parser e vínculos exatos; registro histórico de 53 lançadores de sistema no host Debian, 11 vínculos AppStream e nenhum lançador de usuário. | `Exec` não é executado; descoberta e identidade não estabelecem posse de pacote ou capacidade de remoção. |
