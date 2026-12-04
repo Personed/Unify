@@ -35,6 +35,7 @@ unify --json plan pacman install PACOTE > pacman-install.json
 unify --json plan pacman update PACOTE > pacman-update.json
 unify --json plan pacman update-system > pacman-update-system.json
 unify --json plan pacman remove PACOTE > pacman-remove.json
+unify --json plan pacman repair-sync-database > pacman-repair-sync.json
 
 # Flatpak exige escopo, remote e ref completa app/id/arquitetura/branch
 unify --json plan flatpak --scope user install REMOTE app/ID/ARCH/BRANCH > flatpak-install.json
@@ -50,6 +51,16 @@ unify --json plan appimage remove DIGEST > appimage-remove.json
 ```
 
 A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
+
+## Diagnóstico e reparo limitado
+
+```sh
+unify --json diagnose
+unify --json plan pacman repair-sync-database > pacman-repair-sync.json
+unify --json submit pacman-repair-sync.json --yes --wait
+```
+
+`unify diagnose` é read-only e separa inventário, instalação do provider, fonte/remotes e serviço IPC. A matriz normativa está em `docs/PROVIDER_REPAIR_MATRIX.md`. Nesta revisão o único reparo mutável implementado é o refresh da base sync Pacman quando ausente/obsoleta; ele usa `pacman -Sy` no serviço autorizado, altera somente os índices sync declarados no plano e não altera pacotes instalados. Não há rollback do estado anterior nem reparo para Flatpak, AppImage, APT, DNF, Zypper ou Snap.
 
 ## Execução e acompanhamento
 
@@ -73,4 +84,4 @@ Com `--json`, todas as respostas usam o envelope `unify.cli` v1. Falhas antes da
 - Providers implementados nesta CLI: Pacman system, Flatpak user/system e AppImage gerenciada user. APT, DNF, Zypper, Snap e demais escopos permanecem sem execução CLI validada nesta revisão.
 - A CLI não executa AppImages nem comandos `Exec` descobertos.
 - A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-026 e UNI-027.
-- Rollback público, operações compostas entre providers e atomicidade global continuam indisponíveis.
+- Rollback público, operações compostas entre providers e atomicidade global continuam indisponíveis. O reparo Pacman é limitado à base sync e não é rollback de aplicações.

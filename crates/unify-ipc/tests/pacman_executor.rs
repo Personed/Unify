@@ -139,6 +139,7 @@ fn enqueue(fixture: &Fixture, plan: &OperationPlan) -> String {
                     OperationAction::Install => "install",
                     OperationAction::Update => "update",
                     OperationAction::Remove => "remove",
+                    OperationAction::Repair => "repair",
                 }
                 .into(),
                 target_key: plan.target.key(),

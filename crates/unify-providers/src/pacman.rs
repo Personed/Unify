@@ -1,6 +1,7 @@
 use crate::process::{run_inventory_query, run_native_transaction, TransactionOutput};
 use anyhow::{bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -245,6 +246,112 @@ pub fn build_full_system_upgrade_plan(
 
 pub const PACMAN_SYSTEM_RESOURCE_KEY: &str = "pacman/system";
 pub const PACMAN_BASE_TARGET: &str = "arch-base-system";
+pub const PACMAN_SYNC_DB_TARGET: &str = "pacman-sync-database";
+pub const PACMAN_SYNC_DIR: &str = "/var/lib/pacman/sync";
+
+pub fn sync_database_fingerprint(sync_dir: &Path) -> Result<String> {
+    let mut entries = Vec::new();
+    match fs::read_dir(sync_dir) {
+        Ok(read_dir) => {
+            for entry in read_dir {
+                let entry = entry?;
+                if !entry.file_name().to_string_lossy().ends_with(".db") {
+                    continue;
+                }
+                let metadata = entry.metadata()?;
+                let modified = metadata
+                    .modified()?
+                    .duration_since(SystemTime::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs();
+                entries.push((
+                    entry.file_name().to_string_lossy().into_owned(),
+                    metadata.len(),
+                    modified,
+                ));
+            }
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error).context(sync_dir.display().to_string()),
+    }
+    entries.sort();
+    let mut hasher = Sha256::new();
+    for (name, len, modified) in entries {
+        hasher.update(name.as_bytes());
+        hasher.update(len.to_le_bytes());
+        hasher.update(modified.to_le_bytes());
+    }
+    use std::fmt::Write;
+    Ok(hasher
+        .finalize()
+        .iter()
+        .fold(String::new(), |mut output, byte| {
+            let _ = write!(output, "{byte:02x}");
+            output
+        }))
+}
+
+pub fn build_sync_database_repair_plan(now: u64) -> Result<OperationPlan, String> {
+    build_sync_database_repair_plan_in(Path::new(PACMAN_SYNC_DIR), now)
+}
+
+pub fn build_sync_database_repair_plan_in(
+    sync_dir: &Path,
+    now: u64,
+) -> Result<OperationPlan, String> {
+    let state =
+        sync_database_state(sync_dir, now, 7 * 86_400).map_err(|error| error.to_string())?;
+    let state_description = match state {
+        SyncDatabaseState::Missing => "base sync ausente".to_string(),
+        SyncDatabaseState::Stale { oldest_age_secs } => {
+            format!("base sync obsoleta há pelo menos {oldest_age_secs} segundos")
+        }
+        SyncDatabaseState::Current { .. } => {
+            return Err("base sync já está dentro da validade; reparo não é necessário".into())
+        }
+    };
+    let fingerprint = sync_database_fingerprint(sync_dir).map_err(|error| error.to_string())?;
+    let mut target = Installation::new(
+        ProviderId::Pacman,
+        Scope::System,
+        PACMAN_SYNC_DB_TARGET,
+        PACMAN_SYNC_DB_TARGET,
+    );
+    target.revision = Some(fingerprint);
+    build_plan(PlanInput {
+        action: OperationAction::Repair,
+        target,
+        created_at: now,
+        valid_for_secs: 300,
+        to_version: None,
+        effects: vec![
+            PlannedEffect {
+                kind: "pacman_sync_database_refresh".into(),
+                description: format!(
+                    "Repara somente as bases sync em {PACMAN_SYNC_DIR} com transação nativa `pacman -Sy`; diagnóstico: {state_description}. Nenhum pacote é instalado, atualizado ou removido."
+                ),
+                reversible: false,
+            },
+            PlannedEffect {
+                kind: "rollback_not_guaranteed".into(),
+                description: "Não há rollback do estado anterior da base sync nem garantia de atomicidade com alterações externas concorrentes.".into(),
+                reversible: false,
+            },
+        ],
+        preconditions: vec![
+            PlanPrecondition {
+                kind: "sync_database_fingerprint".into(),
+                description: "arquivos .db observados no planejamento permanecem inalterados até a execução".into(),
+            },
+            PlanPrecondition {
+                kind: "native_lock_preserved".into(),
+                description: "locks nativos do Pacman são respeitados e nunca removidos pelo Unify".into(),
+            },
+        ],
+        confidence: PlanConfidence::ProviderReported,
+    })
+    .map_err(|error| format!("plano de reparo inválido: {error:?}"))
+}
 
 #[derive(Debug, Clone)]
 pub struct PacmanLifecycleConfig {
@@ -406,6 +513,37 @@ pub fn validate_lifecycle_plan(
     {
         return Err("somente alvos pacman/system são executáveis nesta fatia".into());
     }
+    if plan.action == OperationAction::Repair {
+        if plan.target.native_id != PACMAN_SYNC_DB_TARGET
+            || plan.target.locator != PACMAN_SYNC_DB_TARGET
+            || plan.target.owner_uid.is_some()
+        {
+            return Err(
+                "reparo Pacman validado cobre somente pacman-sync-database em system".into(),
+            );
+        }
+        if !plan
+            .effects
+            .iter()
+            .any(|effect| effect.kind == "pacman_sync_database_refresh")
+        {
+            return Err("reparo Pacman exige efeito explícito pacman_sync_database_refresh".into());
+        }
+        let sync_dir = Path::new(PACMAN_SYNC_DIR);
+        let current = sync_database_fingerprint(sync_dir)
+            .map_err(|error| format!("diagnóstico da base sync: {error:#}"))?;
+        if Some(&current) != plan.target.revision.as_ref() {
+            return Err("plano obsoleto: base sync mudou após o planejamento".into());
+        }
+        match sync_database_state(sync_dir, now, 7 * 86_400)
+            .map_err(|error| format!("estado da base sync: {error:#}"))?
+        {
+            SyncDatabaseState::Missing | SyncDatabaseState::Stale { .. } => return Ok(()),
+            SyncDatabaseState::Current { .. } => {
+                return Err("plano obsoleto: base sync já está dentro da validade".into())
+            }
+        }
+    }
     let name = plan.target.native_id.as_str();
     let base_update = name == PACMAN_BASE_TARGET && plan.target.locator == PACMAN_BASE_TARGET;
     if !base_update && !valid_package_name(name) {
@@ -453,6 +591,9 @@ pub fn validate_lifecycle_plan(
                     local.version
                 ));
             }
+        }
+        OperationAction::Repair => {
+            return Err("reparo Pacman fora do alvo documentado não é suportado".into());
         }
         OperationAction::Update => {
             if !plan
@@ -531,6 +672,14 @@ pub fn lifecycle_transaction_args(plan: &OperationPlan) -> Result<Vec<String>, S
             "never",
             name,
         ],
+        OperationAction::Repair => vec![
+            "--sync",
+            "--refresh",
+            "--noconfirm",
+            "--noprogressbar",
+            "--color",
+            "never",
+        ],
     };
     Ok(args.into_iter().map(str::to_string).collect())
 }
@@ -603,6 +752,29 @@ fn verify_lifecycle_state_result(
                             local.version
                         )))
                     }
+                }
+            }
+        }
+        OperationAction::Repair => {
+            if name != PACMAN_SYNC_DB_TARGET {
+                return Ok(PacmanStateVerification::UnexpectedState(
+                    "alvo de reparo inesperado".into(),
+                ));
+            }
+            let sync_dir = Path::new(PACMAN_SYNC_DIR);
+            let current = sync_database_fingerprint(sync_dir)
+                .map_err(|error| format!("diagnóstico da base sync: {error:#}"))?;
+            match sync_database_state(sync_dir, 0, 0)
+                .map_err(|error| format!("estado da base sync: {error:#}"))?
+            {
+                SyncDatabaseState::Current { .. }
+                    if plan.target.revision.as_deref() != Some(current.as_str()) =>
+                {
+                    Ok(PacmanStateVerification::DesiredState)
+                }
+                SyncDatabaseState::Current { .. } => Ok(PacmanStateVerification::Unchanged),
+                SyncDatabaseState::Missing | SyncDatabaseState::Stale { .. } => {
+                    Ok(PacmanStateVerification::Unchanged)
                 }
             }
         }
@@ -704,6 +876,43 @@ mod lifecycle_tests {
                 "never"
             ]
         );
+    }
+
+    #[test]
+    fn sync_database_repair_plan_is_limited_and_fingerprinted() {
+        let directory = tempfile::tempdir().unwrap();
+        let plan = build_sync_database_repair_plan_in(directory.path(), 100).unwrap();
+        assert_eq!(plan.action, OperationAction::Repair);
+        assert_eq!(plan.target.native_id, PACMAN_SYNC_DB_TARGET);
+        assert_eq!(plan.target.locator, PACMAN_SYNC_DB_TARGET);
+        assert!(plan.target.revision.is_some());
+        assert!(plan
+            .effects
+            .iter()
+            .any(|effect| effect.kind == "pacman_sync_database_refresh" && !effect.reversible));
+        assert!(plan
+            .effects
+            .iter()
+            .any(|effect| effect.kind == "rollback_not_guaranteed"));
+        assert_eq!(
+            lifecycle_transaction_args(&plan).unwrap(),
+            [
+                "--sync",
+                "--refresh",
+                "--noconfirm",
+                "--noprogressbar",
+                "--color",
+                "never"
+            ]
+        );
+    }
+
+    #[test]
+    fn sync_database_repair_plan_rejects_current_database() {
+        let directory = tempfile::tempdir().unwrap();
+        std::fs::write(directory.path().join("core.db"), b"db").unwrap();
+        let error = build_sync_database_repair_plan_in(directory.path(), 100).unwrap_err();
+        assert!(error.contains("já está dentro da validade"), "{error}");
     }
 
     #[test]

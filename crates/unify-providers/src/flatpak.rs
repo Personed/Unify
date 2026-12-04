@@ -631,6 +631,7 @@ pub fn build_flatpak_plan(
                 OperationAction::Install => "install",
                 OperationAction::Update => "update",
                 OperationAction::Remove => "remove",
+                OperationAction::Repair => "repair",
             }
         ),
         description: format!(
@@ -681,6 +682,9 @@ pub fn build_flatpak_plan(
                 description: "a remoção não usa --delete-data; dados em ~/.var/app permanecem preservados por padrão".into(),
                 reversible: false,
             });
+        }
+        OperationAction::Repair => {
+            return Err("reparo Flatpak permanece indisponível nesta revisão; use diagnóstico somente leitura".into());
         }
     }
     build_plan(PlanInput {
@@ -796,8 +800,55 @@ pub fn validate_lifecycle_plan(
                 ));
             }
         }
+        OperationAction::Repair => {
+            return Err("reparo Flatpak permanece indisponível nesta revisão".into());
+        }
     }
     Ok(())
+}
+
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct FlatpakRepairDryRun {
+    pub clean: bool,
+    pub findings: Vec<String>,
+}
+
+pub fn repair_dry_run_direct(
+    executable: &str,
+    scope: Scope,
+) -> Result<FlatpakRepairDryRun, String> {
+    let output = run_flatpak_direct(executable, scope, &["repair".into(), "--dry-run".into()])?;
+    if !output.status.success() {
+        return Err(format!(
+            "flatpak repair --dry-run saiu com status {}",
+            output.status
+        ));
+    }
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let findings: Vec<String> = stderr
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .take(12)
+        .map(|line| line.chars().take(240).collect())
+        .collect();
+    Ok(FlatpakRepairDryRun {
+        clean: findings.is_empty(),
+        findings,
+    })
+}
+
+pub fn remotes_direct(executable: &str, scope: Scope) -> Result<Vec<String>, String> {
+    let output = run_flatpak_direct(executable, scope, &["remotes".into()])?;
+    if !output.status.success() {
+        return Err(format!("flatpak remotes saiu com status {}", output.status));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter_map(|line| line.split_whitespace().next())
+        .filter(|name| !name.is_empty())
+        .map(str::to_string)
+        .collect())
 }
 
 pub fn lifecycle_transaction_args(plan: &OperationPlan) -> Result<Vec<String>, String> {
@@ -828,6 +879,9 @@ pub fn lifecycle_transaction_args(plan: &OperationPlan) -> Result<Vec<String>, S
             "--assumeyes".into(),
             reference.full(),
         ]),
+        OperationAction::Repair => {
+            Err("reparo Flatpak permanece indisponível nesta revisão".into())
+        }
     }
 }
 
@@ -899,6 +953,9 @@ pub fn verify_lifecycle_state(
                 FlatpakStateVerification::Unchanged
             }
         }
+        OperationAction::Repair => FlatpakStateVerification::UnexpectedState(
+            "reparo Flatpak não é uma operação executável nesta revisão".into(),
+        ),
     }
 }
 

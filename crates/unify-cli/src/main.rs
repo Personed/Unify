@@ -102,6 +102,8 @@ enum Action {
     Providers,
     /// Verifica somente a integridade e o estado do inventário local.
     Doctor,
+    /// Diagnostica inventário, instalação, fontes e serviço sem mutar o sistema.
+    Diagnose,
     /// Pesquisa o inventário local por nome, identidade ou identificador nativo.
     Search { query: String },
     /// Exibe um aplicativo pelo ID exato mostrado em list.
@@ -225,6 +227,7 @@ impl Action {
             Self::List => "list",
             Self::Providers => "providers",
             Self::Doctor => "doctor",
+            Self::Diagnose => "diagnose",
             Self::Search { .. } => "search",
             Self::Info { .. } => "info",
         }
@@ -610,6 +613,25 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             }
             if !integrity_ok {
                 return Ok(ExitCode::FAILURE);
+            }
+        }
+        Action::Diagnose => {
+            let inventory = open_inventory(cli.db.clone())?;
+            let diagnostics = inventory.diagnostics().map_err(|error| {
+                fatal_error(
+                    ErrorCode::InventoryUnavailable,
+                    format!("diagnóstico do inventário: {error:#}"),
+                    true,
+                )
+            })?;
+            let output = management::run_diagnose(diagnostics)?;
+            if cli.json {
+                write_json(
+                    out,
+                    &Envelope::new("diagnose", ResponseStatus::Ok, &output.data, Vec::new()),
+                )?;
+            } else {
+                write!(out, "{}", output.human)?;
             }
         }
         Action::List => {

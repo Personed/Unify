@@ -100,6 +100,7 @@ fn action_name(action: OperationAction) -> &'static str {
         OperationAction::Install => "install",
         OperationAction::Update => "update",
         OperationAction::Remove => "remove",
+        OperationAction::Repair => "repair",
     }
 }
 

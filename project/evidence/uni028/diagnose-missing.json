@@ -1,0 +1,225 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "diagnose",
+  "status": "ok",
+  "data": {
+    "inventory": {
+      "installation_count": 0,
+      "integrity_check": [
+        "ok"
+      ],
+      "page_count": 8,
+      "page_size": 4096,
+      "schema_version": 3,
+      "source_count": 0
+    },
+    "providers": [
+      {
+        "installation": {
+          "detail": "base local acessível; pacman 7.1.0.r9.g54d9411-4",
+          "status": "ok"
+        },
+        "repair": {
+          "detail": "somente refresh da base sync via pacman -Sy, com plano, fingerprint e Polkit",
+          "status": "requires_authorization"
+        },
+        "rollback": {
+          "detail": "o estado anterior da base sync não é restaurado; nenhum rollback global é anunciado",
+          "status": "not_guaranteed"
+        },
+        "source": {
+          "provider": "pacman",
+          "scope": "system"
+        },
+        "source_health": {
+          "detail": "base sync ausente; reparo limitado disponível",
+          "status": "degraded"
+        }
+      },
+      {
+        "installation": {
+          "detail": "flatpak repair --dry-run não encontrou inconsistências",
+          "status": "ok"
+        },
+        "repair": {
+          "detail": "nenhum reparo Flatpak mutável é oferecido nesta revisão",
+          "status": "unsupported"
+        },
+        "rollback": {
+          "detail": "nenhum rollback Flatpak é anunciado",
+          "status": "unsupported"
+        },
+        "source": {
+          "provider": "flatpak",
+          "scope": "user"
+        },
+        "source_health": {
+          "detail": "remotes configurados: flathub, full-fixture, unify-fp",
+          "status": "ok"
+        }
+      },
+      {
+        "installation": {
+          "detail": "flatpak repair --dry-run não encontrou inconsistências",
+          "status": "ok"
+        },
+        "repair": {
+          "detail": "nenhum reparo Flatpak mutável é oferecido nesta revisão",
+          "status": "unsupported"
+        },
+        "rollback": {
+          "detail": "nenhum rollback Flatpak é anunciado",
+          "status": "unsupported"
+        },
+        "source": {
+          "provider": "flatpak",
+          "scope": "system"
+        },
+        "source_health": {
+          "detail": "remotes configurados: flathub, unify-fp",
+          "status": "ok"
+        }
+      },
+      {
+        "installation": {
+          "detail": "0 instalações gerenciadas íntegras",
+          "status": "ok"
+        },
+        "repair": {
+          "detail": "nenhum reparo AppImage mutável é oferecido nesta revisão",
+          "status": "unsupported"
+        },
+        "rollback": {
+          "detail": "backup interno existe para atualização, mas não há rollback público/anunciado",
+          "status": "unsupported"
+        },
+        "source": {
+          "provider": "appimage",
+          "scope": "user"
+        },
+        "source_health": {
+          "detail": "não há fonte global nativa; origens são arquivo/URL byte-exatos registrados por instalação",
+          "status": "unknown"
+        }
+      },
+      {
+        "installation": {
+          "detail": "não inspecionado nesta revisão",
+          "status": "unknown"
+        },
+        "repair": {
+          "detail": "reparo não implementado/validado nesta revisão",
+          "status": "unsupported"
+        },
+        "rollback": {
+          "detail": "nenhum rollback é anunciado",
+          "status": "unsupported"
+        },
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "source_health": {
+          "detail": "provider de inventário; lifecycle/reparo não validado",
+          "status": "unknown"
+        }
+      },
+      {
+        "installation": {
+          "detail": "não inspecionado nesta revisão",
+          "status": "unknown"
+        },
+        "repair": {
+          "detail": "reparo não implementado/validado nesta revisão",
+          "status": "unsupported"
+        },
+        "rollback": {
+          "detail": "nenhum rollback é anunciado",
+          "status": "unsupported"
+        },
+        "source": {
+          "provider": "dnf",
+          "scope": "system"
+        },
+        "source_health": {
+          "detail": "provider de inventário; lifecycle/reparo não validado",
+          "status": "unknown"
+        }
+      },
+      {
+        "installation": {
+          "detail": "não inspecionado nesta revisão",
+          "status": "unknown"
+        },
+        "repair": {
+          "detail": "reparo não implementado/validado nesta revisão",
+          "status": "unsupported"
+        },
+        "rollback": {
+          "detail": "nenhum rollback é anunciado",
+          "status": "unsupported"
+        },
+        "source": {
+          "provider": "zypper",
+          "scope": "system"
+        },
+        "source_health": {
+          "detail": "provider de inventário; lifecycle/reparo não validado",
+          "status": "unknown"
+        }
+      },
+      {
+        "installation": {
+          "detail": "não inspecionado nesta revisão",
+          "status": "unknown"
+        },
+        "repair": {
+          "detail": "reparo não implementado/validado nesta revisão",
+          "status": "unsupported"
+        },
+        "rollback": {
+          "detail": "nenhum rollback é anunciado",
+          "status": "unsupported"
+        },
+        "source": {
+          "provider": "snap",
+          "scope": "system"
+        },
+        "source_health": {
+          "detail": "provider de inventário; lifecycle/reparo não validado",
+          "status": "unknown"
+        }
+      },
+      {
+        "installation": {
+          "detail": "não inspecionado nesta revisão",
+          "status": "unknown"
+        },
+        "repair": {
+          "detail": "reparo não implementado/validado nesta revisão",
+          "status": "unsupported"
+        },
+        "rollback": {
+          "detail": "nenhum rollback é anunciado",
+          "status": "unsupported"
+        },
+        "source": {
+          "provider": "desktop_entry",
+          "scope": "user"
+        },
+        "source_health": {
+          "detail": "metadado passivo; não há reparo de aplicação",
+          "status": "unknown"
+        }
+      }
+    ],
+    "service": {
+      "detail": "nome dev.unify.Manager1 presente no barramento",
+      "status": "ok"
+    }
+  },
+  "errors": []
+}

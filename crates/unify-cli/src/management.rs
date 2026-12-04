@@ -16,22 +16,23 @@ use unify_ipc::{
 use unify_providers::{
     appimage_managed::{
         appimage_user_resource_key, build_import_plan, build_remove_plan, build_update_plan,
-        AppImageUpdateSource,
+        diagnose_managed_installation, AppImageUpdateSource,
     },
     flatpak::{
         build_flatpak_plan, flatpak_user_resource_key, lookup_host_user_account,
         query_installed_info_direct, query_remote_info_direct, query_remote_refs_direct,
-        FlatpakReference, FLATPAK_SYSTEM_RESOURCE_KEY,
+        remotes_direct, repair_dry_run_direct, FlatpakReference, FLATPAK_SYSTEM_RESOURCE_KEY,
     },
     pacman::{
-        build_full_system_upgrade_plan, build_package_plan, query_local_package_with_executable,
-        query_package_info, query_sync_search, sync_database_state, PacmanSearchResult,
-        PACMAN_SYSTEM_RESOURCE_KEY,
+        build_full_system_upgrade_plan, build_package_plan, build_sync_database_repair_plan,
+        query_local_package_with_executable, query_package_info, query_sync_search,
+        sync_database_state, PacmanSearchResult, PACMAN_SYSTEM_RESOURCE_KEY,
     },
 };
 
 use crate::{cli_error, fatal_error, printable, usage_error};
 use unify_core::ErrorCode;
+use unify_inventory::InventoryDiagnostics;
 
 const PACMAN: &str = "/usr/bin/pacman";
 const FLATPAK: &str = "/usr/bin/flatpak";
@@ -80,6 +81,8 @@ pub(crate) enum PacmanPlanCommand {
     UpdateSystem,
     /// Planeja remoção de um pacote instalado exato.
     Remove { package: String },
+    /// Planeja reparo limitado da base sync ausente/obsoleta; não altera pacotes instalados.
+    RepairSyncDatabase,
 }
 
 #[derive(Subcommand)]
@@ -251,6 +254,9 @@ fn pacman_plan(action: &PacmanPlanCommand) -> Result<OperationPlan> {
         }
         PacmanPlanCommand::UpdateSystem => build_full_system_upgrade_plan(now(), state)
             .map_err(|error| anyhow::anyhow!("plano update-system Pacman inválido: {error:?}")),
+        PacmanPlanCommand::RepairSyncDatabase => {
+            build_sync_database_repair_plan(now()).map_err(anyhow::Error::msg)
+        }
         PacmanPlanCommand::Remove { package } => {
             let local = query_local_package_with_executable(PACMAN, package)
                 .map_err(anyhow::Error::msg)?
@@ -353,6 +359,320 @@ fn appimage_plan(action: &AppImagePlanAction) -> Result<OperationPlan> {
             )
         }
     }
+}
+
+#[derive(Serialize)]
+pub(crate) struct DiagnoseData {
+    inventory: InventoryDiagnostics,
+    service: DiagnosticCheck,
+    providers: Vec<ProviderDiagnosis>,
+}
+
+#[derive(Serialize)]
+struct DiagnosticCheck {
+    status: &'static str,
+    detail: String,
+}
+
+impl DiagnosticCheck {
+    fn new(status: &'static str, detail: impl Into<String>) -> Self {
+        Self {
+            status,
+            detail: detail.into(),
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct ProviderDiagnosis {
+    source: unify_core::Source,
+    installation: DiagnosticCheck,
+    source_health: DiagnosticCheck,
+    repair: DiagnosticCheck,
+    rollback: DiagnosticCheck,
+}
+
+fn service_diagnostic() -> DiagnosticCheck {
+    let result = std::panic::catch_unwind(|| {
+        let runtime = match tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+        {
+            Ok(runtime) => runtime,
+            Err(error) => return format!("erro runtime: {error};false"),
+        };
+        runtime.block_on(async {
+            match zbus::Connection::system().await {
+                Ok(connection) => {
+                    match zbus::Proxy::new(
+                        &connection,
+                        "org.freedesktop.DBus",
+                        "/org/freedesktop/DBus",
+                        "org.freedesktop.DBus",
+                    )
+                    .await
+                    {
+                        Ok(proxy) => {
+                            match proxy.call::<_, _, bool>("NameHasOwner", &(IPC_NAME,)).await {
+                                Ok(true) => {
+                                    "nome dev.unify.Manager1 presente no barramento;true".into()
+                                }
+                                Ok(false) => {
+                                    "nome dev.unify.Manager1 ausente no barramento;false".into()
+                                }
+                                Err(error) => format!("consulta D-Bus falhou: {error};false"),
+                            }
+                        }
+                        Err(error) => format!("proxy D-Bus falhou: {error};false"),
+                    }
+                }
+                Err(error) => format!("barramento de sistema indisponível: {error};false"),
+            }
+        })
+    });
+    let text = result.unwrap_or_else(|_| "consulta de serviço falhou;false".into());
+    let (detail, ok) = text.rsplit_once(';').unwrap_or((text.as_str(), "false"));
+    DiagnosticCheck::new(
+        if ok == "true" { "ok" } else { "unavailable" },
+        printable(detail),
+    )
+}
+
+fn command_check(path: &str, label: &str) -> DiagnosticCheck {
+    if Path::new(path).is_file() {
+        DiagnosticCheck::new("ok", format!("{label} disponível em {path}"))
+    } else {
+        DiagnosticCheck::new("unavailable", format!("{label} ausente em {path}"))
+    }
+}
+
+fn unsupported_row(provider: ProviderId, scope: Scope, detail: &str) -> ProviderDiagnosis {
+    ProviderDiagnosis {
+        source: unify_core::Source::new(provider, scope),
+        installation: command_check("", "instalação"),
+        source_health: DiagnosticCheck::new("unknown", detail),
+        repair: DiagnosticCheck::new(
+            "unsupported",
+            "reparo não implementado/validado nesta revisão",
+        ),
+        rollback: DiagnosticCheck::new("unsupported", "nenhum rollback é anunciado"),
+    }
+}
+
+fn pacman_diagnosis() -> ProviderDiagnosis {
+    let installation = if Path::new(PACMAN).is_file() {
+        match query_local_package_with_executable(PACMAN, "pacman") {
+            Ok(Some(package)) => DiagnosticCheck::new(
+                "ok",
+                format!("base local acessível; pacman {}", package.version),
+            ),
+            Ok(None) => DiagnosticCheck::new(
+                "degraded",
+                "pacman existe, mas pacote pacman não consta na base local",
+            ),
+            Err(error) => DiagnosticCheck::new(
+                "degraded",
+                format!("consulta da base local falhou: {error}"),
+            ),
+        }
+    } else {
+        command_check(PACMAN, "pacman")
+    };
+    let source_health =
+        match sync_database_state(Path::new("/var/lib/pacman/sync"), now(), 7 * 86_400) {
+            Ok(unify_providers::pacman::SyncDatabaseState::Current { oldest_age_secs }) => {
+                DiagnosticCheck::new(
+                    "ok",
+                    format!("base sync dentro da validade há {oldest_age_secs}s"),
+                )
+            }
+            Ok(unify_providers::pacman::SyncDatabaseState::Missing) => {
+                DiagnosticCheck::new("degraded", "base sync ausente; reparo limitado disponível")
+            }
+            Ok(unify_providers::pacman::SyncDatabaseState::Stale { oldest_age_secs }) => {
+                DiagnosticCheck::new(
+                    "degraded",
+                    format!("base sync obsoleta há {oldest_age_secs}s; reparo limitado disponível"),
+                )
+            }
+            Err(error) => DiagnosticCheck::new(
+                "unknown",
+                format!("estado da base sync não verificado: {error:#}"),
+            ),
+        };
+    let repair = if installation.status == "unavailable" {
+        DiagnosticCheck::new("unsupported", "host sem Pacman tradicional suportado")
+    } else {
+        DiagnosticCheck::new(
+            "requires_authorization",
+            "somente refresh da base sync via pacman -Sy, com plano, fingerprint e Polkit",
+        )
+    };
+    ProviderDiagnosis {
+        source: unify_core::Source::new(ProviderId::Pacman, Scope::System),
+        installation,
+        source_health,
+        repair,
+        rollback: DiagnosticCheck::new(
+            "not_guaranteed",
+            "o estado anterior da base sync não é restaurado; nenhum rollback global é anunciado",
+        ),
+    }
+}
+
+fn flatpak_diagnosis(scope: Scope) -> ProviderDiagnosis {
+    let executable_missing = !Path::new(FLATPAK).is_file();
+    let installation = if executable_missing {
+        command_check(FLATPAK, "flatpak")
+    } else {
+        match repair_dry_run_direct(FLATPAK, scope) {
+            Ok(result) if result.clean => DiagnosticCheck::new(
+                "ok",
+                "flatpak repair --dry-run não encontrou inconsistências",
+            ),
+            Ok(result) => DiagnosticCheck::new(
+                "degraded",
+                format!("dry-run relatou achados: {}", result.findings.join("; ")),
+            ),
+            Err(error) => DiagnosticCheck::new(
+                "unknown",
+                format!("dry-run read-only indisponível: {error}"),
+            ),
+        }
+    };
+    let source_health = if executable_missing {
+        command_check(FLATPAK, "flatpak")
+    } else {
+        match remotes_direct(FLATPAK, scope) {
+            Ok(remotes) if remotes.is_empty() => {
+                DiagnosticCheck::new("degraded", "nenhum remote configurado")
+            }
+            Ok(remotes) => DiagnosticCheck::new(
+                "ok",
+                format!("remotes configurados: {}", remotes.join(", ")),
+            ),
+            Err(error) => {
+                DiagnosticCheck::new("unknown", format!("consulta de remotes falhou: {error}"))
+            }
+        }
+    };
+    ProviderDiagnosis {
+        source: unify_core::Source::new(ProviderId::Flatpak, scope),
+        installation,
+        source_health,
+        repair: DiagnosticCheck::new(
+            "unsupported",
+            "nenhum reparo Flatpak mutável é oferecido nesta revisão",
+        ),
+        rollback: DiagnosticCheck::new("unsupported", "nenhum rollback Flatpak é anunciado"),
+    }
+}
+
+fn appimage_diagnosis() -> ProviderDiagnosis {
+    let uid = caller_uid().unwrap_or(0);
+    let installation = match lookup_host_user_account(uid) {
+        Ok(account) => match diagnose_managed_installation(&account.home, uid) {
+            Ok(diag)
+                if diag.malformed == 0
+                    && diag.missing_artifacts == 0
+                    && diag.missing_launchers == 0 =>
+            {
+                DiagnosticCheck::new(
+                    "ok",
+                    format!("{} instalações gerenciadas íntegras", diag.valid),
+                )
+            }
+            Ok(diag) => DiagnosticCheck::new(
+                "degraded",
+                format!(
+                    "{} válidas, {} malformadas, {} sem artefato, {} sem launcher",
+                    diag.valid, diag.malformed, diag.missing_artifacts, diag.missing_launchers
+                ),
+            ),
+            Err(error) => DiagnosticCheck::new(
+                "unknown",
+                format!("diagnóstico gerenciado falhou: {error:#}"),
+            ),
+        },
+        Err(error) => DiagnosticCheck::new("unknown", error),
+    };
+    ProviderDiagnosis {
+        source: unify_core::Source::new(ProviderId::AppImage, Scope::User),
+        installation,
+        source_health: DiagnosticCheck::new(
+            "unknown",
+            "não há fonte global nativa; origens são arquivo/URL byte-exatos registrados por instalação",
+        ),
+        repair: DiagnosticCheck::new("unsupported", "nenhum reparo AppImage mutável é oferecido nesta revisão"),
+        rollback: DiagnosticCheck::new("unsupported", "backup interno existe para atualização, mas não há rollback público/anunciado"),
+    }
+}
+
+pub(crate) fn run_diagnose(inventory: InventoryDiagnostics) -> Result<CommandOutput> {
+    let mut providers = vec![
+        pacman_diagnosis(),
+        flatpak_diagnosis(Scope::User),
+        flatpak_diagnosis(Scope::System),
+        appimage_diagnosis(),
+        unsupported_row(
+            ProviderId::Apt,
+            Scope::System,
+            "provider de inventário; lifecycle/reparo não validado",
+        ),
+        unsupported_row(
+            ProviderId::Dnf,
+            Scope::System,
+            "provider de inventário; lifecycle/reparo não validado",
+        ),
+        unsupported_row(
+            ProviderId::Zypper,
+            Scope::System,
+            "provider de inventário; lifecycle/reparo não validado",
+        ),
+        unsupported_row(
+            ProviderId::Snap,
+            Scope::System,
+            "provider de inventário; lifecycle/reparo não validado",
+        ),
+        unsupported_row(
+            ProviderId::DesktopEntry,
+            Scope::User,
+            "metadado passivo; não há reparo de aplicação",
+        ),
+    ];
+    for row in &mut providers {
+        if row.installation.detail == "instalação ausente em " {
+            row.installation = DiagnosticCheck::new("unknown", "não inspecionado nesta revisão");
+        }
+    }
+    let service = service_diagnostic();
+    let data = DiagnoseData {
+        inventory,
+        service,
+        providers,
+    };
+    let mut human = format!(
+        "inventário: integridade {}\nserviço: {} — {}\n",
+        printable(&data.inventory.integrity_check.join("; ")),
+        data.service.status,
+        printable(&data.service.detail)
+    );
+    for row in &data.providers {
+        human.push_str(&format!(
+            "{}/{}: instalação={} fonte={} reparo={} rollback={}\n",
+            row.source.provider.as_str(),
+            row.source.scope.as_str(),
+            row.installation.status,
+            row.source_health.status,
+            row.repair.status,
+            row.rollback.status
+        ));
+    }
+    Ok(CommandOutput {
+        data: serde_json::to_value(data)?,
+        human,
+        failed: false,
+    })
 }
 
 #[derive(Serialize)]
@@ -461,6 +781,7 @@ fn plan_summary(plan: &OperationPlan) -> String {
             OperationAction::Install => "install",
             OperationAction::Update => "update",
             OperationAction::Remove => "remove",
+            OperationAction::Repair => "repair",
         },
         plan.target.key()
     );

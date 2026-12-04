@@ -18,6 +18,11 @@
     <message>Authentication is required to remove applications</message>
     <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
   </action>
+  <action id="dev.unify.operation.repair">
+    <description>Repair application provider state with Unify</description>
+    <message>Authentication is required to repair application provider state</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+  </action>
   <action id="dev.unify.operation.user.install">
     <description>Install applications in the caller-owned user installation</description>
     <message>Unify will install an application in your user installation</message>

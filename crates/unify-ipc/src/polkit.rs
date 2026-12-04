@@ -41,6 +41,7 @@ impl AuthorizationRequest {
                     | "user.update"
                     | "user.remove"
                     | "user.cancel"
+                    | "repair"
             ),
             "ação Polkit desconhecida"
         );

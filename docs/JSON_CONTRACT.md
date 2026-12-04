@@ -17,7 +17,7 @@ Toda resposta JSON de comando parseado com sucesso usa este envelope:
 ```
 
 - `contract.name` é `unify.cli` e `contract.version` é o inteiro `1`.
-- `command` é um de `scan`, `watch`, `catalog`, `plan`, `submit`, `operation`, `list`, `providers`, `doctor`, `search` ou `info`.
+- `command` é um de `scan`, `watch`, `catalog`, `plan`, `submit`, `operation`, `list`, `providers`, `doctor`, `diagnose`, `search` ou `info`.
 - `status` é `ok`, `partial_failure` ou `failed`.
 - `data` contém o resultado do comando, ou `null` em erro fatal antes de haver resultado.
 - `errors` é sempre um array. Em `scan` com falhas parciais ele agrega os erros estruturados das fontes; o detalhe também permanece na fonte correspondente.
@@ -90,6 +90,7 @@ Na implementação atual, `unify providers` não executa um scan nem consulta da
 - `operation`: `data.operation` contém a view IPC pública ou resposta de cancelamento; `data.progress` lista transições em `wait`. Uma espera expirada usa `provider_timeout` e a operação pode ser reconectada pelo mesmo identificador. Detalhes operacionais em [CLI_MANAGEMENT.md](CLI_MANAGEMENT.md).
 - `providers`: `data.providers[]` contém `source`, `backend`, `availability` e `capabilities` por provider/escopo.
 - `doctor`: `data` contém integridade, versão do esquema SQLite e contagens. Esse número é a versão do banco, não a versão do contrato JSON.
+- `diagnose`: `data` contém o mesmo diagnóstico de inventário, um check de serviço IPC e linhas por provider com `installation`, `source_health`, `repair` e `rollback`. O comando é somente leitura; status `unsupported` significa indisponibilidade explícita, não falha de execução.
 - `list` e `search`: `data.applications[]` contém aplicativos observados.
 - `info`: `data` contém um aplicativo e suas instalações.
 

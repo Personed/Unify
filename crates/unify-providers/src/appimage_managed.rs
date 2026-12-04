@@ -215,6 +215,9 @@ pub fn execute_appimage_transaction(
             ]
         }
         OperationAction::Remove => vec!["remove".to_string(), digest.clone()],
+        OperationAction::Repair => {
+            return Err("reparo AppImage permanece indisponível nesta revisão".into())
+        }
         OperationAction::Update => {
             let new_digest = plan
                 .to_version
@@ -269,6 +272,60 @@ pub enum AppImageStateVerification {
     Unchanged,
     UnexpectedState(String),
     Inconclusive(String),
+}
+
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct ManagedInstallationDiagnosis {
+    pub entries: usize,
+    pub valid: usize,
+    pub malformed: usize,
+    pub missing_artifacts: usize,
+    pub missing_launchers: usize,
+}
+
+pub fn diagnose_managed_installation(
+    home: &Path,
+    owner_uid: u32,
+) -> Result<ManagedInstallationDiagnosis> {
+    let root = managed_root(home);
+    let mut diagnosis = ManagedInstallationDiagnosis {
+        entries: 0,
+        valid: 0,
+        malformed: 0,
+        missing_artifacts: 0,
+        missing_launchers: 0,
+    };
+    let read_dir = match fs::read_dir(&root) {
+        Ok(value) => value,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(diagnosis),
+        Err(error) => return Err(error).with_context(|| format!("ler {}", root.display())),
+    };
+    for entry in read_dir {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if validate_digest(&name).is_err() || !entry.file_type()?.is_dir() {
+            diagnosis.entries += 1;
+            diagnosis.malformed += 1;
+            continue;
+        }
+        diagnosis.entries += 1;
+        match read_ownership(home, &name) {
+            Ok(ManagedState::Present(ownership)) if ownership.owner_uid == owner_uid => {
+                diagnosis.valid += 1;
+                if !artifact_path(home, &name).is_file() {
+                    diagnosis.missing_artifacts += 1;
+                }
+                if !launcher_path_for_key(home, ownership.app_key()).is_file() {
+                    diagnosis.missing_launchers += 1;
+                }
+            }
+            Ok(ManagedState::Present(_))
+            | Ok(ManagedState::Absent)
+            | Ok(ManagedState::Invalid(_)) => diagnosis.malformed += 1,
+            Err(_) => diagnosis.malformed += 1,
+        }
+    }
+    Ok(diagnosis)
 }
 
 pub fn appimage_user_resource_key(uid: u32) -> String {
@@ -1630,6 +1687,9 @@ pub fn validate_appimage_plan(plan: &OperationPlan, home: &Path, now: u64) -> Re
                 "estado gerenciado alterado ou inválido"
             );
         }
+        OperationAction::Repair => {
+            bail!("reparo AppImage permanece indisponível nesta revisão")
+        }
         OperationAction::Update => {
             let new_digest = plan
                 .to_version
@@ -1741,6 +1801,11 @@ pub fn verify_appimage_plan_state(plan: &OperationPlan, home: &Path) -> AppImage
             }
         },
         OperationAction::Update => verify_update_plan_state(plan, home),
+        OperationAction::Repair => {
+            return AppImageStateVerification::UnexpectedState(
+                "reparo AppImage não é uma operação executável nesta revisão".into(),
+            )
+        }
     };
     if verification == AppImageStateVerification::DesiredState
         && plan.action == OperationAction::Install

@@ -20,7 +20,7 @@ Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para es
 
 `unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A CLI pública de lifecycle cobre somente Pacman system, Flatpak user/system e AppImage gerenciada user conforme [CLI_MANAGEMENT.md](docs/CLI_MANAGEMENT.md); capabilities de escrita fora desses contratos permanecem indisponíveis. Em Arch tradicional, Pacman declara install/update/remove como `requires_authorization` após UNI-020. Flatpak user/system e AppImage gerenciada user também declaram operações lifecycle validadas por suas fatias, incluindo atualização AppImage digest-fixada após UNI-027; rollback público de AppImage permanece indisponível.
 
-`unify doctor` executa `PRAGMA integrity_check` no inventário e informa versão do esquema, contagens e páginas SQLite. Ele não faz reparos nem verifica instalações de aplicativos.
+`unify doctor` executa `PRAGMA integrity_check` no inventário e informa versão do esquema, contagens e páginas SQLite. `unify diagnose` complementa esse diagnóstico sem elevação, separando instalação, fonte e serviço; reparos mutáveis são limitados à matriz documentada e exigem serviço/Polkit.
 
 O scan consulta a base RPM usada pelo DNF no Fedora, a base dpkg usada pelo APT no Ubuntu, a base do Pacman no Arch, o Zypper no openSUSE, Snap quando o daemon responde e as instalações padrão de usuário e sistema do Flatpak, quando disponíveis. Os providers RPM, APT e Pacman também incluem pacotes instalados sem componente gráfico. Em sistemas Ubuntu/Debian, somente registros no estado `installed` entram no inventário.
 

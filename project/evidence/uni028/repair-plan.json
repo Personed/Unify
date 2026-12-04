@@ -1,0 +1,58 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "repair",
+      "confidence": "provider_reported",
+      "created_at": 1796421197,
+      "effects": [
+        {
+          "description": "Repara somente as bases sync em /var/lib/pacman/sync com transação nativa `pacman -Sy`; diagnóstico: base sync ausente. Nenhum pacote é instalado, atualizado ou removido.",
+          "kind": "pacman_sync_database_refresh",
+          "reversible": false
+        },
+        {
+          "description": "Não há rollback do estado anterior da base sync nem garantia de atomicidade com alterações externas concorrentes.",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "9ef65d48ce41adaf",
+      "expires_at": 1796421497,
+      "from_version": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "id": "plan-ce42bcf1d71ecf6a",
+      "preconditions": [
+        {
+          "description": "arquivos .db observados no planejamento permanecem inalterados até a execução",
+          "kind": "sync_database_fingerprint"
+        },
+        {
+          "description": "locks nativos do Pacman são respeitados e nunca removidos pelo Unify",
+          "kind": "native_lock_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "d7adfd7020238dd3",
+      "target": {
+        "architecture": null,
+        "locator": "pacman-sync-database",
+        "native_id": "pacman-sync-database",
+        "origin": null,
+        "path": null,
+        "revision": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source": {
+          "provider": "pacman",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}
