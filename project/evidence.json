@@ -449,6 +449,34 @@
         "https://github.com/Personed/Unify/actions/runs/47332547125",
         "https://github.com/Personed/Unify/actions/runs/47332547297"
       ]
+    },
+    "UNI-023": {
+      "status": "passed",
+      "commit": "5f8dde9dcffa3ba53e9ca7d8b17e7c62f6d37f64",
+      "environment": "Ubuntu 22.04.5 LTS da VM descartável do agente para implementação/testes locais; GitHub Actions em Ubuntu, Debian, Fedora, Arch e openSUSE. Nenhuma operação de lifecycle ou escrita em gerenciador executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "cargo test -p unify-core --test registry_trust",
+        "cargo run -p unify-core --example registry_trust_fixtures",
+        "git diff --exit-code -- contracts/examples/registry-trust",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "git diff --check",
+        "GitHub Actions backend nas cinco distribuições e workflow de projeto"
+      ],
+      "summary": "Implementada verificação inicial de confiança do registro e artefatos. Política local versionada fixa chaves Ed25519 por fingerprint SHA-256; bootstrap, validade e revogação são validados. Assinatura destacada cobre identidade, revisão, datas, chave e digest do registro; assinatura inválida, adulteração, expiração, revogação, metadata attack e regressão de revisão são rejeitados. Rotação é assinada por chave vigente e rejeita replay/campos alterados. Política offline nunca estende expiração e limites/redirects de metadados são explícitos. Artefatos exigem digest íntegro, metadados vigentes, limite de tamanho e assinatura Ed25519 válida quando obrigatória. Fixtures determinísticos versionados cobrem rotação, revogação, expiração, ataque de metadados e adulteração; o gerador reproduz os arquivos sem diff. Documentação registra manutenção, bootstrap, rotação, revogação e que confiança da fonte não substitui autorização ou posse.",
+      "validatedAt": "2026-12-04T12:47:36Z",
+      "reviewer": "Devin — revisão da implementação criptográfica, fixtures, documentação e CI",
+      "reviewedAt": "2026-12-04T12:47:36Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/5f8dde9dcffa3ba53e9ca7d8b17e7c62f6d37f64",
+        "https://github.com/Personed/Unify/pull/64",
+        "https://github.com/Personed/Unify/actions/runs/47336918001",
+        "https://github.com/Personed/Unify/actions/runs/47336917951"
+      ]
     }
   },
   "gateEvidence": {
