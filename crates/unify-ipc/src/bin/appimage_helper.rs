@@ -1,6 +1,6 @@
 use anyhow::{bail, Context, Result};
 use unify_providers::appimage_managed::{
-    decode_path_hex, import_appimage, remove_appimage, validate_digest,
+    decode_path_hex, import_appimage, remove_appimage, update_appimage, validate_digest,
 };
 use unify_providers::flatpak::lookup_host_user_account;
 
@@ -45,7 +45,23 @@ fn main() -> Result<()> {
             remove_appimage(&account.home, digest, uid)?;
             println!("removed:{digest}");
         }
-        _ => bail!("uso: unify-appimage-helper import DIGEST ORIGEM_HEX ARCH | remove DIGEST"),
+        Some("update") if args.len() == 5 => {
+            let current_digest = args.get(2).context("digest atual ausente")?;
+            let new_digest = args.get(3).context("digest novo ausente")?;
+            let encoded_source = args.get(4).context("origem ausente")?;
+            validate_digest(current_digest)?;
+            validate_digest(new_digest)?;
+            update_appimage(
+                &account.home,
+                current_digest,
+                new_digest,
+                encoded_source,
+                uid,
+                now(),
+            )?;
+            println!("updated:{current_digest}:{new_digest}");
+        }
+        _ => bail!("uso: unify-appimage-helper import DIGEST ORIGEM_HEX ARCH | remove DIGEST | update DIGEST_ATUAL DIGEST_NOVO ORIGEM"),
     }
     Ok(())
 }

@@ -3,7 +3,8 @@ use std::{ffi::OsString, path::PathBuf};
 use unify_core::{OperationAction, PlanConfirmation};
 use unify_ipc::{IPC_NAME, IPC_PATH};
 use unify_providers::appimage_managed::{
-    appimage_user_resource_key, build_import_plan, build_remove_plan,
+    appimage_user_resource_key, build_import_plan, build_remove_plan, build_update_plan,
+    AppImageUpdateSource,
 };
 use unify_providers::flatpak::lookup_host_user_account;
 
@@ -65,12 +66,27 @@ async fn main() -> Result<()> {
                     uid,
                     now(),
                 )?,
-                other => bail!("ação inválida: {other:?}; use install ou remove"),
+                Some("update") => {
+                    let digest = args.get(3).and_then(|value| value.to_str()).context("digest atual ausente")?;
+                    let source = match args.get(4).and_then(|value| value.to_str()) {
+                        Some("file") => AppImageUpdateSource::File(PathBuf::from(
+                            args.get(5).context("caminho da atualização ausente")?.clone(),
+                        )),
+                        Some("url") => AppImageUpdateSource::Url(
+                            args.get(5).and_then(|value| value.to_str()).context("URL ausente")?.into(),
+                        ),
+                        other => bail!("origem inválida: {other:?}; use file ou url"),
+                    };
+                    let new_digest = args.get(6).and_then(|value| value.to_str()).context("digest novo ausente")?;
+                    build_update_plan(&account.home, digest, &source, new_digest, uid, now())?
+                }
+                other => bail!("ação inválida: {other:?}; use install, remove ou update"),
             };
-            if plan.action != OperationAction::Install && plan.action != OperationAction::Remove {
+            if !matches!(plan.action, OperationAction::Install | OperationAction::Remove | OperationAction::Update) {
                 bail!("ação não suportada");
             }
-            let key = args.get(4).and_then(|value| value.to_str()).unwrap_or("manual-key");
+            let key_position = if args.get(2).and_then(|value| value.to_str()) == Some("update") { 7 } else { 4 };
+            let key = args.get(key_position).and_then(|value| value.to_str()).unwrap_or("manual-key");
             println!("{}", serde_json::to_string_pretty(&planned_request(plan, key))?);
         }
         Some("submit") => {
@@ -98,7 +114,7 @@ async fn main() -> Result<()> {
             }
         }
         _ => bail!(
-            "uso: appimage_contract_client plan-json install CAMINHO [idempotency] | plan-json remove DIGEST [idempotency] | submit ARQUIVO | get ID | wait ID | cancel ID"
+            "uso: appimage_contract_client plan-json install CAMINHO [idempotency] | plan-json remove DIGEST [idempotency] | plan-json update DIGEST file CAMINHO DIGEST_NOVO [idempotency] | plan-json update DIGEST url URL DIGEST_NOVO [idempotency] | submit ARQUIVO | get ID | wait ID | cancel ID"
         ),
     }
     Ok(())

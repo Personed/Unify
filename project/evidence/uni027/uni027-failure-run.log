@@ -1,0 +1,144 @@
+== cenário 1: artifact baixado divergente nunca substitui ativo ==
+status:SuccessConfirmed:invalid-install-wait.json
+status:Failed:invalid-update-wait.json
+invalid-detail=artifact_changed: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-b5e9c58b901334f9.appimage.log)
+invalid-update=failed-without-effect active-version-preserved
+status:SuccessConfirmed:invalid-remove-wait.json
+== cenário 2: falha de rede antes/durante download ==
+status:SuccessConfirmed:net-install-wait.json
+status:Failed:network-update-wait.json
+network-interruption=failed-without-effect active-version-preserved
+status:SuccessConfirmed:net-remove-wait.json
+== cenário 3: arquivo de atualização substituído após planejamento ==
+status:SuccessConfirmed:stale-install-wait.json
+status:Failed:stale-update-wait.json
+stale-detail=plano rejeitado antes da mutação: arquivo de atualização substituído após planejamento
+stale-plan=failed-before-mutation active-version-preserved
+status:SuccessConfirmed:stale-remove-wait.json
+== cenário 4: disco cheio durante staging/backup ==
+status:SuccessConfirmed:df-install-wait.json
+status:Failed:df-update-wait.json
+diskfull-detail=disk_full: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-d7e413b4a7180822.appimage.log)
+disk-full=failed-without-effect tmpfs-unmounted launcher-residue-cleaned
+== cenário 5: restart do serviço durante mutação grande ==
+status:SuccessConfirmed:restart-install-wait.json
+service-mainpid-before-kill=28213
+  31391 root     /usr/sbin/runuser -u ubuntu -- /usr/bin/unify-appimage-helper update 8b703a5aa0e71e98a7fcfc5a147351f4714a032b61c230668af1ae321411c4ee 05dc459c76cc28e23afdc84a8376ec6b5117574c6f249d720d20d88e45bdca73 filehex:2f746d702f7273742d6e65772e417070496d616765
+  31393 ubuntu   /usr/bin/unify-appimage-helper update 8b703a5aa0e71e98a7fcfc5a147351f4714a032b61c230668af1ae321411c4ee 05dc459c76cc28e23afdc84a8376ec6b5117574c6f249d720d20d88e45bdca73 filehex:2f746d702f7273742d6e65772e417070496d616765
+service-restarted=active
+status:SuccessConfirmed:restart-update-wait.json
+restart=service-recovered helper-completed backup-and-new-version-verified
+status:SuccessConfirmed:restart-remove-wait.json
+== cenário 6: cancelamento antes do provider ==
+status:SuccessConfirmed:cancel-install-wait.json
+{"schema_version":1,"operation_id":"op-c7cda22d1eda9bae","outcome":"cancelled"}
+cancel-outcome=cancelled-before-provider
+status:Cancelled:cancel-queued-wait.json
+cancellation=queued-operation-cancelled-before-mutation active-version-preserved
+status:SuccessConfirmed:cancel-remove-wait.json
+== journal e logs ==
+operation_id,action,status,phase,target_key,outcome_detail
+op-b14d671980e48cc0,install,success_confirmed,completed,appimage:user:managed/fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76#uid=1000,"confirmado por nova consulta do provider"
+op-fafba25468790060,install,failed,completed,appimage:user:managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138#uid=1000,"plano rejeitado antes da mutação: arquivo substituído após planejamento"
+op-274ea30a6e016dac,install,success_confirmed,completed,appimage:user:managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138#uid=1000,"confirmado por nova consulta do provider"
+op-9ed224e9084eaa47,remove,failed,completed,appimage:user:managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138#uid=1000,"ownership_conflict: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-9ed224e9084eaa47.appimage.log)"
+op-ceeb8c72fc79fe63,remove,success_confirmed,completed,appimage:user:managed/9cf2ae243e17b7b23305401b823312debe32f6db325d05336f22fbd57d193138#uid=1000,"confirmado por nova consulta do provider"
+op-61c8a52af435de0f,install,failed,completed,appimage:user:managed/476761a1f93abd73f502e49a5d6483d82cb1321e504bb7d7af26a863d5b0f6b5#uid=1000,"disk_full: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-61c8a52af435de0f.appimage.log)"
+op-8114151bc6619eb5,install,success_confirmed,completed,appimage:user:managed/2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387#uid=1000,"confirmado por nova consulta do provider"
+op-fd92130814404066,remove,success_confirmed,completed,appimage:user:managed/2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387#uid=1000,"confirmado por nova consulta do provider"
+op-256e8adabda47036,install,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-72249c88770c3171,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-256e89dabda46e83,install,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-72249988770c2c58,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-1d870c157ffd8523,install,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-813fbdbf9dedbf61,update,failed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"provider_error: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-813fbdbf9dedbf61.appimage.log)"
+op-8d0ebf995afc1a09,update,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-f34b2dab58dccc5c,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-54e3d403c2389ebd,install,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-7fce4a7d4743c9cf,update,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-5bd48d1858befce7,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-54e3d103c23899a4,install,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-7fce4b7d4743cb82,update,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-5bd48c1858befb34,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-54e3d203c2389b57,install,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-7fce4c7d4743cd35,update,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-fcdc981479ecd302,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-f2b30751f5d961fa,install,failed,completed,appimage:user:managed/630a925575da722f60480d2f72c4c6d4682f954175194b86527c152b3b6f9735#uid=1000,"plano rejeitado antes da mutação: caminho de AppImage deve ser absoluto"
+op-f2b30651f5d96047,install,success_confirmed,completed,appimage:user:managed/630a925575da722f60480d2f72c4c6d4682f954175194b86527c152b3b6f9735#uid=1000,"confirmado por nova consulta do provider"
+op-b5e9cb8b90133f2b,update,failed,completed,appimage:user:managed/630a925575da722f60480d2f72c4c6d4682f954175194b86527c152b3b6f9735#uid=1000,"artifact_changed: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-b5e9cb8b90133f2b.appimage.log)"
+op-fdf5b8ea272d064c,remove,success_confirmed,completed,appimage:user:managed/630a925575da722f60480d2f72c4c6d4682f954175194b86527c152b3b6f9735#uid=1000,"confirmado por nova consulta do provider"
+op-4a54f8106e560bd3,install,success_confirmed,completed,appimage:user:managed/bd702ef692efae391bfa9c006dc3ee5bee7934c590fa785a98e3a72976833819#uid=1000,"confirmado por nova consulta do provider"
+op-33254bc0aad9cdae,update,failed,completed,appimage:user:managed/bd702ef692efae391bfa9c006dc3ee5bee7934c590fa785a98e3a72976833819#uid=1000,"network_interruption: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-33254bc0aad9cdae.appimage.log)"
+op-7cf956ede7262748,remove,success_confirmed,completed,appimage:user:managed/bd702ef692efae391bfa9c006dc3ee5bee7934c590fa785a98e3a72976833819#uid=1000,"confirmado por nova consulta do provider"
+op-caa5cec5dcfc3dc5,install,success_confirmed,completed,appimage:user:managed/b25250dc69d6c5745be4cd00cfad669f9476600873595d60999bd3ea2d94a7cc#uid=1000,"confirmado por nova consulta do provider"
+op-cc11b427c78a3685,update,failed,completed,appimage:user:managed/b25250dc69d6c5745be4cd00cfad669f9476600873595d60999bd3ea2d94a7cc#uid=1000,"plano rejeitado antes da mutação: arquivo de atualização substituído após planejamento"
+op-84605c69076d7572,remove,success_confirmed,completed,appimage:user:managed/b25250dc69d6c5745be4cd00cfad669f9476600873595d60999bd3ea2d94a7cc#uid=1000,"confirmado por nova consulta do provider"
+op-ec4c55cf7ce3d66a,install,success_confirmed,completed,appimage:user:managed/9e071223e70972729987c4dcf4f990978457d9717a1eae020fcb3845cca60ce0#uid=1000,"confirmado por nova consulta do provider"
+op-d7e419b4a7181254,update,success_confirmed,completed,appimage:user:managed/9e071223e70972729987c4dcf4f990978457d9717a1eae020fcb3845cca60ce0#uid=1000,"confirmado por nova consulta do provider"
+op-f2b30451f5d95ce1,install,success_confirmed,completed,appimage:user:managed/630a925575da722f60480d2f72c4c6d4682f954175194b86527c152b3b6f9735#uid=1000,"confirmado por nova consulta do provider"
+op-b5e9d18b9013495d,update,failed,completed,appimage:user:managed/630a925575da722f60480d2f72c4c6d4682f954175194b86527c152b3b6f9735#uid=1000,"artifact_changed: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-b5e9d18b9013495d.appimage.log)"
+op-fdf5b6ea272d02e6,remove,success_confirmed,completed,appimage:user:managed/630a925575da722f60480d2f72c4c6d4682f954175194b86527c152b3b6f9735#uid=1000,"confirmado por nova consulta do provider"
+op-4a54fe106e561605,install,success_confirmed,completed,appimage:user:managed/bd702ef692efae391bfa9c006dc3ee5bee7934c590fa785a98e3a72976833819#uid=1000,"confirmado por nova consulta do provider"
+op-33254dc0aad9d114,update,failed,completed,appimage:user:managed/bd702ef692efae391bfa9c006dc3ee5bee7934c590fa785a98e3a72976833819#uid=1000,"network_interruption: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-33254dc0aad9d114.appimage.log)"
+op-7cf95cede726317a,remove,success_confirmed,completed,appimage:user:managed/bd702ef692efae391bfa9c006dc3ee5bee7934c590fa785a98e3a72976833819#uid=1000,"confirmado por nova consulta do provider"
+op-caa5c8c5dcfc3393,install,success_confirmed,completed,appimage:user:managed/b25250dc69d6c5745be4cd00cfad669f9476600873595d60999bd3ea2d94a7cc#uid=1000,"confirmado por nova consulta do provider"
+op-cc11ae27c78a2c53,update,failed,completed,appimage:user:managed/b25250dc69d6c5745be4cd00cfad669f9476600873595d60999bd3ea2d94a7cc#uid=1000,"plano rejeitado antes da mutação: arquivo de atualização substituído após planejamento"
+op-84605669076d6b40,remove,success_confirmed,completed,appimage:user:managed/b25250dc69d6c5745be4cd00cfad669f9476600873595d60999bd3ea2d94a7cc#uid=1000,"confirmado por nova consulta do provider"
+op-ec4c4fcf7ce3cc38,install,failed,completed,appimage:user:managed/9e071223e70972729987c4dcf4f990978457d9717a1eae020fcb3845cca60ce0#uid=1000,"ownership_conflict: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-ec4c4fcf7ce3cc38.appimage.log)"
+op-f2b30351f5d95b2e,install,success_confirmed,completed,appimage:user:managed/402dc075d23c5a417be87d4f6450caed28e8324647c163d6ee2bd4cff41714b5#uid=1000,"confirmado por nova consulta do provider"
+op-b5e9d08b901347aa,update,failed,completed,appimage:user:managed/402dc075d23c5a417be87d4f6450caed28e8324647c163d6ee2bd4cff41714b5#uid=1000,"artifact_changed: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-b5e9d08b901347aa.appimage.log)"
+op-fdf5b7ea272d0499,remove,success_confirmed,completed,appimage:user:managed/402dc075d23c5a417be87d4f6450caed28e8324647c163d6ee2bd4cff41714b5#uid=1000,"confirmado por nova consulta do provider"
+op-4a54fd106e561452,install,success_confirmed,completed,appimage:user:managed/d594b3cee3fca907c3762f761b0a7e986d44dba1ce570e66f2833f6c829baf7b#uid=1000,"confirmado por nova consulta do provider"
+op-33254ec0aad9d2c7,update,failed,completed,appimage:user:managed/d594b3cee3fca907c3762f761b0a7e986d44dba1ce570e66f2833f6c829baf7b#uid=1000,"network_interruption: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-33254ec0aad9d2c7.appimage.log)"
+op-7cf95dede726332d,remove,success_confirmed,completed,appimage:user:managed/d594b3cee3fca907c3762f761b0a7e986d44dba1ce570e66f2833f6c829baf7b#uid=1000,"confirmado por nova consulta do provider"
+op-caa5c7c5dcfc31e0,install,success_confirmed,completed,appimage:user:managed/dfbb012091b29008380a2cbfb6633d16b736e8ec2d66dc104237f2248ec19bbe#uid=1000,"confirmado por nova consulta do provider"
+op-cc11ad27c78a2aa0,update,failed,completed,appimage:user:managed/dfbb012091b29008380a2cbfb6633d16b736e8ec2d66dc104237f2248ec19bbe#uid=1000,"plano rejeitado antes da mutação: arquivo de atualização substituído após planejamento"
+op-84605769076d6cf3,remove,success_confirmed,completed,appimage:user:managed/dfbb012091b29008380a2cbfb6633d16b736e8ec2d66dc104237f2248ec19bbe#uid=1000,"confirmado por nova consulta do provider"
+op-ec4c50cf7ce3cdeb,install,success_confirmed,completed,appimage:user:managed/d954175a90920f6abd0288e1a88a28386627c7ad3568e401d43482395784c52d#uid=1000,"confirmado por nova consulta do provider"
+op-d7e418b4a71810a1,update,failed,completed,appimage:user:managed/d954175a90920f6abd0288e1a88a28386627c7ad3568e401d43482395784c52d#uid=1000,"disk_full: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-d7e418b4a71810a1.appimage.log)"
+op-6b030a10c09f9fd6,install,success_confirmed,completed,appimage:user:managed/b710d6200ad2fbdd2cc1498b2c69d97b88bf5e911579ac827de804be2afb66a9#uid=1000,"confirmado por nova consulta do provider"
+op-fbc6b744d75a6ca2,update,success_confirmed,completed,appimage:user:managed/b710d6200ad2fbdd2cc1498b2c69d97b88bf5e911579ac827de804be2afb66a9#uid=1000,"confirmado por nova consulta do provider"
+op-f2b30251f5d9597b,install,success_confirmed,completed,appimage:user:managed/78f7a63dc7138603ba4bcd18140225f5462897711f58d437939f7e0396ddf0e2#uid=1000,"confirmado por nova consulta do provider"
+op-b5e9cf8b901345f7,update,failed,completed,appimage:user:managed/78f7a63dc7138603ba4bcd18140225f5462897711f58d437939f7e0396ddf0e2#uid=1000,"artifact_changed: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-b5e9cf8b901345f7.appimage.log)"
+op-fdf5b4ea272cff80,remove,success_confirmed,completed,appimage:user:managed/78f7a63dc7138603ba4bcd18140225f5462897711f58d437939f7e0396ddf0e2#uid=1000,"confirmado por nova consulta do provider"
+op-4a54fc106e56129f,install,success_confirmed,completed,appimage:user:managed/092f90c6cb3f4e6fda1303c9755bb8c5c8b11d9c933a9c2fc75d478089f093de#uid=1000,"confirmado por nova consulta do provider"
+op-33254fc0aad9d47a,update,failed,completed,appimage:user:managed/092f90c6cb3f4e6fda1303c9755bb8c5c8b11d9c933a9c2fc75d478089f093de#uid=1000,"network_interruption: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-33254fc0aad9d47a.appimage.log)"
+op-7cf95aede7262e14,remove,success_confirmed,completed,appimage:user:managed/092f90c6cb3f4e6fda1303c9755bb8c5c8b11d9c933a9c2fc75d478089f093de#uid=1000,"confirmado por nova consulta do provider"
+op-caa5cac5dcfc36f9,install,success_confirmed,completed,appimage:user:managed/bf471aa5fc2bc39f0db0bceb8a6f7b0c2e8cc33691bea61321f2ca20e749413b#uid=1000,"confirmado por nova consulta do provider"
+op-cc11b027c78a2fb9,update,failed,completed,appimage:user:managed/bf471aa5fc2bc39f0db0bceb8a6f7b0c2e8cc33691bea61321f2ca20e749413b#uid=1000,"plano rejeitado antes da mutação: arquivo de atualização substituído após planejamento"
+op-84605869076d6ea6,remove,success_confirmed,completed,appimage:user:managed/bf471aa5fc2bc39f0db0bceb8a6f7b0c2e8cc33691bea61321f2ca20e749413b#uid=1000,"confirmado por nova consulta do provider"
+op-ec4c51cf7ce3cf9e,install,success_confirmed,completed,appimage:user:managed/f84d1f9b54f2c8fd111833b94085bd19c95bcd90b5a6f50a21f38ed49cd6a94c#uid=1000,"confirmado por nova consulta do provider"
+op-d7e415b4a7180b88,update,failed,completed,appimage:user:managed/f84d1f9b54f2c8fd111833b94085bd19c95bcd90b5a6f50a21f38ed49cd6a94c#uid=1000,"disk_full: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-d7e415b4a7180b88.appimage.log)"
+op-6b030910c09f9e23,install,success_confirmed,completed,appimage:user:managed/bd8325fd066476e9c32f3ad2bbe3f387b3ee6bf22d5280405234e278fb02008b#uid=1000,"confirmado por nova consulta do provider"
+op-fbc6b644d75a6aef,update,failed,completed,appimage:user:managed/bd8325fd066476e9c32f3ad2bbe3f387b3ee6bf22d5280405234e278fb02008b#uid=1000,"nova verificação confirmou que o estado gerenciado não mudou"
+op-f2b30151f5d957c8,install,success_confirmed,completed,appimage:user:managed/0ed47f873045a7f6895bd17e0dd4469857aed3d84dee80f331b1854cc1bd50b8#uid=1000,"confirmado por nova consulta do provider"
+op-b5e9ce8b90134444,update,failed,completed,appimage:user:managed/0ed47f873045a7f6895bd17e0dd4469857aed3d84dee80f331b1854cc1bd50b8#uid=1000,"artifact_changed: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-b5e9ce8b90134444.appimage.log)"
+op-fdf5b5ea272d0133,remove,success_confirmed,completed,appimage:user:managed/0ed47f873045a7f6895bd17e0dd4469857aed3d84dee80f331b1854cc1bd50b8#uid=1000,"confirmado por nova consulta do provider"
+op-4a54fb106e5610ec,install,success_confirmed,completed,appimage:user:managed/7a58466fffc823414476e2d3e1fb2eeb628a20184af5272e4ef2f48ddf553d77#uid=1000,"confirmado por nova consulta do provider"
+op-332550c0aad9d62d,update,failed,completed,appimage:user:managed/7a58466fffc823414476e2d3e1fb2eeb628a20184af5272e4ef2f48ddf553d77#uid=1000,"network_interruption: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-332550c0aad9d62d.appimage.log)"
+op-7cf95bede7262fc7,remove,success_confirmed,completed,appimage:user:managed/7a58466fffc823414476e2d3e1fb2eeb628a20184af5272e4ef2f48ddf553d77#uid=1000,"confirmado por nova consulta do provider"
+op-caa5c9c5dcfc3546,install,success_confirmed,completed,appimage:user:managed/8db7ab5500d86235bfe325ec219cc6d5efe4633e6402677992b7fd7a0d266493#uid=1000,"confirmado por nova consulta do provider"
+op-cc11af27c78a2e06,update,failed,completed,appimage:user:managed/8db7ab5500d86235bfe325ec219cc6d5efe4633e6402677992b7fd7a0d266493#uid=1000,"plano rejeitado antes da mutação: arquivo de atualização substituído após planejamento"
+op-84605969076d7059,remove,success_confirmed,completed,appimage:user:managed/8db7ab5500d86235bfe325ec219cc6d5efe4633e6402677992b7fd7a0d266493#uid=1000,"confirmado por nova consulta do provider"
+op-ec4c52cf7ce3d151,install,success_confirmed,completed,appimage:user:managed/edee0eed3d35afc9a52b3df59f9e83cf0d897110d407d8df4a1335e64a6fc71b#uid=1000,"confirmado por nova consulta do provider"
+op-d7e416b4a7180d3b,update,failed,completed,appimage:user:managed/edee0eed3d35afc9a52b3df59f9e83cf0d897110d407d8df4a1335e64a6fc71b#uid=1000,"disk_full: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-d7e416b4a7180d3b.appimage.log)"
+op-6b030810c09f9c70,install,success_confirmed,completed,appimage:user:managed/5585b1f91d7288d91b539c8f4a3a35a5e8c4c205db8d6261d9591dd0e5fb21c5#uid=1000,"confirmado por nova consulta do provider"
+op-fbc6b544d75a693c,update,success_confirmed,completed,appimage:user:managed/5585b1f91d7288d91b539c8f4a3a35a5e8c4c205db8d6261d9591dd0e5fb21c5#uid=1000,"confirmado por nova consulta do provider"
+op-f2b30051f5d95615,install,success_confirmed,completed,appimage:user:managed/a8c5ba13ebadb2c1465386a13397375c98905b29e7421d9bc354ba033995f63c#uid=1000,"confirmado por nova consulta do provider"
+op-b5e9c58b901334f9,update,failed,completed,appimage:user:managed/a8c5ba13ebadb2c1465386a13397375c98905b29e7421d9bc354ba033995f63c#uid=1000,"artifact_changed: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-b5e9c58b901334f9.appimage.log)"
+op-fdf5c2ea272d174a,remove,success_confirmed,completed,appimage:user:managed/a8c5ba13ebadb2c1465386a13397375c98905b29e7421d9bc354ba033995f63c#uid=1000,"confirmado por nova consulta do provider"
+op-4a5502106e561cd1,install,success_confirmed,completed,appimage:user:managed/aec033304e32122e0bb4ffd1be9f1cdc827451e6bbc8e0333d3e4997e1da676e#uid=1000,"confirmado por nova consulta do provider"
+op-332541c0aad9bcb0,update,failed,completed,appimage:user:managed/aec033304e32122e0bb4ffd1be9f1cdc827451e6bbc8e0333d3e4997e1da676e#uid=1000,"network_interruption: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-332541c0aad9bcb0.appimage.log)"
+op-7cf950ede7261d16,remove,success_confirmed,completed,appimage:user:managed/aec033304e32122e0bb4ffd1be9f1cdc827451e6bbc8e0333d3e4997e1da676e#uid=1000,"confirmado por nova consulta do provider"
+op-caa5d4c5dcfc47f7,install,success_confirmed,completed,appimage:user:managed/64312ed2ce0aff4272144a7a0d8e0bd91356a3fbac210b1bf7d4b9feb7cc4b58#uid=1000,"confirmado por nova consulta do provider"
+op-cc11ba27c78a40b7,update,failed,completed,appimage:user:managed/64312ed2ce0aff4272144a7a0d8e0bd91356a3fbac210b1bf7d4b9feb7cc4b58#uid=1000,"plano rejeitado antes da mutação: arquivo de atualização substituído após planejamento"
+op-84606269076d7fa4,remove,success_confirmed,completed,appimage:user:managed/64312ed2ce0aff4272144a7a0d8e0bd91356a3fbac210b1bf7d4b9feb7cc4b58#uid=1000,"confirmado por nova consulta do provider"
+op-ec4c4bcf7ce3c56c,install,success_confirmed,completed,appimage:user:managed/e6613d30e1bd0e62d77cab8e19ed886582942ba45aea5efeae5b57af21b5cd9e#uid=1000,"confirmado por nova consulta do provider"
+op-d7e413b4a7180822,update,failed,completed,appimage:user:managed/e6613d30e1bd0e62d77cab8e19ed886582942ba45aea5efeae5b57af21b5cd9e#uid=1000,"disk_full: helper saiu com exit status: 1; nova verificação confirmou ausência de efeito (log /var/lib/unify/transactions/op-d7e413b4a7180822.appimage.log)"
+op-6b031710c09fb5ed,install,success_confirmed,completed,appimage:user:managed/8b703a5aa0e71e98a7fcfc5a147351f4714a032b61c230668af1ae321411c4ee#uid=1000,"confirmado por nova consulta do provider"
+op-fbc6bc44d75a7521,update,success_confirmed,completed,appimage:user:managed/8b703a5aa0e71e98a7fcfc5a147351f4714a032b61c230668af1ae321411c4ee#uid=1000,"confirmado por nova consulta do provider"
+op-02e542adf393ac52,remove,success_confirmed,completed,appimage:user:managed/05dc459c76cc28e23afdc84a8376ec6b5117574c6f249d720d20d88e45bdca73#uid=1000,"confirmado por nova consulta do provider"
+op-2ecd4976bed9d320,install,success_confirmed,completed,appimage:user:managed/4fd79a39766e9c5065dd80409a8f0977263537d526471a7f5b2995d766f3481e#uid=1000,"confirmado por nova consulta do provider"
+op-c7cda22d1eda9bae,update,cancelled,completed,appimage:user:managed/4fd79a39766e9c5065dd80409a8f0977263537d526471a7f5b2995d766f3481e#uid=1000,
+op-9c962bdbb2505f6d,remove,success_confirmed,completed,appimage:user:managed/4fd79a39766e9c5065dd80409a8f0977263537d526471a7f5b2995d766f3481e#uid=1000,"confirmado por nova consulta do provider"
+FAILURE_UPDATE_E2E_RESULT=PASS

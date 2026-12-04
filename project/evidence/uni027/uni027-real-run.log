@@ -1,0 +1,30 @@
+== ambiente e artefatos reais ==
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION="24.04.5 LTS (Noble Numbat)"
+x86_64
+active
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
+f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11  /tmp/AppImageUpdate-old.AppImage
+update_url=https://github.com/AppImageCommunity/AppImageUpdate/releases/download/2.0.0-alpha-1-20251018/AppImageUpdate-x86_64.AppImage
+== importação da versão anterior real ==
+status:SuccessConfirmed:real-install-wait.json
+== dados do usuário fora da posse gerenciada ==
+== atualização real por HTTPS com digest fixo ==
+update-plan-digest-and-stable-launcher=yes
+status:SuccessConfirmed:real-update-wait.json
+52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e  /home/ubuntu/.local/share/unify/appimages/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e/artifact.AppImage
+f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11  /home/ubuntu/.local/share/unify/appimages/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e/backups/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11.AppImage
+artifact-mode=755 artifact-bytes=48638456
+backup-mode=755 backup-bytes=53359808
+launcher-mode=644 launcher-bytes=409 launcher-path=/home/ubuntu/.local/share/applications/unify-appimage-f1747cf60058e99f.desktop
+schema2-ownership-valid=yes
+f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11  /tmp/AppImageUpdate-old.AppImage
+update-checks=new-active backup-retained stable-launcher permissions user-data-and-source-preserved
+== remoção da versão atualizada e preservação ==
+status:SuccessConfirmed:real-remove-wait.json
+remove-updated=managed-artifact-backup-and-launcher-removed user-data-and-source-preserved
+operation_id,action,status,phase,target_key,outcome_detail
+op-54e3cf03c238963e,install,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-7fce457d4743c150,update,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-fcdc931479ecca83,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+REAL_UPDATE_E2E_RESULT=PASS

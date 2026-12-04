@@ -34,7 +34,7 @@ A referência desta atualização é o commit [`8bb1770ae366a7d0b85c2cb3e55cda1c
 
 Nos dois ambientes, a remoção omitiu `--delete-data`. A busca é listagem/filtro de refs de um remote explícito, não índice AppStream completo. Não há rollback automático nem atomicidade entre refs ou providers. A validação de lifecycle não substitui a validação de inventário dos providers nativos nem aprova UG-04 para uma candidata de release.
 
-## Lifecycle AppImage gerenciada validado em UNI-026
+## Lifecycle AppImage gerenciada validado em UNI-026/UNI-027
 
 A referência desta atualização é o commit [`958a449bdf176cf5a46160f15bd28c0cd095e672`](https://github.com/Personed/Unify/commit/958a449bdf176cf5a46160f15bd28c0cd095e672). A validação desta fatia usa uma VM QEMU/KVM descartável Ubuntu 24.04.5 x86_64 com systemd, D-Bus e Polkit reais. O artifact de teste é um ELF executável x86_64 estaticamente ligado, marcado como AppImage tipo 2 e instrumentado para criar `/tmp/unify-appimage-executed` caso seja executado; nenhum fluxo do Unify executou esse arquivo e o marcador permaneceu ausente. Artefatos ficam em `project/evidence/uni026/`.
 
@@ -51,7 +51,22 @@ A referência desta atualização é o commit [`958a449bdf176cf5a46160f15bd28c0c
 | Autorização negada | Plano user alterado para UID diverso foi rejeitado com `AccessDenied` e não entrou na fila/journal. |
 | Restart do serviço | `unifyd` foi morto durante a importação de 512 MiB; o helper continuou sob `runuser`, o serviço reiniciou e a reconciliação confirmou sucesso somente após a conclusão. |
 
-Limites: somente escopo `user` não-root; somente arquiteturas ELF reconhecidas `x86_64`/`aarch64`; validação executada em Ubuntu 24.04 x86_64. Atualização/rollback é UNI-027 e permanece indisponível. Não há atomicidade com outros providers nem autenticidade/procedência além do digest e da origem registrada.
+Limites: somente escopo `user` não-root; somente arquiteturas ELF reconhecidas `x86_64`/`aarch64`; validação executada em Ubuntu 24.04 x86_64. UNI-027 valida atualização digest-fixada com backup de uma versão anterior. Rollback público/automático permanece indisponível. Não há atomicidade global com outros providers nem autenticidade/procedência além do digest e da origem registrada.
+
+
+Atualização validada em UNI-027 na mesma classe de VM Ubuntu 24.04 x86_64, usando a versão real anterior `f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11` e a versão real nova `52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e` por HTTPS:
+
+| Fluxo | Resultado observado |
+| --- | --- |
+| Atualização HTTPS digest-fixada | `success_confirmed`; artifact novo e backup tiveram hashes exatos, launcher estável da linhagem permaneceu no mesmo caminho com novo digest/Exec, artifact/backup executáveis `755`, ownership schema 2 e dados fora da posse preservados. |
+| Artifact baixado divergente | `failed`/`artifact_changed`; versão ativa e launcher permaneceram íntegros. |
+| Rede indisponível | `failed`/`network_interruption` antes da troca, sem efeito. |
+| Plano obsoleto | arquivo local alterado após planejamento causou `failed` antes da mutação. |
+| Disco cheio | tmpfs controlada causou `failed`/`disk_full` sem substituir ativo. |
+| Restart do serviço | `unifyd` morto durante update de 512 MiB; helper continuou e a reconciliação confirmou artifact novo e backup. |
+| Cancelamento | operação queued independente foi cancelada antes do provider; transação já em andamento não foi morta e concluiu confirmada. |
+
+Os artefatos e o limite de recuperação manual em hard crash ficam em `project/evidence/uni027/`.
 
 ## Evidências por capacidade
 
@@ -59,7 +74,7 @@ Limites: somente escopo `user` não-root; somente arquiteturas ELF reconhecidas 
 | --- | --- | --- |
 | Flatpak | Lifecycle user/system validado em VMs Arch e Ubuntu 24.04 descritas na seção UNI-021, com refs/remotes explícitos, owner UID, confirmação de efeitos/permissões, preservação de dados e nova consulta nativa. | Somente essas duas VMs x86_64; busca limitada a refs, sem instalações nomeadas, rollback, CLI pública, atomicidade entre refs/providers ou qualificação de outras distribuições. |
 | Snap | API snapd `/v2/snaps` no socket do sistema; em Ubuntu 22.04.5/snapd 2.76 o scan do Unify publicou 4 instalações, mesmo total da resposta real da API; fixtures preservam revisão/canal. | Inventário somente leitura; identidade não prova posse nem autoriza escrita. |
-| AppImage | Leitura passiva de cabeçalhos, fixtures, descoberta sem execução e lifecycle user de importação/remoção validado na VM Ubuntu descrita na seção UNI-026. | Não monta nem executa arquivos; somente escopo user; atualização/rollback, autenticação de procedência e outras distribuições não qualificadas. |
+| AppImage | Leitura passiva de cabeçalhos, fixtures, descoberta sem execução e lifecycle user de importação/atualização/remoção validado na VM Ubuntu descrita nas seções UNI-026/027. | Não monta nem executa arquivos; somente escopo user; atualização exige digest completo fixo e URL HTTPS/arquivo local; rollback, autenticação de procedência e outras distribuições não qualificadas. |
 | Lançadores XDG | Fixtures de parser e vínculos exatos; registro histórico de 53 lançadores de sistema no host Debian, 11 vínculos AppStream e nenhum lançador de usuário. | `Exec` não é executado; descoberta e identidade não estabelecem posse de pacote ou capacidade de remoção. |
 | Zypper | Em `opensuse/leap:16.0` sem rede, `/usr/bin/zypper ... --installed-only` saiu 106 por repositório não renovado, mas emitiu 115 solvables instalados; o scan do Unify publicou 115. Comparação com RPM: 121 linhas menos 6 pseudopacotes `gpg-pubkey` = 115. | O resultado aceito com status 106 precisa ser completo antes de substituir o snapshot; falhas de parse continuam preservando o snapshot anterior. |
 | SQLite | Testes de snapshots, concorrência, interrupção e migração de identidade descritos em `VALIDATION.md`. | Integridade do inventário não comprova recuperação das transações dos gerenciadores. |

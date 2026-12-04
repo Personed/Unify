@@ -1,0 +1,73 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796416229,
+    "effects_fingerprint": "3abc32b3fa62d2af",
+    "plan_id": "plan-2e6a4a48c269baa1"
+  },
+  "idempotency_key": "uni027-network-update-r8",
+  "plan": {
+    "action": "update",
+    "confidence": "provider_reported",
+    "created_at": 1796416229,
+    "effects": [
+      {
+        "description": "Baixar/copiar URL HTTPS https://127.0.0.1:1/indisponivel.AppImage para staging e verificar SHA-256 0000000000000000000000000000000000000000000000000000000000000000 sem executar o artifact",
+        "kind": "appimage_update_staged",
+        "reversible": false
+      },
+      {
+        "description": "Preservar o launcher estável da linhagem e trocar atomicamente seu alvo somente após verificação",
+        "kind": "appimage_update_preserve_launcher",
+        "reversible": false
+      },
+      {
+        "description": "Reter uma cópia byte a byte da versão aec033304e32122e0bb4ffd1be9f1cdc827451e6bbc8e0333d3e4997e1da676e dentro da instalação gerenciada",
+        "kind": "appimage_update_backup_retained",
+        "reversible": false
+      },
+      {
+        "description": "Preservar dados pessoais, fontes e arquivos não gerenciados",
+        "kind": "appimage_user_data_preserved",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "3abc32b3fa62d2af",
+    "expires_at": 1796416529,
+    "from_version": "aec033304e32122e0bb4ffd1be9f1cdc827451e6bbc8e0333d3e4997e1da676e",
+    "id": "plan-2e6a4a48c269baa1",
+    "preconditions": [
+      {
+        "description": "Artifact novo só pode substituir a versão ativa após SHA-256 0000000000000000000000000000000000000000000000000000000000000000 e arquitetura confirmados",
+        "kind": "appimage_update_digest"
+      },
+      {
+        "description": "Nenhuma execução da AppImage ocorre no download, verificação ou troca",
+        "kind": "appimage_no_execute"
+      },
+      {
+        "description": "Interrupção deixa a versão antiga ativa antes da troca ou a nova ativa após a troca; backup retido não é rollback público automático",
+        "kind": "appimage_update_recovery"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "357adb57776baa23",
+    "target": {
+      "architecture": "x86_64",
+      "desktop_entry_id": "unify-appimage-aec033304e32122e.desktop",
+      "locator": "managed/aec033304e32122e0bb4ffd1be9f1cdc827451e6bbc8e0333d3e4997e1da676e",
+      "native_id": "aec033304e32122e0bb4ffd1be9f1cdc827451e6bbc8e0333d3e4997e1da676e",
+      "origin": "urlhex:68747470733a2f2f3132372e302e302e313a312f696e646973706f6e6976656c2e417070496d616765",
+      "owner_uid": 1000,
+      "path": null,
+      "revision": "aec033304e32122e0bb4ffd1be9f1cdc827451e6bbc8e0333d3e4997e1da676e",
+      "source": {
+        "provider": "appimage",
+        "scope": "user"
+      },
+      "version": null
+    },
+    "to_version": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "resource_key": "appimage/user/1000",
+  "schema_version": 1
+}

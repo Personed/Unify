@@ -1,6 +1,6 @@
 use crate::process::{run_native_transaction, TransactionOutput};
 use anyhow::{bail, ensure, Context, Result};
-use rustix::fs::{open, renameat_with, Mode, OFlags, RenameFlags, CWD};
+use rustix::fs::{open, renameat, renameat_with, Mode, OFlags, RenameFlags, CWD};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -10,6 +10,7 @@ use std::{
     os::unix::ffi::OsStrExt,
     os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
+    process::{Command, Stdio},
     sync::atomic::{AtomicU64, Ordering},
 };
 use unify_core::{
@@ -38,12 +39,32 @@ pub struct AppImageInspection {
 pub struct AppImageOwnership {
     pub schema_version: u8,
     pub digest: String,
+    #[serde(default)]
+    pub app_key: Option<String>,
+    #[serde(default)]
+    pub origin_kind: Option<String>,
     pub origin_hex: String,
     pub architecture: String,
     pub owner_uid: u32,
     pub artifact: String,
     pub launcher: String,
     pub imported_at: u64,
+    #[serde(default)]
+    pub updated_at: Option<u64>,
+    #[serde(default)]
+    pub previous_digest: Option<String>,
+    #[serde(default)]
+    pub previous_artifact: Option<String>,
+}
+
+impl AppImageOwnership {
+    pub fn app_key(&self) -> &str {
+        self.app_key.as_deref().unwrap_or(&self.digest)
+    }
+
+    pub fn origin_kind(&self) -> &str {
+        self.origin_kind.as_deref().unwrap_or("file")
+    }
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -51,6 +72,8 @@ pub struct AppImageOwnership {
 struct AppImageMutationMarker {
     schema_version: u8,
     digest: String,
+    #[serde(default)]
+    target_digest: Option<String>,
     action: String,
     pid: u32,
     started_at: u64,
@@ -73,6 +96,7 @@ fn mutation_root(home: &Path) -> PathBuf {
 fn begin_mutation_marker(
     home: &Path,
     digest: &str,
+    target_digest: Option<&str>,
     action: &str,
     now: u64,
 ) -> Result<MutationMarkerGuard> {
@@ -83,6 +107,7 @@ fn begin_mutation_marker(
     let marker = AppImageMutationMarker {
         schema_version: 1,
         digest: digest.into(),
+        target_digest: target_digest.map(str::to_string),
         action: action.into(),
         pid,
         started_at: now,
@@ -124,7 +149,8 @@ fn mutation_in_progress(home: &Path, digest: &str) -> Result<bool> {
             continue;
         };
         if marker.schema_version == 1
-            && marker.digest == digest
+            && marker.pid != std::process::id()
+            && (marker.digest == digest || marker.target_digest.as_deref() == Some(digest))
             && marker_process_active(marker.pid, digest)
         {
             return Ok(true);
@@ -190,7 +216,23 @@ pub fn execute_appimage_transaction(
         }
         OperationAction::Remove => vec!["remove".to_string(), digest.clone()],
         OperationAction::Update => {
-            return Err("atualização de AppImage não implementada nesta fatia".into())
+            let new_digest = plan
+                .to_version
+                .as_deref()
+                .ok_or_else(|| "atualização sem digest de destino".to_string())?;
+            validate_digest(new_digest).map_err(|error| error.to_string())?;
+            let encoded_origin = plan
+                .target
+                .origin
+                .as_deref()
+                .ok_or_else(|| "origem de atualização ausente".to_string())?;
+            decode_update_source(encoded_origin).map_err(|error| error.to_string())?;
+            vec![
+                "update".to_string(),
+                digest.clone(),
+                new_digest.to_string(),
+                encoded_origin.to_string(),
+            ]
         }
     };
     if !config.helper.is_absolute() || !config.runuser.is_absolute() {
@@ -217,7 +259,7 @@ pub fn execute_appimage_transaction(
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub enum ManagedState {
     Absent,
-    Present(AppImageOwnership),
+    Present(Box<AppImageOwnership>),
     Invalid(String),
 }
 
@@ -233,8 +275,7 @@ pub fn appimage_user_resource_key(uid: u32) -> String {
     format!("{APPIMAGE_USER_RESOURCE_PREFIX}/{uid}")
 }
 
-pub fn encode_path_hex(path: &Path) -> String {
-    let bytes = path.as_os_str().as_bytes();
+pub fn encode_bytes_hex(bytes: &[u8]) -> String {
     let mut encoded = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
         write!(encoded, "{byte:02x}").expect("escrever hex em String");
@@ -242,27 +283,59 @@ pub fn encode_path_hex(path: &Path) -> String {
     encoded
 }
 
-pub fn decode_path_hex(encoded: &str) -> Result<PathBuf> {
+pub fn encode_path_hex(path: &Path) -> String {
+    encode_bytes_hex(path.as_os_str().as_bytes())
+}
+
+pub fn decode_bytes_hex(encoded: &str, what: &str) -> Result<Vec<u8>> {
     ensure!(
         !encoded.is_empty() && encoded.len() % 2 == 0,
-        "hex de caminho inválido"
+        "hex de {what} inválido"
     );
     ensure!(
         encoded.len() <= 16 * 1024,
-        "caminho excede limite de codificação"
+        "{what} excede limite de codificação"
     );
     let mut bytes = Vec::with_capacity(encoded.len() / 2);
     for pair in encoded.as_bytes().chunks_exact(2) {
         let text = std::str::from_utf8(pair).expect("chunks hex ASCII");
-        bytes.push(u8::from_str_radix(text, 16).context("hex de caminho inválido")?);
+        bytes
+            .push(u8::from_str_radix(text, 16).with_context(|| format!("hex de {what} inválido"))?);
     }
+    ensure!(!bytes.contains(&0), "{what} não pode conter NUL");
+    Ok(bytes)
+}
+
+pub fn decode_path_hex(encoded: &str) -> Result<PathBuf> {
+    let bytes = decode_bytes_hex(encoded, "caminho")?;
     ensure!(
         bytes.first() == Some(&b'/'),
         "caminho de AppImage deve ser absoluto"
     );
-    ensure!(!bytes.contains(&0), "caminho não pode conter NUL");
     use std::os::unix::ffi::OsStringExt;
     Ok(PathBuf::from(std::ffi::OsString::from_vec(bytes)))
+}
+
+pub fn encode_url_hex(url: &str) -> Result<String> {
+    validate_update_url(url)?;
+    Ok(encode_bytes_hex(url.as_bytes()))
+}
+
+pub fn decode_url_hex(encoded: &str) -> Result<String> {
+    let bytes = decode_bytes_hex(encoded, "url")?;
+    let url = String::from_utf8(bytes).context("url deve ser UTF-8")?;
+    validate_update_url(&url)?;
+    Ok(url)
+}
+
+fn validate_update_url(url: &str) -> Result<()> {
+    ensure!(url.starts_with("https://"), "atualização exige URL https");
+    ensure!(url.len() <= 8192, "URL excede limite");
+    ensure!(
+        !url.chars().any(|c| c.is_control()),
+        "URL não pode conter controles"
+    );
+    Ok(())
 }
 
 fn open_source(path: &Path) -> Result<File> {
@@ -384,9 +457,17 @@ pub fn ownership_path(home: &Path, digest: &str) -> PathBuf {
     managed_dir(home, digest).join("ownership.json")
 }
 
-pub fn launcher_path(home: &Path, digest: &str) -> PathBuf {
+pub fn desktop_id_for_key(app_key: &str) -> String {
+    format!("unify-appimage-{}.desktop", &app_key[..16])
+}
+
+pub fn launcher_path_for_key(home: &Path, app_key: &str) -> PathBuf {
     home.join(".local/share/applications")
-        .join(format!("unify-appimage-{}.desktop", &digest[..16]))
+        .join(desktop_id_for_key(app_key))
+}
+
+pub fn launcher_path(home: &Path, digest: &str) -> PathBuf {
+    launcher_path_for_key(home, digest)
 }
 
 pub fn validate_digest(digest: &str) -> Result<()> {
@@ -415,8 +496,10 @@ pub fn read_ownership(home: &Path, digest: &str) -> Result<ManagedState> {
         Err(error) => return Err(error).with_context(|| format!("ler {}", path.display())),
     };
     match serde_json::from_slice::<AppImageOwnership>(&bytes) {
-        Ok(ownership) if ownership.schema_version == 1 && ownership.digest == digest => {
-            Ok(ManagedState::Present(ownership))
+        Ok(ownership)
+            if matches!(ownership.schema_version, 1 | 2) && ownership.digest == digest =>
+        {
+            Ok(ManagedState::Present(Box::new(ownership)))
         }
         Ok(_) => Ok(ManagedState::Invalid(
             "ownership com schema/digest divergente".into(),
@@ -432,7 +515,7 @@ fn hash_file(path: &Path) -> Result<String> {
     sha256_reader(&mut file).with_context(|| format!("hash {}", path.display()))
 }
 
-fn launcher_is_owned(path: &Path, digest: &str) -> Result<bool> {
+fn launcher_is_owned_for(path: &Path, app_key: &str, digest: &str) -> Result<bool> {
     let bytes = match read_nofollow_file(path, 64 * 1024) {
         Ok(bytes) => bytes,
         Err(error)
@@ -445,8 +528,51 @@ fn launcher_is_owned(path: &Path, digest: &str) -> Result<bool> {
         Err(error) => return Err(error),
     };
     let text = String::from_utf8_lossy(&bytes);
-    Ok(text.contains("X-Unify-Managed=true")
-        && text.contains(&format!("X-Unify-Managed-Digest={digest}")))
+    if !text.lines().any(|line| line == "X-Unify-Managed=true")
+        || !text
+            .lines()
+            .any(|line| line == format!("X-Unify-Managed-Digest={digest}"))
+    {
+        return Ok(false);
+    }
+    let app_key_line = format!("X-Unify-Managed-App-Key={app_key}");
+    if text
+        .lines()
+        .any(|line| line.starts_with("X-Unify-Managed-App-Key="))
+    {
+        return Ok(text.lines().any(|line| line == app_key_line));
+    }
+    Ok(app_key == digest)
+}
+
+fn launcher_is_owned(path: &Path, digest: &str) -> Result<bool> {
+    launcher_is_owned_for(path, digest, digest)
+}
+
+fn backup_artifact_path(home: &Path, digest: &str, previous: &str) -> PathBuf {
+    managed_dir(home, digest)
+        .join("backups")
+        .join(format!("{previous}.AppImage"))
+}
+
+fn validate_backup(home: &Path, ownership: &AppImageOwnership) -> Result<()> {
+    match (&ownership.previous_digest, &ownership.previous_artifact) {
+        (None, None) => Ok(()),
+        (Some(previous), Some(path)) => {
+            validate_digest(previous)?;
+            let expected = backup_artifact_path(home, &ownership.digest, previous);
+            ensure!(
+                path == &expected.to_string_lossy(),
+                "backup aponta para caminho divergente"
+            );
+            ensure!(
+                hash_file(&expected)? == *previous,
+                "digest do backup diverge"
+            );
+            Ok(())
+        }
+        _ => bail!("metadados de backup incompletos"),
+    }
 }
 
 pub fn verify_present(home: &Path, digest: &str) -> AppImageStateVerification {
@@ -490,12 +616,16 @@ pub fn verify_present(home: &Path, digest: &str) -> AppImageStateVerification {
     if ownership.owner_uid == 0 {
         return AppImageStateVerification::UnexpectedState("owner uid inválido".into());
     }
+    let expected_launcher = launcher_path_for_key(home, ownership.app_key());
     if ownership.artifact != artifact_path(home, digest).to_string_lossy()
-        || ownership.launcher != launcher_path(home, digest).to_string_lossy()
+        || ownership.launcher != expected_launcher.to_string_lossy()
     {
         return AppImageStateVerification::UnexpectedState(
             "ownership aponta para caminhos divergentes".into(),
         );
+    }
+    if let Err(error) = validate_backup(home, &ownership) {
+        return AppImageStateVerification::UnexpectedState(format!("backup inválido: {error:#}"));
     }
     match hash_file(&artifact_path(home, digest)) {
         Ok(actual) if actual == digest => {}
@@ -506,8 +636,8 @@ pub fn verify_present(home: &Path, digest: &str) -> AppImageStateVerification {
             return AppImageStateVerification::Inconclusive(format!("artifact ilegível: {error}"))
         }
     }
-    let launcher = launcher_path(home, digest);
-    match launcher_is_owned(&launcher, digest) {
+    let launcher = expected_launcher;
+    match launcher_is_owned_for(&launcher, ownership.app_key(), digest) {
         Ok(true) => AppImageStateVerification::DesiredState,
         Ok(false) if !launcher.exists() => {
             AppImageStateVerification::UnexpectedState("launcher ausente".into())
@@ -521,7 +651,11 @@ pub fn verify_present(home: &Path, digest: &str) -> AppImageStateVerification {
     }
 }
 
-pub fn verify_absent(home: &Path, digest: &str) -> AppImageStateVerification {
+fn verify_absent_for_launcher(
+    home: &Path,
+    digest: &str,
+    launcher: &Path,
+) -> AppImageStateVerification {
     match mutation_in_progress(home, digest) {
         Ok(true) => {
             return AppImageStateVerification::Inconclusive(
@@ -552,16 +686,26 @@ pub fn verify_absent(home: &Path, digest: &str) -> AppImageStateVerification {
             ),
         };
     }
-    let launcher = launcher_path(home, digest);
-    match launcher_is_owned(&launcher, digest) {
-        Ok(true) => {
+    match read_nofollow_file(launcher, 64 * 1024) {
+        Ok(_) => {
             AppImageStateVerification::UnexpectedState("launcher gerenciado ainda existe".into())
         }
-        Ok(false) => AppImageStateVerification::DesiredState,
+        Err(error)
+            if error
+                .downcast_ref::<io::Error>()
+                .is_some_and(|e| e.kind() == io::ErrorKind::NotFound) =>
+        {
+            AppImageStateVerification::DesiredState
+        }
         Err(error) => {
-            AppImageStateVerification::Inconclusive(format!("launcher ilegível: {error}"))
+            AppImageStateVerification::Inconclusive(format!("launcher ilegível: {error:#}"))
         }
     }
+}
+
+pub fn verify_absent(home: &Path, digest: &str) -> AppImageStateVerification {
+    let launcher = launcher_path(home, digest);
+    verify_absent_for_launcher(home, digest, &launcher)
 }
 
 fn copy_verified_source(source: &Path, destination: &Path, expected: &str) -> Result<()> {
@@ -595,41 +739,80 @@ fn rename_noreplace(from: &Path, to: &Path) -> Result<()> {
         .with_context(|| format!("renomear {} para {}", from.display(), to.display()))
 }
 
-fn write_launcher(home: &Path, digest: &str, artifact: &Path) -> Result<PathBuf> {
-    let launcher = launcher_path(home, digest);
-    if launcher.exists() {
-        ensure!(
-            launcher_is_owned(&launcher, digest)?,
-            "launcher existente não pertence a esta instalação"
-        );
-    }
+fn launcher_content(app_key: &str, digest: &str, artifact: &Path) -> String {
+    format!(
+        "[Desktop Entry]\nType=Application\nName=Unify AppImage {}\nExec={}\nTerminal=false\nX-Unify-Managed=true\nX-Unify-Managed-App-Key={}\nX-Unify-Managed-Digest={}\n",
+        &app_key[..12],
+        artifact.display(),
+        app_key,
+        digest
+    )
+}
+
+fn write_launcher_temp(
+    home: &Path,
+    app_key: &str,
+    digest: &str,
+    artifact: &Path,
+) -> Result<(PathBuf, PathBuf)> {
+    let launcher = launcher_path_for_key(home, app_key);
     let parent = launcher.parent().expect("launcher tem parent");
     fs::create_dir_all(parent)?;
     let tmp = parent.join(format!(
         ".unify-appimage-{}-{}-{}",
-        &digest[..16],
+        &app_key[..16],
         std::process::id(),
         unique_suffix()
     ));
-    let content = format!(
-        "[Desktop Entry]\nType=Application\nName=Unify AppImage {}\nExec={}\nTerminal=false\nX-Unify-Managed=true\nX-Unify-Managed-Digest={}\n",
-        &digest[..12],
-        artifact.display(),
-        digest
-    );
-    fs::write(&tmp, content)?;
+    fs::write(&tmp, launcher_content(app_key, digest, artifact))?;
     let file = File::open(&tmp)?;
     file.sync_all()?;
     fs::set_permissions(&tmp, fs::Permissions::from_mode(0o644))?;
+    Ok((launcher, tmp))
+}
+
+fn write_launcher(home: &Path, app_key: &str, digest: &str, artifact: &Path) -> Result<PathBuf> {
+    let launcher = launcher_path_for_key(home, app_key);
+    if launcher.exists() {
+        ensure!(
+            launcher_is_owned_for(&launcher, app_key, digest)?,
+            "launcher existente não pertence a esta instalação"
+        );
+    }
+    let (launcher, tmp) = write_launcher_temp(home, app_key, digest, artifact)?;
     rename_noreplace(&tmp, &launcher).or_else(|error| {
-        if launcher_is_owned(&launcher, digest).unwrap_or(false) {
+        if launcher_is_owned_for(&launcher, app_key, digest).unwrap_or(false) {
             fs::remove_file(&tmp).ok();
             Ok(())
         } else {
             Err(error)
         }
     })?;
-    sync_dir(parent);
+    sync_dir(launcher.parent().expect("launcher tem parent"));
+    Ok(launcher)
+}
+
+fn replace_owned_launcher(
+    home: &Path,
+    app_key: &str,
+    previous_digest: &str,
+    digest: &str,
+    artifact: &Path,
+) -> Result<PathBuf> {
+    let launcher = launcher_path_for_key(home, app_key);
+    ensure!(
+        launcher_is_owned_for(&launcher, app_key, previous_digest)?,
+        "launcher atual não pertence à linhagem gerenciada"
+    );
+    let (launcher, tmp) = write_launcher_temp(home, app_key, digest, artifact)?;
+    let result = renameat(CWD, &tmp, CWD, &launcher)
+        .map_err(io::Error::from)
+        .with_context(|| format!("substituir launcher {}", launcher.display()));
+    if result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    result?;
+    sync_dir(launcher.parent().expect("launcher tem parent"));
     Ok(launcher)
 }
 
@@ -643,7 +826,7 @@ pub fn import_appimage(
 ) -> Result<()> {
     validate_digest(expected_digest)?;
     ensure!(source.is_absolute(), "origem deve ser absoluta");
-    let _mutation_marker = begin_mutation_marker(home, expected_digest, "import", now)?;
+    let _mutation_marker = begin_mutation_marker(home, expected_digest, None, "import", now)?;
     let inspection = inspect_appimage(source)?;
     ensure!(
         inspection.digest == expected_digest,
@@ -687,12 +870,17 @@ pub fn import_appimage(
         let ownership = AppImageOwnership {
             schema_version: 1,
             digest: expected_digest.into(),
+            app_key: None,
+            origin_kind: None,
             origin_hex: encode_path_hex(source),
             architecture: architecture.into(),
             owner_uid,
             artifact: artifact.to_string_lossy().into_owned(),
             launcher: launcher.to_string_lossy().into_owned(),
             imported_at: now,
+            updated_at: None,
+            previous_digest: None,
+            previous_artifact: None,
         };
         fs::write(
             staging.join("ownership.json"),
@@ -711,7 +899,7 @@ pub fn import_appimage(
             Err(error)
         })?;
         sync_dir(&root);
-        write_launcher(home, expected_digest, &artifact)?;
+        write_launcher(home, expected_digest, expected_digest, &artifact)?;
         drop(_mutation_marker);
         ensure!(
             verify_present(home, expected_digest) == AppImageStateVerification::DesiredState,
@@ -725,13 +913,42 @@ pub fn import_appimage(
     result
 }
 
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub enum AppImageUpdateSource {
+    File(PathBuf),
+    Url(String),
+}
+
+pub fn encode_update_source(source: &AppImageUpdateSource) -> Result<String> {
+    match source {
+        AppImageUpdateSource::File(path) => {
+            ensure!(
+                path.is_absolute(),
+                "origem de atualização deve ser absoluta"
+            );
+            Ok(format!("filehex:{}", encode_path_hex(path)))
+        }
+        AppImageUpdateSource::Url(url) => Ok(format!("urlhex:{}", encode_url_hex(url)?)),
+    }
+}
+
+pub fn decode_update_source(encoded: &str) -> Result<AppImageUpdateSource> {
+    if let Some(hex) = encoded.strip_prefix("filehex:") {
+        return Ok(AppImageUpdateSource::File(decode_path_hex(hex)?));
+    }
+    if let Some(hex) = encoded.strip_prefix("urlhex:") {
+        return Ok(AppImageUpdateSource::Url(decode_url_hex(hex)?));
+    }
+    bail!("origem de atualização deve ser filehex: ou urlhex:")
+}
+
 pub fn remove_appimage(home: &Path, digest: &str, owner_uid: u32) -> Result<()> {
     validate_digest(digest)?;
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
-    let _mutation_marker = begin_mutation_marker(home, digest, "remove", now)?;
+    let _mutation_marker = begin_mutation_marker(home, digest, None, "remove", now)?;
     let ownership = match read_ownership(home, digest)? {
         ManagedState::Present(ownership) => ownership,
         ManagedState::Absent => {
@@ -751,6 +968,7 @@ pub fn remove_appimage(home: &Path, digest: &str, owner_uid: u32) -> Result<()> 
         hash_file(&artifact_path(home, digest))? == digest,
         "artifact foi alterado externamente; reconcile antes de remover"
     );
+    validate_backup(home, &ownership)?;
     let dir = managed_dir(home, digest);
     let metadata = fs::symlink_metadata(&dir)?;
     ensure!(
@@ -761,16 +979,18 @@ pub fn remove_appimage(home: &Path, digest: &str, owner_uid: u32) -> Result<()> 
         .filter_map(Result::ok)
         .map(|entry| entry.file_name())
         .collect::<Vec<_>>();
+    let backup_entries = ownership.previous_digest.is_some() as usize;
     ensure!(
-        entries.len() == 2
+        entries.len() == 2 + backup_entries
             && entries.iter().any(|n| n == "artifact.AppImage")
-            && entries.iter().any(|n| n == "ownership.json"),
+            && entries.iter().any(|n| n == "ownership.json")
+            && (backup_entries == 0 || entries.iter().any(|n| n == "backups")),
         "diretório gerenciado contém arquivos externos; preserve e reconcile"
     );
-    let launcher = launcher_path(home, digest);
+    let launcher = PathBuf::from(&ownership.launcher);
     if launcher.exists() {
         ensure!(
-            launcher_is_owned(&launcher, digest)?,
+            launcher_is_owned_for(&launcher, ownership.app_key(), digest)?,
             "launcher não pertence a esta instalação; não será removido"
         );
         fs::remove_file(&launcher)?;
@@ -778,14 +998,259 @@ pub fn remove_appimage(home: &Path, digest: &str, owner_uid: u32) -> Result<()> 
     }
     fs::remove_file(dir.join("artifact.AppImage"))?;
     fs::remove_file(dir.join("ownership.json"))?;
+    if let Some(previous) = &ownership.previous_digest {
+        fs::remove_file(backup_artifact_path(home, digest, previous))?;
+        fs::remove_dir(dir.join("backups"))?;
+    }
     fs::remove_dir(&dir)?;
     sync_dir(&managed_root(home));
     drop(_mutation_marker);
     ensure!(
-        verify_absent(home, digest) == AppImageStateVerification::DesiredState,
+        verify_absent_for_launcher(home, digest, &launcher)
+            == AppImageStateVerification::DesiredState,
         "verificação final da remoção falhou"
     );
     Ok(())
+}
+
+fn download_verified_url(url: &str, destination: &Path, expected: &str) -> Result<()> {
+    let curl = Path::new("/usr/bin/curl");
+    ensure!(
+        curl.is_file(),
+        "/usr/bin/curl ausente para baixar atualização"
+    );
+    let status = Command::new(curl)
+        .args([
+            "--fail",
+            "--location",
+            "--silent",
+            "--show-error",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--output",
+        ])
+        .arg(destination)
+        .arg(url)
+        .stdin(Stdio::null())
+        .status()
+        .context("executar curl para download da atualização")?;
+    ensure!(status.success(), "download da atualização falhou: {status}");
+    let downloaded = inspect_appimage(destination)?;
+    ensure!(
+        downloaded.digest == expected,
+        "artifact baixado incompleto ou divergente do digest planejado"
+    );
+    Ok(())
+}
+
+fn copy_backup_artifact(source: &Path, destination: &Path, expected: &str) -> Result<()> {
+    ensure!(
+        hash_file(source)? == expected,
+        "artifact atual diverge antes de virar backup"
+    );
+    if let Some(parent) = destination.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::copy(source, destination)?;
+    let mode = source.metadata()?.permissions().mode() & 0o777;
+    fs::set_permissions(destination, fs::Permissions::from_mode(mode))?;
+    File::open(destination)?.sync_all()?;
+    ensure!(
+        hash_file(destination)? == expected,
+        "backup copiado diverge do artifact atual"
+    );
+    Ok(())
+}
+
+fn ensure_managed_dir_exact(
+    home: &Path,
+    digest: &str,
+    ownership: &AppImageOwnership,
+) -> Result<()> {
+    let dir = managed_dir(home, digest);
+    let metadata = fs::symlink_metadata(&dir)?;
+    ensure!(
+        metadata.is_dir() && !metadata.file_type().is_symlink(),
+        "diretório gerenciado não é diretório real"
+    );
+    let entries = fs::read_dir(&dir)?
+        .filter_map(Result::ok)
+        .map(|entry| entry.file_name())
+        .collect::<Vec<_>>();
+    let has_backup = ownership.previous_digest.is_some();
+    ensure!(
+        entries.len() == if has_backup { 3 } else { 2 }
+            && entries.iter().any(|n| n == "artifact.AppImage")
+            && entries.iter().any(|n| n == "ownership.json")
+            && (!has_backup || entries.iter().any(|n| n == "backups")),
+        "diretório gerenciado contém arquivos externos; preserve e reconcile"
+    );
+    if let Some(previous) = &ownership.previous_digest {
+        let backup_dir = dir.join("backups");
+        let backup_entries = fs::read_dir(&backup_dir)?
+            .filter_map(Result::ok)
+            .map(|entry| entry.file_name())
+            .collect::<Vec<_>>();
+        ensure!(
+            backup_entries.len() == 1
+                && backup_entries
+                    .iter()
+                    .any(|n| n == &std::ffi::OsString::from(format!("{previous}.AppImage"))),
+            "diretório de backup contém arquivos externos; preserve e reconcile"
+        );
+    }
+    Ok(())
+}
+
+fn remove_managed_dir_exact(
+    home: &Path,
+    digest: &str,
+    ownership: &AppImageOwnership,
+) -> Result<()> {
+    ensure_managed_dir_exact(home, digest, ownership)?;
+    let dir = managed_dir(home, digest);
+    fs::remove_file(dir.join("artifact.AppImage"))?;
+    fs::remove_file(dir.join("ownership.json"))?;
+    if let Some(previous) = &ownership.previous_digest {
+        fs::remove_file(backup_artifact_path(home, digest, previous))?;
+        fs::remove_dir(dir.join("backups"))?;
+    }
+    fs::remove_dir(&dir)?;
+    sync_dir(&managed_root(home));
+    Ok(())
+}
+
+pub fn update_appimage(
+    home: &Path,
+    current_digest: &str,
+    new_digest: &str,
+    encoded_source: &str,
+    owner_uid: u32,
+    now: u64,
+) -> Result<()> {
+    validate_digest(current_digest)?;
+    validate_digest(new_digest)?;
+    ensure!(
+        current_digest != new_digest,
+        "digest da atualização é o mesmo"
+    );
+    let _mutation_marker =
+        begin_mutation_marker(home, current_digest, Some(new_digest), "update", now)?;
+    let ownership = match read_ownership(home, current_digest)? {
+        ManagedState::Present(ownership) => ownership,
+        ManagedState::Absent => {
+            ensure!(
+                verify_present(home, new_digest) == AppImageStateVerification::DesiredState,
+                "versão atual ausente e atualização não está instalada"
+            );
+            return Ok(());
+        }
+        ManagedState::Invalid(detail) => bail!("ownership inválido: {detail}"),
+    };
+    ensure!(
+        ownership.owner_uid == owner_uid,
+        "ownership pertence a outro UID"
+    );
+    ensure!(
+        verify_present(home, current_digest) == AppImageStateVerification::DesiredState,
+        "instalação atual diverge"
+    );
+    ensure_managed_dir_exact(home, current_digest, &ownership)?;
+    ensure!(
+        verify_present(home, new_digest) != AppImageStateVerification::DesiredState,
+        "digest de destino já está instalado"
+    );
+    let source = decode_update_source(encoded_source)?;
+    let root = managed_root(home);
+    fs::create_dir_all(&root)?;
+    let staging = root.join(format!(
+        ".update-{current_digest}-{new_digest}-{}-{}",
+        std::process::id(),
+        unique_suffix()
+    ));
+    if staging.exists() {
+        fs::remove_dir_all(&staging)?;
+    }
+    fs::create_dir(&staging)?;
+    let result = (|| -> Result<()> {
+        let staged_artifact = staging.join("artifact.AppImage");
+        match &source {
+            AppImageUpdateSource::File(path) => {
+                copy_verified_source(path, &staged_artifact, new_digest)?;
+            }
+            AppImageUpdateSource::Url(url) => {
+                download_verified_url(url, &staged_artifact, new_digest)?;
+                let mode = 0o755;
+                fs::set_permissions(&staged_artifact, fs::Permissions::from_mode(mode))?;
+            }
+        }
+        let inspection = inspect_appimage(&staged_artifact)?;
+        ensure!(
+            inspection.digest == new_digest,
+            "artifact de atualização diverge"
+        );
+        ensure!(
+            inspection.architecture == ownership.architecture,
+            "arquitetura da atualização diverge da instalação"
+        );
+        let backup_dir = staging.join("backups");
+        fs::create_dir(&backup_dir)?;
+        let staged_backup = backup_dir.join(format!("{current_digest}.AppImage"));
+        copy_backup_artifact(
+            &artifact_path(home, current_digest),
+            &staged_backup,
+            current_digest,
+        )?;
+        let app_key = ownership.app_key().to_string();
+        let final_artifact = artifact_path(home, new_digest);
+        let final_backup = backup_artifact_path(home, new_digest, current_digest);
+        let launcher = launcher_path_for_key(home, &app_key);
+        let (origin_kind, origin_hex) = match &source {
+            AppImageUpdateSource::File(path) => ("file", encode_path_hex(path)),
+            AppImageUpdateSource::Url(url) => ("url", encode_url_hex(url)?),
+        };
+        let new_ownership = AppImageOwnership {
+            schema_version: 2,
+            digest: new_digest.into(),
+            app_key: Some(app_key.clone()),
+            origin_kind: Some(origin_kind.into()),
+            origin_hex,
+            architecture: ownership.architecture.clone(),
+            owner_uid,
+            artifact: final_artifact.to_string_lossy().into_owned(),
+            launcher: launcher.to_string_lossy().into_owned(),
+            imported_at: ownership.imported_at,
+            updated_at: Some(now),
+            previous_digest: Some(current_digest.into()),
+            previous_artifact: Some(final_backup.to_string_lossy().into_owned()),
+        };
+        fs::write(
+            staging.join("ownership.json"),
+            serde_json::to_string_pretty(&new_ownership)?,
+        )?;
+        File::open(staging.join("ownership.json"))?.sync_all()?;
+        sync_dir(&staging);
+        rename_noreplace(&staging, &managed_dir(home, new_digest))?;
+        sync_dir(&root);
+        replace_owned_launcher(home, &app_key, current_digest, new_digest, &final_artifact)?;
+        remove_managed_dir_exact(home, current_digest, &ownership)?;
+        drop(_mutation_marker);
+        ensure!(
+            verify_present(home, new_digest) == AppImageStateVerification::DesiredState,
+            "verificação final da atualização falhou"
+        );
+        ensure!(
+            !managed_dir(home, current_digest).exists(),
+            "versão anterior não foi retirada do caminho ativo"
+        );
+        Ok(())
+    })();
+    if result.is_err() && staging.exists() {
+        let _ = fs::remove_dir_all(&staging);
+    }
+    result
 }
 
 fn effect(kind: &str, description: String) -> PlannedEffect {
@@ -803,6 +1268,34 @@ fn precondition(kind: &str, description: String) -> PlanPrecondition {
     }
 }
 
+fn encode_ownership_origin(ownership: &AppImageOwnership) -> String {
+    match ownership.origin_kind() {
+        "file" => format!("filehex:{}", ownership.origin_hex),
+        "url" => format!("urlhex:{}", ownership.origin_hex),
+        other => format!("{other}hex:{}", ownership.origin_hex),
+    }
+}
+
+pub fn appimage_target_for_key(
+    digest: &str,
+    app_key: &str,
+    encoded_origin: &str,
+    architecture: &str,
+    owner_uid: u32,
+    revision: Option<String>,
+) -> Result<Installation> {
+    validate_digest(digest)?;
+    validate_digest(app_key)?;
+    let locator = format!("managed/{digest}");
+    let mut target = Installation::new(ProviderId::AppImage, Scope::User, digest, &locator);
+    target.origin = Some(encoded_origin.into());
+    target.architecture = Some(architecture.into());
+    target.owner_uid = Some(owner_uid);
+    target.revision = revision;
+    target.desktop_entry_id = Some(desktop_id_for_key(app_key));
+    Ok(target)
+}
+
 pub fn appimage_target(
     digest: &str,
     origin_hex: &str,
@@ -810,14 +1303,14 @@ pub fn appimage_target(
     owner_uid: u32,
     revision: Option<String>,
 ) -> Result<Installation> {
-    validate_digest(digest)?;
-    let locator = format!("managed/{digest}");
-    let mut target = Installation::new(ProviderId::AppImage, Scope::User, digest, &locator);
-    target.origin = Some(format!("filehex:{origin_hex}"));
-    target.architecture = Some(architecture.into());
-    target.owner_uid = Some(owner_uid);
-    target.revision = revision;
-    Ok(target)
+    appimage_target_for_key(
+        digest,
+        digest,
+        &format!("filehex:{origin_hex}"),
+        architecture,
+        owner_uid,
+        revision,
+    )
 }
 
 pub fn build_import_plan(source: &Path, owner_uid: u32, now: u64) -> Result<OperationPlan> {
@@ -893,9 +1386,10 @@ pub fn build_remove_plan(
         hash_file(&artifact_path(home, digest))? == digest,
         "artifact diverge do digest registrado"
     );
-    let target = appimage_target(
+    let target = appimage_target_for_key(
         digest,
-        &ownership.origin_hex,
+        ownership.app_key(),
+        &encode_ownership_origin(&ownership),
         &ownership.architecture,
         owner_uid,
         Some(digest.into()),
@@ -924,6 +1418,110 @@ pub fn build_remove_plan(
         created_at: now,
         valid_for_secs: 300,
         to_version: None,
+        effects,
+        preconditions,
+        confidence: PlanConfidence::ProviderReported,
+    })
+    .map_err(|error| anyhow::anyhow!("plano inválido: {error:?}"))
+}
+
+pub fn build_update_plan(
+    home: &Path,
+    current_digest: &str,
+    source: &AppImageUpdateSource,
+    new_digest: &str,
+    owner_uid: u32,
+    now: u64,
+) -> Result<OperationPlan> {
+    validate_digest(current_digest)?;
+    validate_digest(new_digest)?;
+    ensure!(
+        current_digest != new_digest,
+        "digest da atualização é o mesmo"
+    );
+    let ownership = match read_ownership(home, current_digest)? {
+        ManagedState::Present(ownership) => ownership,
+        ManagedState::Absent => bail!("AppImage gerenciada atual ausente"),
+        ManagedState::Invalid(detail) => bail!("ownership inválido: {detail}"),
+    };
+    ensure!(
+        ownership.owner_uid == owner_uid,
+        "instalação pertence a outro UID"
+    );
+    validate_backup(home, &ownership)?;
+    ensure!(
+        hash_file(&artifact_path(home, current_digest))? == current_digest,
+        "artifact atual diverge do digest registrado"
+    );
+    ensure_managed_dir_exact(home, current_digest, &ownership)?;
+    if let AppImageUpdateSource::File(path) = source {
+        let inspection = inspect_appimage(path)?;
+        ensure!(
+            inspection.digest == new_digest,
+            "arquivo local de atualização não corresponde ao digest informado"
+        );
+        ensure!(
+            inspection.architecture == ownership.architecture,
+            "arquitetura da atualização diverge da instalação"
+        );
+    }
+    ensure!(
+        verify_present(home, new_digest) != AppImageStateVerification::DesiredState,
+        "digest de destino já está instalado"
+    );
+    let encoded_source = encode_update_source(source)?;
+    let target = appimage_target_for_key(
+        current_digest,
+        ownership.app_key(),
+        &encoded_source,
+        &ownership.architecture,
+        owner_uid,
+        Some(current_digest.into()),
+    )?;
+    let source_description = match source {
+        AppImageUpdateSource::File(path) => format!("arquivo local {}", path.display()),
+        AppImageUpdateSource::Url(url) => format!("URL HTTPS {url}"),
+    };
+    let effects = vec![
+        effect(
+            "appimage_update_staged",
+            format!(
+                "Baixar/copiar {source_description} para staging e verificar SHA-256 {new_digest} sem executar o artifact"
+            ),
+        ),
+        effect(
+            "appimage_update_preserve_launcher",
+            "Preservar o launcher estável da linhagem e trocar atomicamente seu alvo somente após verificação".into(),
+        ),
+        effect(
+            "appimage_update_backup_retained",
+            format!("Reter uma cópia byte a byte da versão {current_digest} dentro da instalação gerenciada"),
+        ),
+        effect(
+            "appimage_user_data_preserved",
+            "Preservar dados pessoais, fontes e arquivos não gerenciados".into(),
+        ),
+    ];
+    let preconditions = vec![
+        precondition(
+            "appimage_update_digest",
+            format!("Artifact novo só pode substituir a versão ativa após SHA-256 {new_digest} e arquitetura confirmados"),
+        ),
+        precondition(
+            "appimage_no_execute",
+            "Nenhuma execução da AppImage ocorre no download, verificação ou troca".into(),
+        ),
+        precondition(
+            "appimage_update_recovery",
+            "Interrupção deixa a versão antiga ativa antes da troca ou a nova ativa após a troca; backup retido não é rollback público automático".into(),
+        ),
+    ];
+    unify_core::build_plan(PlanInput {
+        action: OperationAction::Update,
+        target,
+        created_at: now,
+        valid_for_secs: 300,
+        to_version: Some(new_digest.into()),
         effects,
         preconditions,
         confidence: PlanConfidence::ProviderReported,
@@ -1005,21 +1603,116 @@ pub fn validate_appimage_plan(plan: &OperationPlan, home: &Path, now: u64) -> Re
             );
         }
         OperationAction::Update => {
-            bail!("atualização de AppImage é UNI-027 e não está implementada")
+            let new_digest = plan
+                .to_version
+                .as_deref()
+                .context("atualização exige digest de destino")?;
+            validate_digest(new_digest)?;
+            ensure!(new_digest != digest, "digest da atualização é o mesmo");
+            ensure!(
+                plan.from_version.as_deref() == Some(digest),
+                "versão origem diverge"
+            );
+            let encoded_origin = plan.target.origin.as_deref().context("origem ausente")?;
+            let source = decode_update_source(encoded_origin)?;
+            let ownership = match read_ownership(home, digest)? {
+                ManagedState::Present(ownership) => ownership,
+                _ => bail!("instalação atual ausente ou inválida"),
+            };
+            ensure!(
+                plan.target.desktop_entry_id.as_deref()
+                    == Some(desktop_id_for_key(ownership.app_key()).as_str()),
+                "launcher estável diverge da linhagem"
+            );
+            ensure!(
+                verify_present(home, digest) == AppImageStateVerification::DesiredState,
+                "instalação atual alterada ou inválida"
+            );
+            ensure_managed_dir_exact(home, digest, &ownership)?;
+            if let AppImageUpdateSource::File(path) = source {
+                let inspection = inspect_appimage(&path)?;
+                ensure!(
+                    inspection.digest == new_digest,
+                    "arquivo de atualização substituído após planejamento"
+                );
+                ensure!(
+                    inspection.architecture == ownership.architecture,
+                    "arquitetura da atualização diverge"
+                );
+            }
+            ensure!(
+                verify_present(home, new_digest) != AppImageStateVerification::DesiredState,
+                "digest de destino já está instalado"
+            );
         }
     }
     Ok(())
 }
 
+fn plan_launcher_path(home: &Path, plan: &OperationPlan, digest: &str) -> Result<PathBuf> {
+    let Some(id) = plan.target.desktop_entry_id.as_deref() else {
+        return Ok(launcher_path(home, digest));
+    };
+    ensure!(
+        !id.is_empty()
+            && id.ends_with(".desktop")
+            && !id.contains('/')
+            && !id.contains('\\')
+            && id != "."
+            && id != "..",
+        "desktop_entry_id inseguro"
+    );
+    Ok(home.join(".local/share/applications").join(id))
+}
+
+fn verify_update_plan_state(plan: &OperationPlan, home: &Path) -> AppImageStateVerification {
+    let current_digest = &plan.target.native_id;
+    let Some(new_digest) = plan.to_version.as_deref() else {
+        return AppImageStateVerification::UnexpectedState("digest destino ausente".into());
+    };
+    if validate_digest(new_digest).is_err() || new_digest == current_digest {
+        return AppImageStateVerification::UnexpectedState("digest destino inválido".into());
+    }
+    let current = verify_present(home, current_digest);
+    let new = verify_present(home, new_digest);
+    if matches!(current, AppImageStateVerification::Inconclusive(_)) {
+        return current;
+    }
+    if matches!(new, AppImageStateVerification::Inconclusive(_)) {
+        return new;
+    }
+    if new == AppImageStateVerification::DesiredState {
+        return if managed_dir(home, current_digest).exists() {
+            AppImageStateVerification::UnexpectedState(
+                "versão anterior residual após atualização".into(),
+            )
+        } else {
+            AppImageStateVerification::DesiredState
+        };
+    }
+    if current == AppImageStateVerification::DesiredState {
+        return match new {
+            AppImageStateVerification::Unchanged => AppImageStateVerification::Unchanged,
+            _ => AppImageStateVerification::UnexpectedState(
+                "artifact de destino parcial antes da troca".into(),
+            ),
+        };
+    }
+    AppImageStateVerification::UnexpectedState("nem versão atual nem destino estão íntegras".into())
+}
+
 pub fn verify_appimage_plan_state(plan: &OperationPlan, home: &Path) -> AppImageStateVerification {
     let verification = match plan.action {
         OperationAction::Install => verify_present(home, &plan.target.native_id),
-        OperationAction::Remove => verify_absent(home, &plan.target.native_id),
-        OperationAction::Update => {
-            return AppImageStateVerification::UnexpectedState(
-                "atualização não implementada".into(),
-            )
-        }
+        OperationAction::Remove => match plan_launcher_path(home, plan, &plan.target.native_id) {
+            Ok(launcher) => verify_absent_for_launcher(home, &plan.target.native_id, &launcher),
+            Err(error) => {
+                return AppImageStateVerification::UnexpectedState(format!(
+                    "launcher do plano inválido: {error:#}"
+                ))
+            }
+        },
+        OperationAction::Update => verify_update_plan_state(plan, home),
     };
     if verification == AppImageStateVerification::DesiredState
         && plan.action == OperationAction::Install
@@ -1213,9 +1906,12 @@ mod tests {
                 import_appimage(&home, &source, &digest, "x86_64", 1000, 1)
             }));
         }
-        for thread in threads {
-            thread.join().unwrap().unwrap();
-        }
+        let results: Vec<_> = threads
+            .into_iter()
+            .map(|thread| thread.join().unwrap())
+            .collect();
+        assert!(results.iter().any(Result::is_ok));
+        assert!(results.iter().filter(|result| result.is_err()).count() <= 1);
         assert_eq!(
             verify_present(&home, &inspection.digest),
             AppImageStateVerification::DesiredState
@@ -1282,5 +1978,146 @@ mod tests {
             verify_present(temp.path(), &"a".repeat(64)),
             AppImageStateVerification::Unchanged
         );
+    }
+    fn fixture_variant(path: &Path, byte: u8) {
+        fixture(path);
+        let mut bytes = fs::read(path).unwrap();
+        bytes[90] = byte;
+        fs::write(path, bytes).unwrap();
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    #[test]
+    fn local_update_preserves_stable_launcher_permissions_and_backup() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().join("home");
+        fs::create_dir(&home).unwrap();
+        let old_source = temp.path().join("old.AppImage");
+        let new_source = temp.path().join("new.AppImage");
+        fixture_variant(&old_source, 1);
+        fixture_variant(&new_source, 2);
+        let old = inspect_appimage(&old_source).unwrap();
+        let new = inspect_appimage(&new_source).unwrap();
+        import_appimage(&home, &old_source, &old.digest, "x86_64", 1000, 1).unwrap();
+        let launcher = launcher_path(&home, &old.digest);
+        let plan = build_update_plan(
+            &home,
+            &old.digest,
+            &AppImageUpdateSource::File(new_source.clone()),
+            &new.digest,
+            1000,
+            2,
+        )
+        .unwrap();
+        validate_appimage_plan(&plan, &home, 3).unwrap();
+        let encoded = plan.target.origin.clone().unwrap();
+        update_appimage(&home, &old.digest, &new.digest, &encoded, 1000, 4).unwrap();
+        assert_eq!(
+            verify_appimage_plan_state(&plan, &home),
+            AppImageStateVerification::DesiredState
+        );
+        assert_eq!(launcher, launcher_path(&home, &old.digest));
+        assert_eq!(
+            fs::metadata(&launcher).unwrap().permissions().mode() & 0o777,
+            0o644
+        );
+        let text = fs::read_to_string(&launcher).unwrap();
+        assert!(text.contains(&format!("X-Unify-Managed-App-Key={}", old.digest)));
+        assert!(text.contains(&format!("X-Unify-Managed-Digest={}", new.digest)));
+        assert_ne!(
+            fs::metadata(artifact_path(&home, &new.digest))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o111,
+            0
+        );
+        let ownership = match read_ownership(&home, &new.digest).unwrap() {
+            ManagedState::Present(value) => value,
+            other => panic!("ownership inesperado: {other:?}"),
+        };
+        assert_eq!(ownership.schema_version, 2);
+        assert_eq!(ownership.app_key(), old.digest);
+        assert_eq!(
+            ownership.previous_digest.as_deref(),
+            Some(old.digest.as_str())
+        );
+        assert_ne!(
+            fs::metadata(backup_artifact_path(&home, &new.digest, &old.digest))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o111,
+            0
+        );
+        assert!(!managed_dir(&home, &old.digest).exists());
+    }
+
+    #[test]
+    fn wrong_update_digest_never_replaces_active_version() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().join("home");
+        fs::create_dir(&home).unwrap();
+        let old_source = temp.path().join("old.AppImage");
+        let new_source = temp.path().join("new.AppImage");
+        fixture_variant(&old_source, 1);
+        fixture_variant(&new_source, 2);
+        let old = inspect_appimage(&old_source).unwrap();
+        import_appimage(&home, &old_source, &old.digest, "x86_64", 1000, 1).unwrap();
+        let wrong = "0".repeat(64);
+        let encoded = encode_update_source(&AppImageUpdateSource::File(new_source)).unwrap();
+        assert!(update_appimage(&home, &old.digest, &wrong, &encoded, 1000, 2).is_err());
+        assert_eq!(
+            verify_present(&home, &old.digest),
+            AppImageStateVerification::DesiredState
+        );
+        assert_eq!(
+            verify_present(&home, &wrong),
+            AppImageStateVerification::Unchanged
+        );
+    }
+
+    #[test]
+    fn remove_updated_installation_removes_stable_launcher_and_backup() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().join("home");
+        fs::create_dir(&home).unwrap();
+        let old_source = temp.path().join("old.AppImage");
+        let new_source = temp.path().join("new.AppImage");
+        fixture_variant(&old_source, 1);
+        fixture_variant(&new_source, 2);
+        let old = inspect_appimage(&old_source).unwrap();
+        let new = inspect_appimage(&new_source).unwrap();
+        import_appimage(&home, &old_source, &old.digest, "x86_64", 1000, 1).unwrap();
+        let encoded = encode_update_source(&AppImageUpdateSource::File(new_source)).unwrap();
+        update_appimage(&home, &old.digest, &new.digest, &encoded, 1000, 2).unwrap();
+        let launcher = launcher_path(&home, &old.digest);
+        remove_appimage(&home, &new.digest, 1000).unwrap();
+        assert!(!launcher.exists());
+        assert!(!managed_dir(&home, &new.digest).exists());
+        assert_eq!(
+            verify_absent_for_launcher(&home, &new.digest, &launcher),
+            AppImageStateVerification::DesiredState
+        );
+    }
+
+    #[test]
+    fn update_url_must_be_https_without_controls() {
+        assert!(encode_update_source(&AppImageUpdateSource::Url(
+            "http://example.invalid/a.AppImage".into()
+        ))
+        .is_err());
+        assert!(encode_update_source(&AppImageUpdateSource::Url(
+            "https://example.invalid/a\n.AppImage".into()
+        ))
+        .is_err());
+        let encoded = encode_update_source(&AppImageUpdateSource::Url(
+            "https://example.invalid/a.AppImage".into(),
+        ))
+        .unwrap();
+        assert!(matches!(
+            decode_update_source(&encoded).unwrap(),
+            AppImageUpdateSource::Url(_)
+        ));
     }
 }

@@ -641,6 +641,13 @@ fn appimage_failure_class(log_path: &std::path::Path) -> &'static str {
         "ownership_conflict"
     } else if text.contains("no space left on device") || text.contains("disk full") {
         "disk_full"
+    } else if text.contains("failed to connect")
+        || text.contains("could not resolve")
+        || text.contains("connection reset")
+        || text.contains("network is unreachable")
+        || text.contains("connection timed out")
+    {
+        "network_interruption"
     } else if text.contains("permission denied") {
         "permission_denied"
     } else {

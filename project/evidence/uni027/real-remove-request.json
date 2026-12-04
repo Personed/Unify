@@ -1,0 +1,60 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796416842,
+    "effects_fingerprint": "ad71540620c8b2c6",
+    "plan_id": "plan-c9ee7326ba0000ac"
+  },
+  "idempotency_key": "uni027-real-remove-r4",
+  "plan": {
+    "action": "remove",
+    "confidence": "provider_reported",
+    "created_at": 1796416840,
+    "effects": [
+      {
+        "description": "Remover artifact e ownership gerenciados do digest 52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e",
+        "kind": "appimage_remove_managed",
+        "reversible": false
+      },
+      {
+        "description": "Remover somente launcher comprovadamente pertencente à instalação",
+        "kind": "appimage_remove_owned_launcher",
+        "reversible": false
+      },
+      {
+        "description": "Preservar dados pessoais, origem importada e arquivos não gerenciados",
+        "kind": "appimage_user_data_preserved",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "ad71540620c8b2c6",
+    "expires_at": 1796417140,
+    "from_version": "52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e",
+    "id": "plan-c9ee7326ba0000ac",
+    "preconditions": [
+      {
+        "description": "ownership/digest/launcher são verificados antes de remover",
+        "kind": "appimage_ownership"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "188d012e60c7c37c",
+    "target": {
+      "architecture": "x86_64",
+      "desktop_entry_id": "unify-appimage-f1747cf60058e99f.desktop",
+      "locator": "managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e",
+      "native_id": "52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e",
+      "origin": "urlhex:68747470733a2f2f6769746875622e636f6d2f417070496d616765436f6d6d756e6974792f417070496d6167655570646174652f72656c65617365732f646f776e6c6f61642f322e302e302d616c7068612d312d32303235313031382f417070496d6167655570646174652d7838365f36342e417070496d616765",
+      "owner_uid": 1000,
+      "path": null,
+      "revision": "52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e",
+      "source": {
+        "provider": "appimage",
+        "scope": "user"
+      },
+      "version": null
+    },
+    "to_version": null
+  },
+  "resource_key": "appimage/user/1000",
+  "schema_version": 1
+}

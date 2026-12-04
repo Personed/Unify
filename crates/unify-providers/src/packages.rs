@@ -62,11 +62,11 @@ pub fn native_capabilities_for_compatibility(
     if provider == ProviderId::AppImage {
         capabilities.install = unify_core::Operation::RequiresAuthorization;
         capabilities.remove = unify_core::Operation::RequiresAuthorization;
-        capabilities.update = unify_core::Operation::Unsupported;
+        capabilities.update = unify_core::Operation::RequiresAuthorization;
         capabilities.search = unify_core::Operation::Unprivileged;
         capabilities.information = unify_core::Operation::Unprivileged;
         return capabilities.with_write_operations_note(
-            "importação/remoção user cobre somente arquivos com posse verificável; atualização é UNI-027, não há rollback nem atomicidade com outros providers",
+            "importação/atualização/remoção user cobrem somente arquivos com posse verificável; atualização exige digest fixo, retém uma versão anterior e não anuncia rollback automático nem atomicidade com outros providers",
         );
     }
     if provider == ProviderId::Flatpak {
