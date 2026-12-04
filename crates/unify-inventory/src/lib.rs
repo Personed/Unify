@@ -20,6 +20,7 @@ use unify_core::{Application, IdentityEvidence, IdentityTrust, Installation, Sou
 const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0001_inventory.sql"),
     include_str!("../migrations/0002_identity_trust.sql"),
+    include_str!("../migrations/0003_scan_ordering.sql"),
 ];
 
 pub struct Inventory {
@@ -94,9 +95,56 @@ impl Inventory {
     }
 
     pub fn begin_scan(&mut self) -> Result<Snapshot<'_>> {
-        Ok(Snapshot(self.conn.transaction_with_behavior(
-            TransactionBehavior::Immediate,
-        )?))
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let sequence = allocate_scan_sequence(&tx)?;
+        Ok(Snapshot { tx, sequence })
+    }
+
+    pub fn reserve_scan(&mut self) -> Result<u64> {
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let sequence = allocate_scan_sequence(&tx)?;
+        tx.commit()?;
+        Ok(sequence)
+    }
+
+    pub fn last_success(&self, source: Source) -> Result<Option<u64>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT last_success FROM inventory_sources WHERE source_key = ?1",
+                [source.key()],
+                |row| row.get(0),
+            )
+            .optional()?)
+    }
+
+    pub fn publish_source(
+        &mut self,
+        scan_sequence: u64,
+        source: Source,
+        rows: &[(Application, Installation)],
+        observed_at: u64,
+    ) -> Result<bool> {
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let committed_sequence: Option<u64> = tx
+            .query_row(
+                "SELECT scan_sequence FROM inventory_sources WHERE source_key = ?1",
+                [source.key()],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if committed_sequence.is_some_and(|committed| committed >= scan_sequence) {
+            return Ok(false);
+        }
+        replace_rows(&tx, source, rows, observed_at, scan_sequence)?;
+        tx.commit()?;
+        Ok(true)
     }
 
     pub fn list(&self) -> Result<Vec<InstalledApplication>> {
@@ -183,12 +231,15 @@ fn diagnostic_u64(value: i64) -> Result<u64> {
     Ok(value.try_into()?)
 }
 
-pub struct Snapshot<'db>(Transaction<'db>);
+pub struct Snapshot<'db> {
+    tx: Transaction<'db>,
+    sequence: u64,
+}
 
 impl Snapshot<'_> {
     pub fn last_success(&self, source: Source) -> Result<Option<u64>> {
         Ok(self
-            .0
+            .tx
             .query_row(
                 "SELECT last_success FROM inventory_sources WHERE source_key = ?1",
                 [source.key()],
@@ -203,53 +254,79 @@ impl Snapshot<'_> {
         rows: &[(Application, Installation)],
         observed_at: u64,
     ) -> Result<()> {
-        let source_key = source.key();
-        let mut keys = BTreeSet::new();
-        for (_, install) in rows {
-            ensure!(
-                install.source == source,
-                "instalação pertence a outra fonte"
-            );
-            ensure!(
-                keys.insert(install.key()),
-                "instalação duplicada: {}",
-                install.key()
-            );
-        }
-        let savepoint = self.0.savepoint()?;
-        savepoint.execute(
-            "DELETE FROM inventory_installations WHERE source_key = ?1",
-            [&source_key],
-        )?;
-        {
-            let mut insert = savepoint.prepare_cached(
-                "INSERT INTO inventory_installations
-                 (installation_key, source_key, app_id, application, installation, last_seen)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            )?;
-            for (app, install) in rows {
-                insert.execute(params![
-                    install.key(),
-                    source_key,
-                    app.id,
-                    serde_json::to_string(app)?,
-                    serde_json::to_string(install)?,
-                    observed_at
-                ])?;
-            }
-        }
-        savepoint.execute(
-            "INSERT INTO inventory_sources (source_key, last_success) VALUES (?1, ?2)
-             ON CONFLICT(source_key) DO UPDATE SET last_success = excluded.last_success",
-            params![source_key, observed_at],
-        )?;
+        let savepoint = self.tx.savepoint()?;
+        replace_rows(&savepoint, source, rows, observed_at, self.sequence)?;
         savepoint.commit()?;
         Ok(())
     }
 
     pub fn commit(self) -> Result<()> {
-        Ok(self.0.commit()?)
+        Ok(self.tx.commit()?)
     }
+}
+
+fn allocate_scan_sequence(tx: &Transaction<'_>) -> Result<u64> {
+    let sequence: u64 = tx.query_row(
+        "SELECT next_sequence FROM inventory_scan_state WHERE id = 1",
+        [],
+        |row| row.get(0),
+    )?;
+    tx.execute(
+        "UPDATE inventory_scan_state SET next_sequence = next_sequence + 1 WHERE id = 1",
+        [],
+    )?;
+    Ok(sequence)
+}
+
+fn replace_rows(
+    tx: &Connection,
+    source: Source,
+    rows: &[(Application, Installation)],
+    observed_at: u64,
+    scan_sequence: u64,
+) -> Result<()> {
+    let source_key = source.key();
+    let mut keys = BTreeSet::new();
+    for (_, install) in rows {
+        ensure!(
+            install.source == source,
+            "instalação pertence a outra fonte"
+        );
+        ensure!(
+            keys.insert(install.key()),
+            "instalação duplicada: {}",
+            install.key()
+        );
+    }
+    tx.execute(
+        "DELETE FROM inventory_installations WHERE source_key = ?1",
+        [&source_key],
+    )?;
+    {
+        let mut insert = tx.prepare_cached(
+            "INSERT INTO inventory_installations
+             (installation_key, source_key, app_id, application, installation, last_seen)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        )?;
+        for (app, install) in rows {
+            insert.execute(params![
+                install.key(),
+                source_key,
+                app.id,
+                serde_json::to_string(app)?,
+                serde_json::to_string(install)?,
+                observed_at
+            ])?;
+        }
+    }
+    tx.execute(
+        "INSERT INTO inventory_sources (source_key, last_success, scan_sequence) VALUES (?1, ?2, ?3)
+         ON CONFLICT(source_key) DO UPDATE SET
+             last_success = excluded.last_success,
+             scan_sequence = excluded.scan_sequence",
+        params![source_key, observed_at, scan_sequence],
+    )?;
+    Ok(())
 }
 
 fn migrate(conn: &mut Connection) -> Result<()> {

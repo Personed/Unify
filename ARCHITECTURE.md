@@ -83,11 +83,11 @@ O inventário é uma visão observada, com timestamp e evidência. Mesmo íntegr
 
 O journal registra decisões e execução; não substitui a base nativa. Após uma queda com resultado desconhecido, o serviço consulta o gerenciador para reconciliar a operação. Um rollback de SQLite não é um rollback de Pacman, Flatpak ou AppImage. Conjuntos de ações entre providers podem terminar parcialmente e precisam conservar esse resultado.
 
-O lock SQLite longo do scan atual garante a ordenação dos snapshots. A UNI-007 limita consultas sem modificar essa propriedade. Qualquer otimização posterior da UNI-008 deve provar que scans sobrepostos não publicam observações antigas por cima de novas.
+O scan usa gerações monotônicas e publicação curta por fonte. Consultas de providers ficam fora da transação SQLite; uma publicação é rejeitada quando a fonte já contém uma geração mais nova. Isso preserva a ordenação sem manter o lock de escrita durante consultas demoradas, mas não promete atomicidade entre fontes.
 
 ### Sequência de implementação
 
-1. Com JSON e execução limitada de leitura entregues (UNI-006, UNI-007), validar a concorrência antes de alterar o scan (UNI-008).
+1. Com JSON, execução limitada de leitura e concorrência por gerações entregues (UNI-006 a UNI-008), preparar ambientes descartáveis e diagnóstico prévio (UNI-004) e fixar a matriz de suporte (UNI-005).
 2. Definir planos e pré-condições (UNI-013), journal/fila (UNI-014) e transporte/autorização (UNI-015, UNI-016).
 3. Validar o serviço e a matriz de falhas em ambientes com serviços reais (UNI-017, UNI-018).
 4. Entregar fatias completas de Pacman e Flatpak, com catálogo, operações e provas de estado final (UNI-019 a UNI-021).

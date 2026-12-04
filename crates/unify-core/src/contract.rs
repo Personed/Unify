@@ -82,6 +82,7 @@ pub enum ErrorCode {
     ProviderOutputLimit,
     ProviderFailed,
     SerializationFailed,
+    ScanSuperseded,
     InternalError,
 }
 
@@ -201,6 +202,14 @@ mod tests {
         assert!(json["data"].is_null());
         assert_eq!(json["errors"][0]["code"], "not_found");
         assert_eq!(json["errors"][0]["retryable"], false);
+    }
+
+    #[test]
+    fn scan_superseded_has_a_stable_machine_value() {
+        assert_eq!(
+            serde_json::to_value(ErrorCode::ScanSuperseded).unwrap(),
+            "scan_superseded"
+        );
     }
 
     #[test]

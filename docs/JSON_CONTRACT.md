@@ -54,6 +54,7 @@ Erros de análise da linha de comando produzidos pelo `clap` antes da interpreta
 | `provider_output_limit` | stdout/stderr da consulta excedeu o limite. |
 | `provider_failed` | Falha do provider sem classe mais específica comprovada. |
 | `serialization_failed` | Resultado não pôde ser serializado. |
+| `scan_superseded` | Resultado rejeitado porque um scan mais novo já publicou aquela fonte. |
 | `internal_error` | Falha sem classificação pública mais precisa. |
 
 Autorização negada é um erro/estado operacional. Ela não é tratada como capability implementada nem como ferramenta ausente.
@@ -95,7 +96,7 @@ Instalações preservam `source.provider`, `source.scope`, `native_id`, `locator
 
 Antes da UNI-006, `--json` emitia o objeto de dados diretamente, sem envelope nem versão. Essa forma anterior é considerada formato experimental v0 e não é convertida silenciosamente. Consumidores que ainda dependem dela precisam migrar para ler `data` e validar `contract.version == 1`.
 
-Dentro da versão 1, campos novos podem ser adicionados como extensão compatível; consumidores devem ignorá-los. Mudanças de tipo, remoção/renomeação de campos, alteração de significado de enums ou mudança de códigos de saída exigem nova versão de contrato e migração documentada. Fixtures de exemplo estão em `contracts/examples/`; o esquema de referência está em `contracts/json/unify-cli-response.schema.json`. O esquema documenta os campos estáveis, mas a implementação Rust e os testes de integração são a prova executada nesta fase.
+Dentro da versão 1, campos novos podem ser adicionados como extensão compatível; consumidores devem ignorá-los. Mudanças de tipo, remoção/renomeação de campos, alteração de significado de enums ou mudança de códigos de saída exigem nova versão de contrato e migração documentada. Consumidores devem tratar códigos de erro desconhecidos como falha operacional genérica: valores novos podem ser adicionados dentro da mesma versão quando representarem uma classificação mais precisa, sem alterar o significado dos existentes. Fixtures de exemplo estão em `contracts/examples/`; o esquema de referência está em `contracts/json/unify-cli-response.schema.json`. O esquema documenta os campos estáveis, mas a implementação Rust e os testes de integração são a prova executada nesta fase.
 
 ## Limites atuais
 

@@ -95,6 +95,31 @@
         "https://github.com/Personed/Unify/actions/runs/47298905835",
         "https://github.com/Personed/Unify/actions/runs/47298905802"
       ]
+    },
+    "UNI-008": {
+      "status": "passed",
+      "commit": "fdc381f9824901c7738dd72dc2ebfad1b095e850",
+      "environment": "Ubuntu 24.04 do agente e GitHub Actions em contêineres descartáveis ubuntu:24.04, debian:13-slim, fedora:44, archlinux:base e opensuse/leap:16.0. Consultas de leitura, testes SQLite controlados e benchmark sintético; nenhuma transação mutável de pacote foi executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "cargo run --release --locked -p unify-inventory --example profile_scan_contention -- 10000 200",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "GitHub Actions backend: cargo test --locked --workspace e ci/smoke.sh nas cinco distribuições"
+      ],
+      "summary": "O scan deixou de manter o writer SQLite durante as consultas: uma geração monotônica é reservada em transação curta, providers são consultados fora do lock e cada fonte publica em transação curta com rejeição de geração obsoleta. Teste determinístico com duas conexões cobriu dois scans sobrepostos terminando em ordem inversa; a publicação antiga foi rejeitada e a observação nova sobreviveu à reabertura. Testes cobriram rollback de publicação curta, migração legada para esquema 3, writer concorrente e processo interrompido. Medição sintética release com 10.000 instalações e 200 ms de descoberta simulada registrou reserva 0 ms, descoberta 200 ms fora do SQLite, publicação 43 ms e total 244 ms; é uma execução única, não garantia de desempenho. CI real validou smoke APT/dpkg, RPM/DNF, Pacman, Zypper e fixture Flatpak. A atomicidade permanece por fonte, nunca global entre providers.",
+      "validatedAt": "2026-12-04T08:55:13Z",
+      "reviewer": "Devin — revisão da implementação, dos testes de concorrência/migração e da matriz de CI",
+      "reviewedAt": "2026-12-04T08:55:13Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/fdc381f9824901c7738dd72dc2ebfad1b095e850",
+        "https://github.com/Personed/Unify/pull/50",
+        "https://github.com/Personed/Unify/actions/runs/47301442787",
+        "https://github.com/Personed/Unify/actions/runs/47301442720"
+      ]
     }
   },
   "gateEvidence": {

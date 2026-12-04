@@ -17,7 +17,7 @@ O [baseline detalhado](BASELINE.md) distingue fatos, evidência remota e histór
 
 ## Próxima ação operacional
 
-**UNI-007** já limitou tempo e saída das consultas com retenção de snapshots. Esta revisão entrega **UNI-006**, com envelope JSON versionado, erros estruturados, disponibilidade/capacidades distintas, esquema, exemplos e testes de compatibilidade. As próximas opções desbloqueadas devem ser reavaliadas no backlog; UNI-008 continua exigindo prova de ordenação antes de reduzir o lock SQLite, e a descoberta manual permanece em UNI-009.
+**UNI-006** entregou envelope JSON versionado e **UNI-007** limitou tempo/saída das consultas com retenção de snapshots. Esta revisão entrega **UNI-008**, reduzindo a contenção com gerações monotônicas, publicação curta por fonte e rejeição de resultados obsoletos. As próximas opções desbloqueadas devem ser reavaliadas no backlog; a descoberta manual permanece em UNI-009.
 
 ## Histórico preservado do ciclo anterior
 
