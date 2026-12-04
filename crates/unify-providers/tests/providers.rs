@@ -44,6 +44,11 @@ fn flatpak_preserves_ref_and_keeps_versions_optional() {
     .unwrap();
     assert_eq!(apps[0].native_id, "org.example.Editor");
     assert_eq!(apps[0].locator, "app/org.example.Editor/x86_64/stable");
+    assert_eq!(apps[0].architecture.as_deref(), Some("x86_64"));
+    assert_eq!(apps[0].origin.as_deref(), Some("flathub"));
+    assert_eq!(apps[0].source.scope, Scope::User);
+    assert_eq!(apps[1].architecture.as_deref(), Some("aarch64"));
+    assert_eq!(apps[1].origin.as_deref(), Some("local"));
     assert_eq!(apps[1].version, None);
 }
 

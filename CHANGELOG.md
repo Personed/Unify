@@ -15,4 +15,5 @@
 - Added bounded, read-only XDG desktop-entry discovery for user and system scopes; launcher commands are never executed.
 - Added persisted per-installation identity trust classes and a SQLite migration that backfills them from existing identity evidence.
 - Added exact AppStream desktop-launchable matching from XML and DEP-11 catalogs; ambiguous links remain installation-local.
+- Added the versioned `unify.cli` JSON envelope v1, structured errors, provider/backend availability states, schema/examples, and compatibility tests.
 - v1.0 work remains in progress.

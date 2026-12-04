@@ -1,0 +1,69 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "providers",
+  "status": "ok",
+  "data": {
+    "providers": [
+      {
+        "source": {
+          "provider": "flatpak",
+          "scope": "user"
+        },
+        "backend": {
+          "kind": "system_service",
+          "executable": "/usr/bin/flatpak"
+        },
+        "availability": {
+          "state": "unknown",
+          "reason": "executável /usr/bin/flatpak presente; o backend ou serviço não foi exercido por esta consulta"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      },
+      {
+        "source": {
+          "provider": "snap",
+          "scope": "system"
+        },
+        "backend": {
+          "kind": "system_service",
+          "executable": "/usr/bin/snap"
+        },
+        "availability": {
+          "state": "tool_missing",
+          "reason": "executável /usr/bin/snap ausente"
+        },
+        "capabilities": {
+          "discovery": true,
+          "search": "unsupported",
+          "information": "unsupported",
+          "check_updates": "unsupported",
+          "install": "unsupported",
+          "update": "unsupported",
+          "remove": "unsupported",
+          "diagnose": "unsupported",
+          "repair": "unsupported",
+          "rollback": "unsupported",
+          "integrity": "unsupported",
+          "update_semantics": "unsupported"
+        }
+      }
+    ]
+  },
+  "errors": []
+}

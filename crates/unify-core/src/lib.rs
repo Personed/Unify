@@ -1,6 +1,11 @@
 //! Shared identity model and read-only provider boundary.
+mod contract;
 mod identity;
 
+pub use contract::{
+    AvailabilityState, BackendDescription, BackendKind, ContractRef, Envelope, ErrorCode,
+    ProviderAvailability, PublicError, ResponseStatus, CONTRACT_NAME, CONTRACT_VERSION,
+};
 pub use identity::{appstream_id, fallback_id, IdentityIndex};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -142,7 +147,7 @@ pub struct Application {
     pub identity_trust: IdentityTrust,
 }
 
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Operation {
     Unsupported,
@@ -150,7 +155,7 @@ pub enum Operation {
     RequiresAuthorization,
 }
 
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum UpdateSemantics {
     Unsupported,
@@ -158,7 +163,7 @@ pub enum UpdateSemantics {
     Transactional,
 }
 
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 pub struct Capabilities {
     pub discovery: bool,
     pub search: Operation,

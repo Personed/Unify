@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "scan",
+  "status": "partial_failure",
+  "data": {
+    "distribution": "ubuntu",
+    "sources": [
+      {
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "status": "updated",
+        "installations": 1550,
+        "last_success": 1796372684
+      },
+      {
+        "source": {
+          "provider": "flatpak",
+          "scope": "user"
+        },
+        "status": "unavailable",
+        "availability": {
+          "state": "tool_missing",
+          "reason": "executável /usr/bin/flatpak ausente"
+        },
+        "last_success": null
+      },
+      {
+        "source": {
+          "provider": "snap",
+          "scope": "system"
+        },
+        "status": "failed",
+        "error": {
+          "code": "provider_service_unavailable",
+          "message": "cannot communicate with the snap daemon",
+          "retryable": true,
+          "source": {
+            "provider": "snap",
+            "scope": "system"
+          }
+        },
+        "last_success": 1796372000
+      }
+    ],
+    "warnings": []
+  },
+  "errors": [
+    {
+      "code": "provider_service_unavailable",
+      "message": "cannot communicate with the snap daemon",
+      "retryable": true,
+      "source": {
+        "provider": "snap",
+        "scope": "system"
+      }
+    }
+  ]
+}

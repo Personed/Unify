@@ -17,7 +17,7 @@ O [baseline detalhado](BASELINE.md) distingue fatos, evidência remota e histór
 
 ## Próxima ação operacional
 
-Após estabelecer o fluxo, executar **UNI-007**, limitando tempo e saída das consultas. Avaliar **UNI-008** para reduzir bloqueios sem perder a ordenação dos snapshots. A descoberta manual, antes indicada como próxima funcionalidade, permanece em **UNI-009**. O [roadmap](../ROADMAP.md) explica a dependência; nenhuma dessas mudanças está implementada por esta revisão documental.
+**UNI-007** já limitou tempo e saída das consultas com retenção de snapshots. Esta revisão entrega **UNI-006**, com envelope JSON versionado, erros estruturados, disponibilidade/capacidades distintas, esquema, exemplos e testes de compatibilidade. As próximas opções desbloqueadas devem ser reavaliadas no backlog; UNI-008 continua exigindo prova de ordenação antes de reduzir o lock SQLite, e a descoberta manual permanece em UNI-009.
 
 ## Histórico preservado do ciclo anterior
 

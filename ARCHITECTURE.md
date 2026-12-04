@@ -2,7 +2,7 @@
 
 ## Implementação atual
 
-Esta seção descreve o inventário existente na revisão `661f3eb252d4fff7c2e3d732d9470da0ca3768c3`. O desenho de evolução abaixo é uma especificação de trabalho, não uma declaração de funcionalidades entregues.
+Esta seção descreve o inventário existente na implementação atual. O desenho de evolução abaixo é uma especificação de trabalho, não uma declaração de funcionalidades entregues; a baseline histórica auditada permanece em [docs/BASELINE.md](docs/BASELINE.md).
 
 ```mermaid
 flowchart TD
@@ -34,7 +34,7 @@ flowchart TD
 | `unify-inventory` | Banco SQLite, migrations, snapshots, consultas por aplicativo e histórico da última leitura bem-sucedida de cada fonte. |
 | `unify-cli` | Leitura de AppStream e manifestos, seleção de providers, coordenação do scan e apresentação. |
 
-O trait `Provider` informa sua `Source`, declara `Capabilities` e produz um snapshot completo de instalações para aquela fonte. O contrato declara descoberta, busca, informação, consulta de atualizações, instalação, atualização, remoção, diagnóstico, reparação, rollback e integridade. Os providers atuais expõem apenas descoberta. Cada outra capability é Unsupported até uma operação correspondente estar implementada e validada.
+`unify-core` também conserva os tipos do envelope JSON versionado, erros públicos, disponibilidade e descrição de backend definidos em [docs/JSON_CONTRACT.md](docs/JSON_CONTRACT.md). O trait `Provider` informa sua `Source`, declara `Capabilities` e produz um snapshot completo de instalações para aquela fonte. O contrato declara descoberta, busca, informação, consulta de atualizações, instalação, atualização, remoção, diagnóstico, reparação, rollback e integridade. Os providers atuais expõem apenas descoberta. Cada outra capability é Unsupported até uma operação correspondente estar implementada e validada.
 
 O scanner roda como usuário comum. Uma futura camada de escrita deve receber operações estruturadas e validadas, ter autorização separada e revalidar a instalação selecionada durante a execução. O provider nativo seguirá responsável pelo estado da instalação, pelos locks e pela transação que oferece. Uma transação SQLite do inventário cobre apenas observações locais. Cada provider documentará o alcance de seus commits e do rollback. Operações entre providers não terão garantias de atomicidade global.
 
@@ -87,7 +87,7 @@ O lock SQLite longo do scan atual garante a ordenação dos snapshots. A UNI-007
 
 ### Sequência de implementação
 
-1. Estabilizar JSON e a execução limitada de leitura (UNI-006, UNI-007), validando a concorrência antes de alterar o scan (UNI-008).
+1. Com JSON e execução limitada de leitura entregues (UNI-006, UNI-007), validar a concorrência antes de alterar o scan (UNI-008).
 2. Definir planos e pré-condições (UNI-013), journal/fila (UNI-014) e transporte/autorização (UNI-015, UNI-016).
 3. Validar o serviço e a matriz de falhas em ambientes com serviços reais (UNI-017, UNI-018).
 4. Entregar fatias completas de Pacman e Flatpak, com catálogo, operações e provas de estado final (UNI-019 a UNI-021).

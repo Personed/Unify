@@ -1,0 +1,36 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "info",
+  "status": "ok",
+  "data": {
+    "application": {
+      "id": "appstream:org.example.Editor",
+      "name": "Editor",
+      "evidence": "flatpak_application_ref",
+      "identity_trust": "provider_reported"
+    },
+    "installations": [
+      {
+        "installation": {
+          "source": {
+            "provider": "flatpak",
+            "scope": "user"
+          },
+          "native_id": "org.example.Editor",
+          "locator": "app/org.example.Editor/x86_64/stable",
+          "version": "1.2",
+          "architecture": "x86_64",
+          "origin": "flathub",
+          "path": null
+        },
+        "identity_evidence": "flatpak_application_ref",
+        "identity_trust": "provider_reported",
+        "last_seen": 1796372684
+      }
+    ]
+  },
+  "errors": []
+}

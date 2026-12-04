@@ -1,6 +1,6 @@
 mod metadata;
 
-use anyhow::{anyhow, bail, ensure, Context, Result};
+use anyhow::{bail, ensure, Context, Result};
 use clap::{Parser, Subcommand};
 use rustix::process::{getegid, geteuid, getgid, getuid};
 use serde::Serialize;
@@ -11,10 +11,13 @@ use std::{
     process::ExitCode,
     time::{SystemTime, UNIX_EPOCH},
 };
-use unify_core::{IdentityIndex, Provider, ProviderId, Scope, Source};
+use unify_core::{
+    AvailabilityState, BackendDescription, BackendKind, Envelope, ErrorCode, IdentityIndex,
+    Provider, ProviderAvailability, ProviderId, PublicError, ResponseStatus, Scope, Source,
+};
 use unify_inventory::{InstalledApplication, Inventory};
 use unify_providers::{
-    AppImages, DesktopEntries, Distribution, NativeQuery, SnapQuery, ZypperQuery,
+    AppImages, DesktopEntries, Distribution, NativeQuery, QueryError, SnapQuery, ZypperQuery,
 };
 
 #[derive(Parser)]
@@ -78,12 +81,76 @@ struct SourceReport {
 #[serde(tag = "status", rename_all = "snake_case")]
 enum ScanStatus {
     Updated { installations: usize },
-    Unavailable,
-    Failed { error: String },
+    Unavailable { availability: ProviderAvailability },
+    Failed { error: PublicError },
+}
+
+#[derive(Serialize)]
+struct ApplicationsData {
+    applications: Vec<InstalledApplication>,
+}
+
+#[derive(Serialize)]
+struct ProvidersData {
+    providers: Vec<ProviderStatus>,
+}
+
+#[derive(Debug)]
+struct CliError {
+    code: ErrorCode,
+    message: String,
+    retryable: bool,
+    exit_code: u8,
+}
+
+impl std::fmt::Display for CliError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for CliError {}
+
+fn cli_error(
+    code: ErrorCode,
+    message: impl Into<String>,
+    retryable: bool,
+    exit_code: u8,
+) -> anyhow::Error {
+    CliError {
+        code,
+        message: message.into(),
+        retryable,
+        exit_code,
+    }
+    .into()
+}
+
+fn usage_error(message: impl Into<String>) -> anyhow::Error {
+    cli_error(ErrorCode::InvalidUsage, message, false, 2)
+}
+
+fn fatal_error(code: ErrorCode, message: impl Into<String>, retryable: bool) -> anyhow::Error {
+    cli_error(code, message, retryable, 3)
+}
+
+impl Action {
+    const fn name(&self) -> &'static str {
+        match self {
+            Self::Scan { .. } => "scan",
+            Self::List => "list",
+            Self::Providers => "providers",
+            Self::Doctor => "doctor",
+            Self::Search { .. } => "search",
+            Self::Info { .. } => "info",
+        }
+    }
 }
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    let json = cli.json;
+    let command = cli.command.name();
     let out = io::stdout().lock();
     let mut out = BufWriter::new(out);
     match run(cli, &mut out).and_then(|status| {
@@ -98,21 +165,67 @@ fn main() -> ExitCode {
             {
                 return ExitCode::SUCCESS;
             }
-            eprintln!("unify: {}", printable(&format!("{error:#}")));
-            ExitCode::FAILURE
+            let (public, exit_code) = public_failure(&error);
+            if json {
+                let envelope: Envelope<()> = Envelope::<()>::failure(command, public);
+                if let Ok(encoded) = serde_json::to_string_pretty(&envelope) {
+                    let _ = writeln!(out, "{encoded}");
+                    let _ = out.flush();
+                } else {
+                    eprintln!("unify: erro fatal de serialização do contrato JSON");
+                }
+            } else {
+                eprintln!("unify: {}", printable(&format!("{error:#}")));
+            }
+            ExitCode::from(exit_code)
         }
     }
 }
 
+fn public_failure(error: &anyhow::Error) -> (PublicError, u8) {
+    if let Some(cli_error) = error
+        .chain()
+        .find_map(|cause| cause.downcast_ref::<CliError>())
+    {
+        return (
+            PublicError::new(cli_error.code, format!("{error:#}"), cli_error.retryable),
+            cli_error.exit_code,
+        );
+    }
+    if error.chain().any(|cause| {
+        cause
+            .downcast_ref::<io::Error>()
+            .is_some_and(|error| error.kind() == io::ErrorKind::PermissionDenied)
+    }) {
+        return (
+            PublicError::new(ErrorCode::PermissionDenied, format!("{error:#}"), false),
+            3,
+        );
+    }
+    (
+        PublicError::new(ErrorCode::InternalError, format!("{error:#}"), false),
+        3,
+    )
+}
+
 fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
-    ensure!(
-        !geteuid().is_root() && getuid() == geteuid() && getgid() == getegid(),
-        "execute o Unify como usuário comum, sem elevação de privilégios"
-    );
+    if geteuid().is_root() || getuid() != geteuid() || getgid() != getegid() {
+        return Err(cli_error(
+            ErrorCode::PrivilegeProhibited,
+            "execute o Unify como usuário comum, sem elevação de privilégios",
+            false,
+            2,
+        ));
+    }
 
     let path = cli.db.map_or_else(default_database, Ok)?;
-    let mut inventory =
-        Inventory::open(&path).with_context(|| format!("inventário {}", path.display()))?;
+    let mut inventory = Inventory::open(&path).map_err(|error| {
+        fatal_error(
+            ErrorCode::InventoryUnavailable,
+            format!("inventário {}: {error:#}", path.display()),
+            true,
+        )
+    })?;
     match cli.command {
         Action::Scan {
             appimage_dir,
@@ -120,8 +233,24 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             appstream,
         } => {
             let report = scan(&mut inventory, appimage_dir, manifest, appstream)?;
+            let errors: Vec<_> = report
+                .sources
+                .iter()
+                .filter_map(|source| match &source.status {
+                    ScanStatus::Failed { error } => Some(error.clone()),
+                    _ => None,
+                })
+                .collect();
+            let response_status = if errors.is_empty() {
+                ResponseStatus::Ok
+            } else {
+                ResponseStatus::PartialFailure
+            };
             if cli.json {
-                write_json(out, &report)?;
+                write_json(
+                    out,
+                    &Envelope::new("scan", response_status, &report, errors),
+                )?;
             } else {
                 writeln!(out, "Distribuição: {:?}", report.distribution)?;
                 for source in &report.sources {
@@ -132,41 +261,54 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                             source.source.key(),
                             installations
                         )?,
-                        ScanStatus::Unavailable => {
-                            writeln!(out, "{}  ferramenta indisponível", source.source.key())?
-                        }
-                        ScanStatus::Failed { error } => {
-                            writeln!(out, "{}  falha: {}", source.source.key(), printable(error))?
-                        }
+                        ScanStatus::Unavailable { availability } => writeln!(
+                            out,
+                            "{}  indisponível: {}",
+                            source.source.key(),
+                            printable(
+                                availability
+                                    .reason
+                                    .as_deref()
+                                    .unwrap_or("sem motivo informado")
+                            )
+                        )?,
+                        ScanStatus::Failed { error } => writeln!(
+                            out,
+                            "{}  falha: {}",
+                            source.source.key(),
+                            printable(&error.message)
+                        )?,
                     }
                 }
                 for warning in &report.warnings {
                     eprintln!("AppStream: {}", printable(warning));
                 }
             }
-            if report
-                .sources
-                .iter()
-                .any(|source| matches!(source.status, ScanStatus::Failed { .. }))
-            {
+            if response_status == ResponseStatus::PartialFailure {
                 return Ok(ExitCode::FAILURE);
             }
         }
         Action::Providers => {
             let providers = provider_statuses();
             if cli.json {
-                write_json(out, &providers)?;
+                write_json(
+                    out,
+                    &Envelope::new(
+                        "providers",
+                        ResponseStatus::Ok,
+                        ProvidersData {
+                            providers: providers.clone(),
+                        },
+                        Vec::new(),
+                    ),
+                )?;
             } else {
                 for provider in providers {
                     writeln!(
                         out,
                         "{}\t{}\tdiscovery={}\tsearch={}\tinfo={}\tcheck_updates={}\tinstall={}\tupdate={}\tremove={}\tdiagnose={}\trepair={}\trollback={}\tintegrity={}\tupdate_semantics={}",
-                        provider.provider.as_str(),
-                        match provider.executable_installed {
-                            Some(true) => "executável presente",
-                            Some(false) => "executável ausente",
-                            None => "integrado",
-                        },
+                        provider.source.key(),
+                        availability_text(&provider.availability),
                         provider.capabilities.discovery,
                         operation_name(provider.capabilities.search),
                         operation_name(provider.capabilities.information),
@@ -184,11 +326,32 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             }
         }
         Action::Doctor => {
-            let diagnostics = inventory.diagnostics()?;
+            let diagnostics = inventory.diagnostics().map_err(|error| {
+                fatal_error(
+                    ErrorCode::InventoryUnavailable,
+                    format!("diagnóstico do inventário: {error:#}"),
+                    true,
+                )
+            })?;
             let integrity_ok =
                 diagnostics.integrity_check.len() == 1 && diagnostics.integrity_check[0] == "ok";
             if cli.json {
-                write_json(out, &diagnostics)?;
+                let (response_status, errors) = if integrity_ok {
+                    (ResponseStatus::Ok, Vec::new())
+                } else {
+                    (
+                        ResponseStatus::Failed,
+                        vec![PublicError::new(
+                            ErrorCode::InventoryCorrupt,
+                            "verificação de integridade do SQLite falhou",
+                            false,
+                        )],
+                    )
+                };
+                write_json(
+                    out,
+                    &Envelope::new("doctor", response_status, &diagnostics, errors),
+                )?;
             } else {
                 writeln!(
                     out,
@@ -206,9 +369,23 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             }
         }
         Action::List => {
-            let apps = inventory.list()?;
+            let apps = inventory.list().map_err(|error| {
+                fatal_error(
+                    ErrorCode::InventoryUnavailable,
+                    format!("leitura do inventário: {error:#}"),
+                    true,
+                )
+            })?;
             if cli.json {
-                write_json(out, &apps)?;
+                write_json(
+                    out,
+                    &Envelope::new(
+                        "list",
+                        ResponseStatus::Ok,
+                        ApplicationsData { applications: apps },
+                        Vec::new(),
+                    ),
+                )?;
             } else {
                 for app in apps {
                     writeln!(
@@ -223,10 +400,19 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
         }
         Action::Search { query } => {
             let query = query.trim().to_lowercase();
-            ensure!(!query.is_empty(), "informe um termo de pesquisa não vazio");
+            if query.is_empty() {
+                return Err(usage_error("informe um termo de pesquisa não vazio"));
+            }
             let apps: Vec<_> =
                 inventory
-                    .list()?
+                    .list()
+                    .map_err(|error| {
+                        fatal_error(
+                            ErrorCode::InventoryUnavailable,
+                            format!("leitura do inventário: {error:#}"),
+                            true,
+                        )
+                    })?
                     .into_iter()
                     .filter(|app| {
                         app.application.name.to_lowercase().contains(&query)
@@ -241,7 +427,15 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                     })
                     .collect();
             if cli.json {
-                write_json(out, &apps)?;
+                write_json(
+                    out,
+                    &Envelope::new(
+                        "search",
+                        ResponseStatus::Ok,
+                        ApplicationsData { applications: apps },
+                        Vec::new(),
+                    ),
+                )?;
             } else {
                 for app in apps {
                     writeln!(
@@ -256,10 +450,27 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
         }
         Action::Info { id } => {
             let app = inventory
-                .info(&id)?
-                .ok_or_else(|| anyhow!("aplicativo não encontrado: {id}"))?;
+                .info(&id)
+                .map_err(|error| {
+                    fatal_error(
+                        ErrorCode::InventoryUnavailable,
+                        format!("leitura do inventário: {error:#}"),
+                        true,
+                    )
+                })?
+                .ok_or_else(|| {
+                    cli_error(
+                        ErrorCode::NotFound,
+                        format!("aplicativo não encontrado: {id}"),
+                        false,
+                        2,
+                    )
+                })?;
             if cli.json {
-                write_json(out, &app)?;
+                write_json(
+                    out,
+                    &Envelope::new("info", ResponseStatus::Ok, &app, Vec::new()),
+                )?;
             } else {
                 print_info(out, &app)?;
             }
@@ -268,53 +479,99 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 struct ProviderStatus {
-    provider: ProviderId,
-    executable_installed: Option<bool>,
+    source: Source,
+    backend: BackendDescription,
+    availability: ProviderAvailability,
     capabilities: unify_core::Capabilities,
 }
 
+fn command_availability(executable: &'static str) -> ProviderAvailability {
+    if std::path::Path::new(executable).is_file() {
+        ProviderAvailability::new(
+            AvailabilityState::Unknown,
+            format!("executável {executable} presente; o backend ou serviço não foi exercido por esta consulta"),
+        )
+    } else {
+        ProviderAvailability::new(
+            AvailabilityState::ToolMissing,
+            format!("executável {executable} ausente"),
+        )
+    }
+}
+
+fn command_status(
+    provider: ProviderId,
+    scope: Scope,
+    kind: BackendKind,
+    executable: &'static str,
+) -> ProviderStatus {
+    ProviderStatus {
+        source: Source::new(provider, scope),
+        backend: BackendDescription::command(kind, executable),
+        availability: command_availability(executable),
+        capabilities: unify_core::Capabilities::READ_ONLY,
+    }
+}
+
+fn integrated_status(provider: ProviderId, scope: Scope) -> ProviderStatus {
+    ProviderStatus {
+        source: Source::new(provider, scope),
+        backend: BackendDescription::integrated(),
+        availability: ProviderAvailability::available(),
+        capabilities: unify_core::Capabilities::READ_ONLY,
+    }
+}
+
 fn provider_statuses() -> Vec<ProviderStatus> {
-    let flatpak_available = NativeQuery::new(ProviderId::Flatpak, Scope::User).available()
-        || NativeQuery::new(ProviderId::Flatpak, Scope::System).available();
-    let native = [
-        (
+    vec![
+        command_status(
             ProviderId::Apt,
-            NativeQuery::new(ProviderId::Apt, Scope::System).available(),
+            Scope::System,
+            BackendKind::NativeCommand,
+            "/usr/bin/dpkg-query",
         ),
-        (
+        command_status(
             ProviderId::Dnf,
-            NativeQuery::new(ProviderId::Dnf, Scope::System).available(),
+            Scope::System,
+            BackendKind::NativeCommand,
+            "/usr/bin/rpm",
         ),
-        (
+        command_status(
             ProviderId::Pacman,
-            NativeQuery::new(ProviderId::Pacman, Scope::System).available(),
+            Scope::System,
+            BackendKind::NativeCommand,
+            "/usr/bin/pacman",
         ),
-        (ProviderId::Zypper, ZypperQuery.available()),
-        (ProviderId::Snap, SnapQuery.available()),
-        (ProviderId::Flatpak, flatpak_available),
-    ];
-    native
-        .into_iter()
-        .map(|(provider, executable_installed)| ProviderStatus {
-            provider,
-            executable_installed: Some(executable_installed),
-            capabilities: unify_core::Capabilities::READ_ONLY,
-        })
-        .chain([
-            ProviderStatus {
-                provider: ProviderId::DesktopEntry,
-                executable_installed: None,
-                capabilities: unify_core::Capabilities::READ_ONLY,
-            },
-            ProviderStatus {
-                provider: ProviderId::AppImage,
-                executable_installed: None,
-                capabilities: unify_core::Capabilities::READ_ONLY,
-            },
-        ])
-        .collect()
+        command_status(
+            ProviderId::Zypper,
+            Scope::System,
+            BackendKind::NativeCommand,
+            "/usr/bin/zypper",
+        ),
+        command_status(
+            ProviderId::Snap,
+            Scope::System,
+            BackendKind::SystemService,
+            "/usr/bin/snap",
+        ),
+        command_status(
+            ProviderId::Flatpak,
+            Scope::User,
+            BackendKind::SystemService,
+            "/usr/bin/flatpak",
+        ),
+        command_status(
+            ProviderId::Flatpak,
+            Scope::System,
+            BackendKind::SystemService,
+            "/usr/bin/flatpak",
+        ),
+        integrated_status(ProviderId::DesktopEntry, Scope::User),
+        integrated_status(ProviderId::DesktopEntry, Scope::System),
+        integrated_status(ProviderId::AppImage, Scope::User),
+    ]
 }
 
 fn operation_name(operation: unify_core::Operation) -> &'static str {
@@ -333,37 +590,86 @@ fn update_semantics_name(semantics: unify_core::UpdateSemantics) -> &'static str
     }
 }
 
+fn availability_text(availability: &ProviderAvailability) -> String {
+    let state = match availability.state {
+        AvailabilityState::Available => "disponível",
+        AvailabilityState::Unknown => "não verificado",
+        AvailabilityState::ToolMissing => "ferramenta ausente",
+        AvailabilityState::ServiceUnavailable => "serviço indisponível",
+        AvailabilityState::AuthorizationRequired => "autorização necessária",
+        AvailabilityState::AuthorizationDenied => "autorização negada",
+    };
+    match &availability.reason {
+        Some(reason) => format!("{} ({})", state, printable(reason)),
+        None => state.into(),
+    }
+}
+
 fn scan(
     inventory: &mut Inventory,
     appimage_dir: Vec<PathBuf>,
     manifests: Vec<PathBuf>,
     catalogs: Vec<PathBuf>,
 ) -> Result<ScanReport> {
-    let distribution = Distribution::detect()?;
+    let distribution = Distribution::detect().map_err(|error| {
+        fatal_error(
+            ErrorCode::InternalError,
+            format!("detecção da distribuição: {error:#}"),
+            false,
+        )
+    })?;
     let mut providers: Vec<Box<dyn Provider>> = Vec::new();
+    let mut unavailable = Vec::new();
     if let Some(native) = distribution.provider() {
         if native == ProviderId::Zypper {
             let zypper = ZypperQuery;
             if zypper.available() {
                 providers.push(Box::new(zypper));
+            } else {
+                unavailable.push((
+                    Source::new(ProviderId::Zypper, Scope::System),
+                    command_availability("/usr/bin/zypper"),
+                ));
             }
         } else {
-            providers.push(Box::new(NativeQuery::new(native, Scope::System)));
+            let query = NativeQuery::new(native, Scope::System);
+            if query.available() {
+                providers.push(Box::new(query));
+            } else {
+                let executable = match native {
+                    ProviderId::Apt => "/usr/bin/dpkg-query",
+                    ProviderId::Dnf => "/usr/bin/rpm",
+                    ProviderId::Pacman => "/usr/bin/pacman",
+                    _ => unreachable!("provider nativo sem executável de consulta"),
+                };
+                unavailable.push((query.source(), command_availability(executable)));
+            }
         }
     }
-    let mut unavailable = Vec::new();
     let snap = SnapQuery;
     if snap.available() {
         providers.push(Box::new(snap));
     } else {
-        unavailable.push(Source::new(ProviderId::Snap, Scope::System));
+        unavailable.push((
+            Source::new(ProviderId::Snap, Scope::System),
+            ProviderAvailability::new(
+                AvailabilityState::ToolMissing,
+                "executável /usr/bin/snap ausente",
+            ),
+        ));
     }
     for scope in [Scope::User, Scope::System] {
         let flatpak = NativeQuery::new(ProviderId::Flatpak, scope);
         if flatpak.available() {
             providers.push(Box::new(flatpak));
         } else {
-            unavailable.push(flatpak.source());
+            unavailable.push((
+                flatpak.source(),
+                ProviderAvailability::new(
+                    AvailabilityState::ToolMissing,
+                    "executável /usr/bin/flatpak ausente",
+                ),
+            ));
         }
     }
     let (user_desktop, system_desktop) = desktop_entry_roots()?;
@@ -385,13 +691,25 @@ fn scan(
 
     let mut index = IdentityIndex::default();
     for path in catalogs {
-        metadata::load_catalog(&mut index, &path)
-            .with_context(|| format!("catálogo {}", path.display()))?;
+        metadata::load_catalog(&mut index, &path).map_err(|error| {
+            cli_error(
+                ErrorCode::MetadataInvalid,
+                format!("catálogo {}: {error:#}", path.display()),
+                false,
+                2,
+            )
+        })?;
     }
     let warnings = metadata::load_defaults(&mut index);
     for path in manifests {
-        metadata::load_manifest(&mut index, &path)
-            .with_context(|| format!("manifesto {}", path.display()))?;
+        metadata::load_manifest(&mut index, &path).map_err(|error| {
+            cli_error(
+                ErrorCode::MetadataInvalid,
+                format!("manifesto {}: {error:#}", path.display()),
+                false,
+                2,
+            )
+        })?;
     }
 
     let sources = scan_sources(inventory, providers, unavailable, &index)?;
@@ -402,10 +720,55 @@ fn scan(
     })
 }
 
+fn public_provider_error(source: Source, error: &anyhow::Error) -> PublicError {
+    if let Some(query_error) = error
+        .chain()
+        .find_map(|cause| cause.downcast_ref::<QueryError>())
+    {
+        let (code, retryable) = match query_error {
+            QueryError::Timeout { .. } => (ErrorCode::ProviderTimeout, true),
+            QueryError::OutputLimitExceeded { .. } => (ErrorCode::ProviderOutputLimit, false),
+            QueryError::InvalidExecutable { .. } | QueryError::SupervisorUnavailable => {
+                (ErrorCode::ProviderToolMissing, true)
+            }
+            QueryError::Spawn { source, .. }
+                if source.kind() == io::ErrorKind::PermissionDenied =>
+            {
+                (ErrorCode::PermissionDenied, false)
+            }
+            QueryError::Spawn { source, .. } if source.kind() == io::ErrorKind::NotFound => {
+                (ErrorCode::ProviderToolMissing, true)
+            }
+            _ => (ErrorCode::ProviderFailed, true),
+        };
+        return PublicError::for_source(code, format!("{error:#}"), retryable, source);
+    }
+
+    let message = format!("{error:#}");
+    let normalized = message.to_lowercase();
+    let code = if normalized.contains("cannot communicate")
+        || normalized.contains("can't connect")
+        || normalized.contains("system bus")
+        || normalized.contains("daemon")
+        || normalized.contains("serviço indisponível")
+    {
+        ErrorCode::ProviderServiceUnavailable
+    } else if normalized.contains("authorization")
+        || normalized.contains("access denied")
+        || normalized.contains("permission denied")
+        || normalized.contains("autorização negada")
+    {
+        ErrorCode::ProviderAuthorizationDenied
+    } else {
+        ErrorCode::ProviderFailed
+    };
+    PublicError::for_source(code, message, true, source)
+}
+
 fn scan_sources(
     inventory: &mut Inventory,
     providers: Vec<Box<dyn Provider>>,
-    unavailable: Vec<Source>,
+    unavailable: Vec<(Source, ProviderAvailability)>,
     index: &IdentityIndex,
 ) -> Result<Vec<SourceReport>> {
     let source_set: Vec<_> = providers.iter().map(|provider| provider.source()).collect();
@@ -413,7 +776,10 @@ fn scan_sources(
     // Acquire the writer lock before collecting snapshots so concurrent scans
     // cannot commit in reverse discovery order.
     let mut snapshot = inventory.begin_scan()?;
-    for source in source_set.into_iter().chain(unavailable.iter().copied()) {
+    for source in source_set
+        .into_iter()
+        .chain(unavailable.iter().map(|(source, _)| *source))
+    {
         previous.insert(source, snapshot.last_success(source)?);
     }
 
@@ -441,7 +807,7 @@ fn scan_sources(
             }
             Err(error) => (
                 ScanStatus::Failed {
-                    error: format!("{error:#}"),
+                    error: public_provider_error(source, &error),
                 },
                 previous[&source],
             ),
@@ -452,10 +818,10 @@ fn scan_sources(
             last_success,
         });
     }
-    for source in unavailable {
+    for (source, availability) in unavailable {
         sources.push(SourceReport {
             source,
-            status: ScanStatus::Unavailable,
+            status: ScanStatus::Unavailable { availability },
             last_success: previous[&source],
         });
     }
@@ -465,7 +831,13 @@ fn scan_sources(
 }
 
 fn write_json(out: &mut impl Write, value: &impl Serialize) -> Result<()> {
-    let json = serde_json::to_string_pretty(value)?;
+    let json = serde_json::to_string_pretty(value).map_err(|error| {
+        fatal_error(
+            ErrorCode::SerializationFailed,
+            format!("serialização JSON: {error}"),
+            false,
+        )
+    })?;
     writeln!(out, "{json}")?;
     Ok(())
 }

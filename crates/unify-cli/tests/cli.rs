@@ -9,6 +9,29 @@ fn isolated_unify(temp: &tempfile::TempDir) -> Command {
     command
 }
 
+fn assert_scan_success_or_only_host_snap_failure(output: &std::process::Output) {
+    if output.status.success() {
+        return;
+    }
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["status"], "partial_failure");
+    let errors = report["errors"].as_array().unwrap();
+    assert!(!errors.is_empty());
+    for error in errors {
+        assert_eq!(error["source"]["provider"], "snap");
+    }
+}
+
+fn assert_matches_json_contract(value: &serde_json::Value) {
+    let schema: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../contracts/json/unify-cli-response.schema.json"
+    ))
+    .unwrap();
+    if let Err(error) = jsonschema::validate(&schema, value) {
+        panic!("JSON contract violation: {error}");
+    }
+}
+
 #[test]
 fn cli_merges_appstream_catalog_and_exact_appimage_manifest() {
     let temp = tempfile::tempdir().unwrap();
@@ -38,13 +61,7 @@ fn cli_merges_appstream_catalog_and_exact_appimage_manifest() {
         "--appstream",
         catalog.to_str().unwrap(),
     ]);
-    assert!(
-        output.status.success(),
-        "status: {}; stdout: {}; stderr: {}",
-        output.status,
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
+    assert_scan_success_or_only_host_snap_failure(&output);
     let output = run(&["info", "appstream:org.example.Editor"]);
     assert!(
         output.status.success(),
@@ -52,9 +69,10 @@ fn cli_merges_appstream_catalog_and_exact_appimage_manifest() {
         String::from_utf8_lossy(&output.stderr)
     );
     let app: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(app["application"]["name"], "Editor & Notes");
+    assert_matches_json_contract(&app);
+    assert_eq!(app["data"]["application"]["name"], "Editor & Notes");
     assert_eq!(
-        app["installations"][0]["installation"]["source"]["provider"],
+        app["data"]["installations"][0]["installation"]["source"]["provider"],
         "appimage"
     );
     assert!(run(&["list"]).status.success());
@@ -78,11 +96,11 @@ fn scan_failure_does_not_drop_last_appimage_observation() {
             .output()
             .unwrap()
     };
-    assert!(
-        run(&["scan", "--appimage-dir", temp.path().to_str().unwrap()])
-            .status
-            .success()
-    );
+    assert_scan_success_or_only_host_snap_failure(&run(&[
+        "scan",
+        "--appimage-dir",
+        temp.path().to_str().unwrap(),
+    ]));
     let failed = run(&[
         "scan",
         "--appimage-dir",
@@ -90,7 +108,8 @@ fn scan_failure_does_not_drop_last_appimage_observation() {
     ]);
     assert_eq!(failed.status.code(), Some(1));
     let report: serde_json::Value = serde_json::from_slice(&failed.stdout).unwrap();
-    let image_source = report["sources"]
+    assert_matches_json_contract(&report);
+    let image_source = report["data"]["sources"]
         .as_array()
         .unwrap()
         .iter()
@@ -99,7 +118,7 @@ fn scan_failure_does_not_drop_last_appimage_observation() {
     assert_eq!(image_source["status"], "failed");
     assert!(image_source["last_success"].is_number());
     let list: serde_json::Value = serde_json::from_slice(&run(&["list"]).stdout).unwrap();
-    assert!(list
+    assert!(list["data"]["applications"]
         .as_array()
         .unwrap()
         .iter()
@@ -126,15 +145,19 @@ fn search_finds_installed_applications_by_case_insensitive_name() {
             .output()
             .unwrap()
     };
-    assert!(run(&["scan", "--appimage-dir", images.to_str().unwrap()])
-        .status
-        .success());
+    assert_scan_success_or_only_host_snap_failure(&run(&[
+        "scan",
+        "--appimage-dir",
+        images.to_str().unwrap(),
+    ]));
 
-    let output = run(&["search", "editor"]);
+    let output = run(&["search", "codeeditor"]);
     assert!(output.status.success());
     let results: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(results.as_array().unwrap().len(), 1);
-    assert_eq!(results[0]["application"]["name"], "CodeEditor");
+    assert_matches_json_contract(&results);
+    let applications = results["data"]["applications"].as_array().unwrap();
+    assert_eq!(applications.len(), 1);
+    assert_eq!(applications[0]["application"]["name"], "CodeEditor");
 }
 
 #[test]
@@ -149,13 +172,23 @@ fn providers_command_reports_read_only_capabilities_as_structured_data() {
         .unwrap();
     assert!(output.status.success());
     let providers: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    let apt = providers
-        .as_array()
-        .unwrap()
+    assert_matches_json_contract(&providers);
+    assert_eq!(providers["contract"]["name"], "unify.cli");
+    assert_eq!(providers["contract"]["version"], 1);
+    assert_eq!(providers["command"], "providers");
+    assert_eq!(providers["status"], "ok");
+    assert_eq!(providers["errors"], serde_json::json!([]));
+    let rows = providers["data"]["providers"].as_array().unwrap();
+    let apt = rows
         .iter()
-        .find(|provider| provider["provider"] == "apt")
+        .find(|provider| provider["source"]["provider"] == "apt")
         .unwrap();
-    assert!(apt["executable_installed"].is_boolean());
+    assert_eq!(apt["source"]["scope"], "system");
+    assert!(matches!(
+        apt["availability"]["state"].as_str().unwrap(),
+        "unknown" | "tool_missing"
+    ));
+    assert_eq!(apt["backend"]["executable"], "/usr/bin/dpkg-query");
     assert_eq!(apt["capabilities"]["discovery"], true);
     assert_eq!(apt["capabilities"]["search"], "unsupported");
     assert_eq!(apt["capabilities"]["check_updates"], "unsupported");
@@ -217,12 +250,13 @@ fn doctor_reports_real_sqlite_integrity_and_inventory_counts() {
         String::from_utf8_lossy(&output.stderr)
     );
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(report["schema_version"], 2);
-    assert_eq!(report["integrity_check"], serde_json::json!(["ok"]));
-    assert_eq!(report["source_count"], 0);
-    assert_eq!(report["installation_count"], 0);
-    assert!(report["page_count"].as_u64().unwrap() > 0);
-    assert!(report["page_size"].as_u64().unwrap() > 0);
+    assert_matches_json_contract(&report);
+    assert_eq!(report["data"]["schema_version"], 2);
+    assert_eq!(report["data"]["integrity_check"], serde_json::json!(["ok"]));
+    assert_eq!(report["data"]["source_count"], 0);
+    assert_eq!(report["data"]["installation_count"], 0);
+    assert!(report["data"]["page_count"].as_u64().unwrap() > 0);
+    assert!(report["data"]["page_size"].as_u64().unwrap() > 0);
 }
 
 #[test]
@@ -274,13 +308,7 @@ fn scan_records_desktop_entries_without_executing_exec() {
         .env("XDG_DATA_DIRS", &system_data)
         .output()
         .unwrap();
-    assert!(
-        output.status.success(),
-        "status: {}; stdout: {}; stderr: {}",
-        output.status,
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
+    assert_scan_success_or_only_host_snap_failure(&output);
 
     let listed = isolated_unify(&temp)
         .arg("--db")
@@ -292,9 +320,8 @@ fn scan_records_desktop_entries_without_executing_exec() {
         .unwrap();
     assert!(listed.status.success());
     let apps: serde_json::Value = serde_json::from_slice(&listed.stdout).unwrap();
-    let app = apps
-        .as_array()
-        .unwrap()
+    let app_rows = apps["data"]["applications"].as_array().unwrap();
+    let app = app_rows
         .iter()
         .find(|row| row["application"]["name"] == "Manual Editor")
         .unwrap();
@@ -319,9 +346,7 @@ fn scan_records_desktop_entries_without_executing_exec() {
         !marker.exists(),
         "Exec must never be executed during discovery"
     );
-    let system_app = apps
-        .as_array()
-        .unwrap()
+    let system_app = app_rows
         .iter()
         .find(|row| row["application"]["name"] == "System Utility")
         .unwrap();
@@ -346,4 +371,124 @@ fn scan_records_desktop_entries_without_executing_exec() {
     assert!(
         String::from_utf8_lossy(&info.stdout).contains("confiança da identidade catalog_matched")
     );
+}
+
+#[test]
+fn fatal_json_errors_use_the_versioned_envelope_and_documented_exit_codes() {
+    let temp = tempfile::tempdir().unwrap();
+    let run = |args: &[&str]| {
+        isolated_unify(&temp)
+            .arg("--db")
+            .arg(temp.path().join("inventory.sqlite3"))
+            .arg("--json")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+
+    let missing = run(&["info", "appstream:org.example.Missing"]);
+    assert_eq!(missing.status.code(), Some(2));
+    let envelope: serde_json::Value = serde_json::from_slice(&missing.stdout).unwrap();
+    assert_eq!(envelope["contract"]["name"], "unify.cli");
+    assert_eq!(envelope["contract"]["version"], 1);
+    assert_eq!(envelope["command"], "info");
+    assert_eq!(envelope["status"], "failed");
+    assert!(envelope["data"].is_null());
+    assert_eq!(envelope["errors"][0]["code"], "not_found");
+    assert_eq!(envelope["errors"][0]["retryable"], false);
+    assert!(missing.stderr.is_empty());
+
+    let invalid = run(&["search", "   "]);
+    assert_eq!(invalid.status.code(), Some(2));
+    let envelope: serde_json::Value = serde_json::from_slice(&invalid.stdout).unwrap();
+    assert_eq!(envelope["status"], "failed");
+    assert_eq!(envelope["errors"][0]["code"], "invalid_usage");
+}
+
+#[test]
+fn contract_examples_keep_the_versioned_envelope_and_distinct_states() {
+    for (command, example) in [
+        (
+            "scan",
+            include_str!("../../../contracts/examples/scan-partial-failure.json"),
+        ),
+        (
+            "providers",
+            include_str!("../../../contracts/examples/providers.json"),
+        ),
+        (
+            "info",
+            include_str!("../../../contracts/examples/info-flatpak.json"),
+        ),
+        (
+            "info",
+            include_str!("../../../contracts/examples/fatal-error.json"),
+        ),
+    ] {
+        let value: serde_json::Value = serde_json::from_str(example).unwrap();
+        assert_eq!(value["contract"]["name"], "unify.cli");
+        assert_eq!(value["contract"]["version"], 1);
+        assert_eq!(value["command"], command);
+        assert!(matches!(
+            value["status"].as_str().unwrap(),
+            "ok" | "partial_failure" | "failed"
+        ));
+        assert!(value.as_object().unwrap().contains_key("data"));
+        assert!(value["errors"].is_array());
+        assert_matches_json_contract(&value);
+    }
+
+    let scan: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../contracts/examples/scan-partial-failure.json"
+    ))
+    .unwrap();
+    assert_eq!(scan["errors"][0]["code"], "provider_service_unavailable");
+    let unavailable = scan["data"]["sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["status"] == "unavailable")
+        .unwrap();
+    assert_eq!(unavailable["availability"]["state"], "tool_missing");
+
+    let info: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../contracts/examples/info-flatpak.json"
+    ))
+    .unwrap();
+    let installation = &info["data"]["installations"][0]["installation"];
+    assert_eq!(installation["source"]["scope"], "user");
+    assert_eq!(
+        installation["locator"],
+        "app/org.example.Editor/x86_64/stable"
+    );
+    assert_eq!(installation["architecture"], "x86_64");
+    assert_eq!(installation["origin"], "flathub");
+}
+
+#[test]
+fn contract_compatibility_ignores_additive_fields_but_rejects_version_or_shape_breaks() {
+    let schema: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../contracts/json/unify-cli-response.schema.json"
+    ))
+    .unwrap();
+    let mut example: serde_json::Value =
+        serde_json::from_str(include_str!("../../../contracts/examples/providers.json")).unwrap();
+
+    example["consumer_extension"] = serde_json::json!({"future": true});
+    example["data"]["providers"][0]["future_field"] = serde_json::json!(true);
+    assert!(
+        jsonschema::is_valid(&schema, &example),
+        "additive optional fields must remain compatible"
+    );
+
+    let mut wrong_version = example.clone();
+    wrong_version["contract"]["version"] = serde_json::json!(2);
+    assert!(!jsonschema::is_valid(&schema, &wrong_version));
+
+    let mut wrong_shape = example;
+    wrong_shape["data"]["providers"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("capabilities");
+    assert!(!jsonschema::is_valid(&schema, &wrong_shape));
 }
