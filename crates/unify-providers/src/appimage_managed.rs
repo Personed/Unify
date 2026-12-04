@@ -481,6 +481,32 @@ pub fn validate_digest(digest: &str) -> Result<()> {
     Ok(())
 }
 
+fn ownership_schema_consistent(ownership: &AppImageOwnership) -> bool {
+    let key_valid = match ownership.app_key.as_deref() {
+        Some(key) => validate_digest(key).is_ok(),
+        None => ownership.schema_version == 1,
+    };
+    let origin_valid = match ownership.origin_kind.as_deref() {
+        Some("file") => decode_path_hex(&ownership.origin_hex).is_ok(),
+        Some("url") => decode_url_hex(&ownership.origin_hex).is_ok(),
+        None if ownership.schema_version == 1 => decode_path_hex(&ownership.origin_hex).is_ok(),
+        _ => false,
+    };
+    let backup_valid = match (&ownership.previous_digest, &ownership.previous_artifact) {
+        (None, None) => ownership.schema_version == 1,
+        (Some(previous), Some(_)) if ownership.schema_version == 2 => {
+            validate_digest(previous).is_ok()
+        }
+        _ => false,
+    };
+    let update_time_valid = if ownership.schema_version == 2 {
+        ownership.updated_at.is_some()
+    } else {
+        ownership.updated_at.is_none()
+    };
+    key_valid && origin_valid && backup_valid && update_time_valid
+}
+
 pub fn read_ownership(home: &Path, digest: &str) -> Result<ManagedState> {
     validate_digest(digest)?;
     let path = ownership_path(home, digest);
@@ -497,7 +523,9 @@ pub fn read_ownership(home: &Path, digest: &str) -> Result<ManagedState> {
     };
     match serde_json::from_slice::<AppImageOwnership>(&bytes) {
         Ok(ownership)
-            if matches!(ownership.schema_version, 1 | 2) && ownership.digest == digest =>
+            if matches!(ownership.schema_version, 1 | 2)
+                && ownership.digest == digest
+                && ownership_schema_consistent(&ownership) =>
         {
             Ok(ManagedState::Present(Box::new(ownership)))
         }
@@ -1781,6 +1809,30 @@ mod tests {
             AppImageStateVerification::DesiredState
         );
         assert!(source.exists());
+    }
+
+    #[test]
+    fn malformed_ownership_app_key_is_invalid_without_panicking() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().join("home");
+        fs::create_dir(&home).unwrap();
+        let source = temp.path().join("fixture.AppImage");
+        fixture(&source);
+        let inspection = inspect_appimage(&source).unwrap();
+        import_appimage(&home, &source, &inspection.digest, "x86_64", 1000, 1).unwrap();
+        let path = ownership_path(&home, &inspection.digest);
+        let mut ownership: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        ownership["app_key"] = serde_json::Value::String("../curto".into());
+        fs::write(&path, serde_json::to_vec_pretty(&ownership).unwrap()).unwrap();
+        assert!(matches!(
+            read_ownership(&home, &inspection.digest).unwrap(),
+            ManagedState::Invalid(_)
+        ));
+        assert!(matches!(
+            verify_present(&home, &inspection.digest),
+            AppImageStateVerification::UnexpectedState(_)
+        ));
     }
 
     #[test]
