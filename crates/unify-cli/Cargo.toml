@@ -26,4 +26,5 @@ unify-providers.workspace = true
 unify-inventory.workspace = true
 
 [dev-dependencies]
+jsonschema = { version = "0.64", default-features = false }
 tempfile.workspace = true

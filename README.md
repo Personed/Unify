@@ -16,9 +16,9 @@ target/debug/unify doctor
 target/debug/unify info 'ID exibido em list'
 ```
 
-Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`.
+Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`. A saída JSON usa um envelope versionado (`unify.cli` versão 1), erros estruturados e códigos de saída documentados em [JSON_CONTRACT.md](docs/JSON_CONTRACT.md).
 
-`unify providers` informa quais comandos de gerenciadores estão disponíveis e quais operações cada provider declara. A versão atual é somente leitura; instalação, atualização e remoção aparecem como não suportadas até que existam implementações reais.
+`unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A versão atual é somente leitura; instalação, atualização e remoção aparecem como não suportadas até que existam implementações reais.
 
 `unify doctor` executa `PRAGMA integrity_check` no inventário e informa versão do esquema, contagens e páginas SQLite. Ele não faz reparos nem verifica instalações de aplicativos.
 
@@ -47,7 +47,7 @@ target/debug/unify scan --manifest identity.toml
 target/debug/unify info appstream:org.example.Editor
 ```
 
-Passe os mesmos catálogos e manifestos explícitos nas próximas varreduras para reaplicar seus vínculos. Quando falta evidência ou o catálogo atribui mais de um componente a um pacote, a instalação recebe um ID local com prefixo `native:`. As consultas nativas de leitura têm prazo de 20 segundos, stdout de até 16 MiB, stderr de até 1 MiB, ambiente controlado e encerramento da árvore de processos da consulta. Uma falha, timeout ou excesso de saída mantém o último snapshot da fonte e faz o scan terminar com código 1. O relatório JSON indica `updated`, `unavailable` ou `failed` e o timestamp do último sucesso. `list` e `info` leem o inventário salvo.
+Passe os mesmos catálogos e manifestos explícitos nas próximas varreduras para reaplicar seus vínculos. Quando falta evidência ou o catálogo atribui mais de um componente a um pacote, a instalação recebe um ID local com prefixo `native:`. As consultas nativas de leitura têm prazo de 20 segundos, stdout de até 16 MiB, stderr de até 1 MiB, ambiente controlado e encerramento da árvore de processos da consulta. Uma falha, timeout ou excesso de saída mantém o último snapshot da fonte e faz o scan terminar com código 1. O relatório JSON indica `updated`, `unavailable` ou `failed`, erro estruturado por fonte e o timestamp do último sucesso. `list` e `info` leem o inventário salvo.
 
 - [Requisitos do produto](PRD.md)
 - [Design do software](SDD.md)
@@ -71,6 +71,7 @@ aprovados; as labels permitem filtrar prioridade, área, perfil e bloqueios.
 
 - [Prompt padrão para o Codex](docs/CODEX_PROMPT.md)
 - [Baseline auditada](docs/BASELINE.md)
+- [Contrato JSON da CLI](docs/JSON_CONTRACT.md)
 - [Contrato de integração Link-OS](docs/LINK_OS_INTEGRATION.md)
 - [Critérios de release](docs/RELEASE_CHECKLIST.md)
 - [Workflow de acompanhamento](https://github.com/Personed/Unify/actions/workflows/project.yml)

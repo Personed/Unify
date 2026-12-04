@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "info",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "not_found",
+      "message": "aplicativo não encontrado: appstream:org.example.Missing",
+      "retryable": false
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Personed/Unify/contracts/json/unify-cli-response.schema.json",
+  "title": "Unify CLI response envelope v1",
+  "type": "object",
+  "required": ["contract", "command", "status", "data", "errors"],
+  "additionalProperties": true,
+  "properties": {
+    "contract": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "const": "unify.cli" },
+        "version": { "const": 1 }
+      }
+    },
+    "command": {
+      "type": "string",
+      "enum": ["scan", "list", "providers", "doctor", "search", "info"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "partial_failure", "failed"]
+    },
+    "data": true,
+    "errors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/publicError" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "command": { "const": "scan" } },
+        "required": ["command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              { "type": "null" },
+              { "$ref": "#/$defs/scanReport" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "command": { "const": "providers" } },
+        "required": ["command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["providers"],
+                "additionalProperties": true,
+                "properties": {
+                  "providers": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/providerStatus" }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "command": { "enum": ["list", "search"] } },
+        "required": ["command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["applications"],
+                "additionalProperties": true,
+                "properties": {
+                  "applications": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/installedApplication" }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "command": { "const": "info" } },
+        "required": ["command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              { "type": "null" },
+              { "$ref": "#/$defs/installedApplication" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "command": { "const": "doctor" } },
+        "required": ["command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": [
+                  "schema_version",
+                  "integrity_check",
+                  "page_count",
+                  "page_size",
+                  "source_count",
+                  "installation_count"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "schema_version": { "type": "integer", "minimum": 0 },
+                  "integrity_check": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "page_count": { "type": "integer", "minimum": 0 },
+                  "page_size": { "type": "integer", "minimum": 0 },
+                  "source_count": { "type": "integer", "minimum": 0 },
+                  "installation_count": { "type": "integer", "minimum": 0 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "provider": {
+      "type": "string",
+      "enum": ["dnf", "apt", "pacman", "zypper", "snap", "flatpak", "appimage", "desktop_entry"]
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["system", "user"]
+    },
+    "source": {
+      "type": "object",
+      "required": ["provider", "scope"],
+      "additionalProperties": true,
+      "properties": {
+        "provider": { "$ref": "#/$defs/provider" },
+        "scope": { "$ref": "#/$defs/scope" }
+      }
+    },
+    "errorCode": {
+      "type": "string",
+      "enum": [
+        "invalid_usage",
+        "privilege_prohibited",
+        "not_found",
+        "permission_denied",
+        "inventory_unavailable",
+        "inventory_corrupt",
+        "metadata_invalid",
+        "provider_tool_missing",
+        "provider_service_unavailable",
+        "provider_authorization_denied",
+        "provider_timeout",
+        "provider_output_limit",
+        "provider_failed",
+        "serialization_failed",
+        "internal_error"
+      ]
+    },
+    "publicError": {
+      "type": "object",
+      "required": ["code", "message", "retryable"],
+      "additionalProperties": true,
+      "properties": {
+        "code": { "$ref": "#/$defs/errorCode" },
+        "message": { "type": "string" },
+        "retryable": { "type": "boolean" },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+    "availabilityState": {
+      "type": "string",
+      "enum": [
+        "available",
+        "unknown",
+        "tool_missing",
+        "service_unavailable",
+        "authorization_required",
+        "authorization_denied"
+      ]
+    },
+    "availability": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": true,
+      "properties": {
+        "state": { "$ref": "#/$defs/availabilityState" },
+        "reason": { "type": "string" }
+      }
+    },
+    "operation": {
+      "type": "string",
+      "enum": ["unsupported", "unprivileged", "requires_authorization"]
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "discovery",
+        "search",
+        "information",
+        "check_updates",
+        "install",
+        "update",
+        "remove",
+        "diagnose",
+        "repair",
+        "rollback",
+        "integrity",
+        "update_semantics"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "discovery": { "type": "boolean" },
+        "search": { "$ref": "#/$defs/operation" },
+        "information": { "$ref": "#/$defs/operation" },
+        "check_updates": { "$ref": "#/$defs/operation" },
+        "install": { "$ref": "#/$defs/operation" },
+        "update": { "$ref": "#/$defs/operation" },
+        "remove": { "$ref": "#/$defs/operation" },
+        "diagnose": { "$ref": "#/$defs/operation" },
+        "repair": { "$ref": "#/$defs/operation" },
+        "rollback": { "$ref": "#/$defs/operation" },
+        "integrity": { "$ref": "#/$defs/operation" },
+        "update_semantics": {
+          "type": "string",
+          "enum": ["unsupported", "best_effort", "transactional"]
+        }
+      }
+    },
+    "backend": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["native_command", "system_service", "integrated"]
+        },
+        "executable": { "type": "string" }
+      }
+    },
+    "providerStatus": {
+      "type": "object",
+      "required": ["source", "backend", "availability", "capabilities"],
+      "additionalProperties": true,
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "backend": { "$ref": "#/$defs/backend" },
+        "availability": { "$ref": "#/$defs/availability" },
+        "capabilities": { "$ref": "#/$defs/capabilities" }
+      }
+    },
+    "scanReport": {
+      "type": "object",
+      "required": ["distribution", "sources", "warnings"],
+      "additionalProperties": true,
+      "properties": {
+        "distribution": { "type": "string" },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/scanSource" }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "scanSource": {
+      "type": "object",
+      "required": ["source", "status", "last_success"],
+      "additionalProperties": true,
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "status": {
+          "type": "string",
+          "enum": ["updated", "unavailable", "failed"]
+        },
+        "installations": { "type": "integer", "minimum": 0 },
+        "availability": { "$ref": "#/$defs/availability" },
+        "error": { "$ref": "#/$defs/publicError" },
+        "last_success": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "updated" } } },
+          "then": { "required": ["installations"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "unavailable" } } },
+          "then": { "required": ["availability"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "failed" } } },
+          "then": { "required": ["error"] }
+        }
+      ]
+    },
+    "installation": {
+      "type": "object",
+      "required": ["source", "native_id", "locator"],
+      "additionalProperties": true,
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "native_id": { "type": "string" },
+        "locator": { "type": "string" },
+        "version": { "type": ["string", "null"] },
+        "architecture": { "type": ["string", "null"] },
+        "origin": { "type": ["string", "null"] },
+        "path": { "type": ["string", "null"] },
+        "display_name": { "type": "string" },
+        "desktop_entry_id": { "type": "string" }
+      }
+    },
+    "observedInstallation": {
+      "type": "object",
+      "required": ["installation", "identity_evidence", "identity_trust", "last_seen"],
+      "additionalProperties": true,
+      "properties": {
+        "installation": { "$ref": "#/$defs/installation" },
+        "identity_evidence": { "type": "string" },
+        "identity_trust": {
+          "type": "string",
+          "enum": ["unverified", "provider_reported", "catalog_matched", "explicit_mapping"]
+        },
+        "last_seen": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "installedApplication": {
+      "type": "object",
+      "required": ["application", "installations"],
+      "additionalProperties": true,
+      "properties": {
+        "application": {
+          "type": "object",
+          "required": ["id", "name", "evidence", "identity_trust"],
+          "additionalProperties": true,
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "evidence": { "type": "string" },
+            "identity_trust": {
+              "type": "string",
+              "enum": ["unverified", "provider_reported", "catalog_matched", "explicit_mapping"]
+            }
+          }
+        },
+        "installations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/observedInstallation" }
+        }
+      }
+    }
+  }
+}
