@@ -392,6 +392,33 @@
         "https://github.com/Personed/Unify/actions/runs/47327276337",
         "https://github.com/Personed/Unify/actions/runs/47327276571"
       ]
+    },
+    "UNI-022": {
+      "status": "passed",
+      "commit": "4abf5c9ade246ba4485caf3677542d4e49a74a29",
+      "environment": "Ubuntu 22.04.5 LTS da VM descartável e GitHub Actions nas cinco distribuições; validação estrutural/semântica offline, sem downloads ou gerenciadores reais.",
+      "commands": [
+        "cargo test -p unify-core --test registry -- --nocapture",
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "git diff --check",
+        "GitHub Actions backend nas cinco distribuições e workflow de projeto"
+      ],
+      "summary": "Registro declarativo v1 em JSON Schema com validação semântica em unify_core::registry. Identidades de aplicação, fonte/canal, artefato e revisão são distintas; campos desconhecidos e comandos executáveis são rejeitados. URLs devem ser HTTPS sem userinfo, digests correspondem ao algoritmo, provider/formato compatíveis, unicidade/ambiguidades verificadas, limites de download/timeout/redirects e compatibilidade explícitos. Fixtures válidos/inválidos e decisão documentada em docs/SOURCE_REGISTRY.md. Não implementa download, confiança, revogação nem lifecycle.",
+      "validatedAt": "2026-12-04T11:58:32Z",
+      "reviewer": "Devin — revisão do esquema, validação semântica, fixtures e CI",
+      "reviewedAt": "2026-12-04T11:58:32Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/4abf5c9ade246ba4485caf3677542d4e49a74a29",
+        "https://github.com/Personed/Unify/pull/62",
+        "https://github.com/Personed/Unify/actions/runs/47329469568",
+        "https://github.com/Personed/Unify/actions/runs/47329469669"
+      ]
     }
   },
   "gateEvidence": {

@@ -1521,6 +1521,7 @@ name = "unify-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "jsonschema",
  "serde",
  "serde_json",
  "toml",
