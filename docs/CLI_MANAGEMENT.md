@@ -1,0 +1,76 @@
+# CLI de gerenciamento — UNI-029
+
+A CLI pública continua sem elevação. Planejamento e buscas usam somente consultas de leitura dos backends nativos. Toda execução mutável é serializada em um plano versionado e enviada por `SubmitPlannedOperation` ao serviço `dev.unify.Manager1` no barramento de sistema; não há atalho de CLI que execute transação de sistema fora do serviço, do journal ou da autorização Polkit.
+
+## Fluxo obrigatório
+
+1. Selecione explicitamente provider, escopo quando existir, origem e instalação/artefato.
+2. Gere o plano com `unify plan` e revise alvo, efeitos, precondições e expiração.
+3. Envie o plano com `unify submit PLANO --yes` somente após revisar esses campos.
+4. Acompanhe ou reconecte a operação durável com `unify operation wait OP_ID`.
+5. Se ainda não começou o provider, cancele com `unify operation cancel OP_ID`.
+
+`unify plan` não executa mutação. `unify submit` exige confirmação vinculada ao `plan.id` e ao `effects_fingerprint`; em modo não interativo a ausência de `--yes` retorna `invalid_usage` antes de qualquer contato com o serviço. Em terminal interativo sem `--yes`, a CLI mostra o plano e exige digitar o identificador exato. Um plano expirado é rejeitado antes da submissão. A chave idempotente padrão é única por invocação da CLI para não confundir intenções distintas com a mesma forma de plano. Um automação que precise repetir com segurança uma submissão incerta deve persistir e informar a mesma `--idempotency-key`; o serviço deduplica somente quando todos os campos da operação coincidem.
+
+`unify submit --wait` e `unify operation wait` retornam estados terminais `SuccessConfirmed`, `Failed`, `Cancelled` ou `PartialFailure`. `SuccessConfirmed` é o único resultado tratado como sucesso. O array `progress` registra transições `status/phase` observadas; `ipc_unavailable` registra indisponibilidade transitória durante a espera. O timeout não cancela a operação: reconecte com o mesmo identificador. O detalhe final da transação permanece no journal/log do serviço; a view IPC pública expõe identificador, fase, estado, cancelamento e chave idempotente.
+
+## Catálogo
+
+```sh
+# Pacman system: consulta sync nativa, sem mutação
+unify --json catalog pacman TERM
+
+# Flatpak: escopo e remote são obrigatórios; resultado são refs completas
+unify --json catalog flatpak --scope user REMOTE TERM
+unify --json catalog flatpak --scope system REMOTE TERM
+```
+
+A busca Flatpak filtra refs completas presentes no remote. Ela não é um índice AppStream completo nem resolve nomes ambíguos. Pacman pesquisa o catálogo sync configurado da máquina; a CLI não instala nada durante a busca.
+
+## Planos implementados
+
+```sh
+# Pacman, sempre escopo system porque o backend é o sistema nativo
+unify --json plan pacman install PACOTE > pacman-install.json
+unify --json plan pacman update PACOTE > pacman-update.json
+unify --json plan pacman update-system > pacman-update-system.json
+unify --json plan pacman remove PACOTE > pacman-remove.json
+
+# Flatpak exige escopo, remote e ref completa app/id/arquitetura/branch
+unify --json plan flatpak --scope user install REMOTE app/ID/ARCH/BRANCH > flatpak-install.json
+unify --json plan flatpak --scope user update REMOTE app/ID/ARCH/BRANCH > flatpak-update.json
+unify --json plan flatpak --scope user remove REMOTE app/ID/ARCH/BRANCH > flatpak-remove.json
+# o mesmo formato vale para --scope system
+
+# AppImage gerenciada do usuário atual
+unify --json plan appimage install CAMINHO.AppImage > appimage-install.json
+unify --json plan appimage update DIGEST_ATUAL DIGEST_NOVO --file NOVO.AppImage > appimage-update.json
+unify --json plan appimage update DIGEST_ATUAL DIGEST_NOVO --url https://HOST/NOVO.AppImage > appimage-update-url.json
+unify --json plan appimage remove DIGEST > appimage-remove.json
+```
+
+A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
+
+## Execução e acompanhamento
+
+```sh
+unify --json submit pacman-install.json --yes > submit.json
+OP=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["submission"]["operation_id"])' < submit.json)
+unify --json operation get "$OP"
+unify --json operation wait "$OP" --timeout-secs 600
+unify --json operation cancel "$OP"   # somente antes do início do provider
+unify --json submit pacman-install.json --yes --wait --timeout-secs 600
+```
+
+`submit` sem `--wait` retorna após a submissão durável. Isso não significa sucesso da transação. `wait` pode ser repetido e é o modo de reconexão depois de fechar o terminal, perder a CLI ou observar indisponibilidade transitória do serviço. `cancel` passa pela mesma autorização Polkit vinculada ao alvo e só é aceito conforme a capacidade da fase; uma transação nativa já iniciada não é morta pela CLI.
+
+## Erros e comandos indisponíveis
+
+Com `--json`, todas as respostas usam o envelope `unify.cli` v1. Falhas antes da submissão têm `data:null` e código 2 para entrada/política inválida ou 3 para falha fatal de ambiente/serviço. Se o executável nativo necessário estiver ausente, a busca/planejamento falha com `provider_tool_missing` e informa que nenhuma operação foi enviada. Se o serviço IPC estiver ausente, a submissão falha com `provider_service_unavailable`. Se a autorização for negada, o erro é `provider_authorization_denied`. Planos de providers/escopos sem execução CLI validada falham antes do IPC com `invalid_usage` e a mensagem “não possui execução CLI validada”.
+
+## Limites
+
+- Providers implementados nesta CLI: Pacman system, Flatpak user/system e AppImage gerenciada user. APT, DNF, Zypper, Snap e demais escopos permanecem sem execução CLI validada nesta revisão.
+- A CLI não executa AppImages nem comandos `Exec` descobertos.
+- A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-026 e UNI-027.
+- Rollback público, operações compostas entre providers e atomicidade global continuam indisponíveis.

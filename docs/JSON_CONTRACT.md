@@ -1,6 +1,6 @@
 # Contrato JSON da CLI — versão 1
 
-Este documento define o contrato público emitido por `unify --json` a partir da UNI-006. Ele se aplica à CLI de leitura. O protocolo D-Bus futuro terá contrato próprio e poderá reutilizar os mesmos tipos de domínio sem copiar o envelope da CLI.
+Este documento define o contrato público emitido por `unify --json` a partir da UNI-006. Ele se aplica à CLI de inventário e de gerenciamento. O protocolo D-Bus tem contrato próprio; a CLI serializa planos e respostas IPC dentro deste envelope sem expor um atalho mutável.
 
 ## Envelope obrigatório
 
@@ -17,7 +17,7 @@ Toda resposta JSON de comando parseado com sucesso usa este envelope:
 ```
 
 - `contract.name` é `unify.cli` e `contract.version` é o inteiro `1`.
-- `command` é um de `scan`, `watch`, `list`, `providers`, `doctor`, `search` ou `info`.
+- `command` é um de `scan`, `watch`, `catalog`, `plan`, `submit`, `operation`, `list`, `providers`, `doctor`, `search` ou `info`.
 - `status` é `ok`, `partial_failure` ou `failed`.
 - `data` contém o resultado do comando, ou `null` em erro fatal antes de haver resultado.
 - `errors` é sempre um array. Em `scan` com falhas parciais ele agrega os erros estruturados das fontes; o detalhe também permanece na fonte correspondente.
@@ -84,6 +84,10 @@ Na implementação atual, `unify providers` não executa um scan nem consulta da
 
 - `scan`: `data` tem `distribution`, `sources` e `warnings`. Cada fonte preserva `source.provider` e `source.scope`; `updated` inclui contagem, `unavailable` inclui `availability` e `failed` inclui erro estruturado. `last_success` é timestamp Unix ou `null`.
 - `watch`: `data` tem `mode`, contadores de ciclos/eventos/perdas/reconciliações, limites do observador e `last_scan` no mesmo formato de `scan`. Detalhes em [INVENTORY_WATCH.md](INVENTORY_WATCH.md).
+- `catalog`: `data` contém `provider`, `scope`, `term`, `remote` quando aplicável e `results`. Resultados são objetos de catálogo nativos ou refs completas; a busca não executa mutação.
+- `plan`: `data.plan` contém o plano versionado, com alvo estruturado, ação, validade, efeitos, precondições, confiança e fingerprints. Gerar esse objeto não executa mutação.
+- `submit`: `data.submission` contém a resposta IPC de aceitação (`operation_id`, `duplicate`, `caller`). `data.operation` é a view terminal quando `--wait` é usado, ou `null` após apenas enfileirar; `data.progress` lista transições observadas. O estado terminal é operacional, não um novo envelope: falha/cancelamento terminam com código 1.
+- `operation`: `data.operation` contém a view IPC pública ou resposta de cancelamento; `data.progress` lista transições em `wait`. Uma espera expirada usa `provider_timeout` e a operação pode ser reconectada pelo mesmo identificador. Detalhes operacionais em [CLI_MANAGEMENT.md](CLI_MANAGEMENT.md).
 - `providers`: `data.providers[]` contém `source`, `backend`, `availability` e `capabilities` por provider/escopo.
 - `doctor`: `data` contém integridade, versão do esquema SQLite e contagens. Esse número é a versão do banco, não a versão do contrato JSON.
 - `list` e `search`: `data.applications[]` contém aplicativos observados.
@@ -103,4 +107,4 @@ Dentro da versão 1, campos novos podem ser adicionados como extensão compatív
 
 - A disponibilidade de Snap/Flatpak ainda depende de consultas reais do scan; `providers` é uma inspeção deliberadamente barata.
 - A classificação de falhas de daemon por texto de saída é melhor esforço e permanece `provider_failed` quando a causa não é reconhecida.
-- Nenhuma capability mutável é habilitada por este contrato. `install`, `update`, `remove` e as demais operações continuam `unsupported` até implementação e validação próprias.
+- Somente Pacman system, Flatpak user/system e AppImage gerenciada user têm comandos de gerenciamento CLI nesta revisão. Demais providers/escopos permanecem sem execução CLI validada, mesmo quando inventariados.

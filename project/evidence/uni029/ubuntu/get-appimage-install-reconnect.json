@@ -1,0 +1,20 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "operation",
+  "status": "ok",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-f3e753181e5418c3-941e13af525272ae",
+      "operation_id": "op-eeb25229d847f852",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "SuccessConfirmed"
+    },
+    "progress": []
+  },
+  "errors": []
+}

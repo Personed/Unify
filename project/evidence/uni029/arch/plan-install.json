@@ -1,0 +1,53 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796419345,
+      "effects": [
+        {
+          "description": "Install extra sl",
+          "kind": "pacman_package",
+          "reversible": false
+        },
+        {
+          "description": "ncurses",
+          "kind": "pacman_dependency",
+          "reversible": false
+        },
+        {
+          "description": "Pacman exige consistência da base completa; atualização parcial após sincronização não é fluxo suportado",
+          "kind": "pacman_system_consistency",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "434b34fbc77af0de",
+      "expires_at": 1796420245,
+      "from_version": "5.05-6",
+      "id": "plan-965e72cc35b9949e",
+      "preconditions": [],
+      "schema_version": 1,
+      "state_fingerprint": "30b350ce930b3032",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "sl",
+        "native_id": "sl",
+        "origin": "extra",
+        "path": null,
+        "source": {
+          "provider": "pacman",
+          "scope": "system"
+        },
+        "version": "5.05-6"
+      },
+      "to_version": "5.05-6"
+    }
+  },
+  "errors": []
+}

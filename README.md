@@ -1,6 +1,6 @@
 # Unify
 
-O Unify reúne em um inventário local as instalações de aplicativos Linux que hoje ficam espalhadas entre gerenciadores de pacotes, Flatpak e AppImages. A CLI continua sem elevação e somente lê o sistema/aplicativos; seu estado persistente é o inventário SQLite do usuário. Um serviço separado valida backends de escrita para Pacman, Flatpak e importação/remoção de AppImages gerenciadas, sem CLI pública de lifecycle nesta revisão.
+O Unify reúne em um inventário local as instalações de aplicativos Linux que hoje ficam espalhadas entre gerenciadores de pacotes, Flatpak e AppImages. A CLI continua sem elevação e somente lê o sistema/aplicativos; seu estado persistente é o inventário SQLite do usuário. Um serviço separado executa backends de escrita validados para Pacman, Flatpak e AppImages gerenciadas. A CLI pública de gerenciamento planeja e submete operações por IPC com confirmação explícita, sem contornar serviço ou autorização.
 
 ## Executar
 
@@ -18,7 +18,7 @@ target/debug/unify info 'ID exibido em list'
 
 Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`. A saída JSON usa um envelope versionado (`unify.cli` versão 1), erros estruturados e códigos de saída documentados em [JSON_CONTRACT.md](docs/JSON_CONTRACT.md).
 
-`unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A CLI pública permanece sem comandos de lifecycle; capabilities de escrita só aparecem quando o backend validado correspondente exige autorização. Em Arch tradicional, Pacman declara install/update/remove como `requires_authorization` após UNI-020. Flatpak user/system e AppImage gerenciada user também declaram operações lifecycle validadas por suas fatias, incluindo atualização AppImage digest-fixada após UNI-027; rollback público de AppImage permanece indisponível.
+`unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A CLI pública de lifecycle cobre somente Pacman system, Flatpak user/system e AppImage gerenciada user conforme [CLI_MANAGEMENT.md](docs/CLI_MANAGEMENT.md); capabilities de escrita fora desses contratos permanecem indisponíveis. Em Arch tradicional, Pacman declara install/update/remove como `requires_authorization` após UNI-020. Flatpak user/system e AppImage gerenciada user também declaram operações lifecycle validadas por suas fatias, incluindo atualização AppImage digest-fixada após UNI-027; rollback público de AppImage permanece indisponível.
 
 `unify doctor` executa `PRAGMA integrity_check` no inventário e informa versão do esquema, contagens e páginas SQLite. Ele não faz reparos nem verifica instalações de aplicativos.
 
@@ -73,6 +73,7 @@ aprovados; as labels permitem filtrar prioridade, área, perfil e bloqueios.
 - [Baseline auditada](docs/BASELINE.md)
 - [Infraestrutura descartável e preflight](docs/INFRASTRUCTURE.md)
 - [Contrato JSON da CLI](docs/JSON_CONTRACT.md)
+- [CLI de gerenciamento](docs/CLI_MANAGEMENT.md)
 - [Contrato de integração Link-OS](docs/LINK_OS_INTEGRATION.md)
 - [Critérios de release](docs/RELEASE_CHECKLIST.md)
 - [Workflow de acompanhamento](https://github.com/Personed/Unify/actions/workflows/project.yml)

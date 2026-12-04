@@ -1,3 +1,4 @@
+mod management;
 mod metadata;
 
 use anyhow::{bail, ensure, Context, Result};
@@ -78,6 +79,23 @@ enum Action {
         #[arg(long, value_name = "N")]
         max_cycles: Option<u64>,
     },
+    /// Pesquisa catálogos de providers com seleção explícita.
+    Catalog {
+        #[command(subcommand)]
+        command: management::CatalogCommand,
+    },
+    /// Cria um plano versionado sem executar a operação.
+    Plan {
+        #[command(subcommand)]
+        command: management::PlanCommand,
+    },
+    /// Envia um plano revisado ao serviço IPC para execução autorizada.
+    Submit(management::SubmitArgs),
+    /// Consulta, acompanha/reconecta ou cancela operações duráveis.
+    Operation {
+        #[command(subcommand)]
+        command: management::OperationCommand,
+    },
     /// Lista os aplicativos do último inventário.
     List,
     /// Exibe a disponibilidade e as capacidades de cada provider.
@@ -153,7 +171,7 @@ struct ProvidersData {
 }
 
 #[derive(Debug)]
-struct CliError {
+pub(crate) struct CliError {
     code: ErrorCode,
     message: String,
     retryable: bool,
@@ -168,7 +186,7 @@ impl std::fmt::Display for CliError {
 
 impl std::error::Error for CliError {}
 
-fn cli_error(
+pub(crate) fn cli_error(
     code: ErrorCode,
     message: impl Into<String>,
     retryable: bool,
@@ -183,17 +201,25 @@ fn cli_error(
     .into()
 }
 
-fn usage_error(message: impl Into<String>) -> anyhow::Error {
+pub(crate) fn usage_error(message: impl Into<String>) -> anyhow::Error {
     cli_error(ErrorCode::InvalidUsage, message, false, 2)
 }
 
-fn fatal_error(code: ErrorCode, message: impl Into<String>, retryable: bool) -> anyhow::Error {
+pub(crate) fn fatal_error(
+    code: ErrorCode,
+    message: impl Into<String>,
+    retryable: bool,
+) -> anyhow::Error {
     cli_error(code, message, retryable, 3)
 }
 
 impl Action {
     const fn name(&self) -> &'static str {
         match self {
+            Self::Catalog { .. } => "catalog",
+            Self::Plan { .. } => "plan",
+            Self::Submit(_) => "submit",
+            Self::Operation { .. } => "operation",
             Self::Scan { .. } => "scan",
             Self::Watch { .. } => "watch",
             Self::List => "list",
@@ -266,6 +292,17 @@ fn public_failure(error: &anyhow::Error) -> (PublicError, u8) {
     )
 }
 
+fn open_inventory(path: Option<PathBuf>) -> Result<Inventory> {
+    let path = path.map_or_else(default_database, Ok)?;
+    Inventory::open(&path).map_err(|error| {
+        fatal_error(
+            ErrorCode::InventoryUnavailable,
+            format!("inventário {}: {error:#}", path.display()),
+            true,
+        )
+    })
+}
+
 fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
     if geteuid().is_root() || getuid() != geteuid() || getgid() != getegid() {
         return Err(cli_error(
@@ -276,20 +313,81 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
         ));
     }
 
-    let path = cli.db.map_or_else(default_database, Ok)?;
-    let mut inventory = Inventory::open(&path).map_err(|error| {
-        fatal_error(
-            ErrorCode::InventoryUnavailable,
-            format!("inventário {}: {error:#}", path.display()),
-            true,
-        )
-    })?;
     match cli.command {
+        Action::Catalog { command } => {
+            let output = management::run_catalog(&command)?;
+            if cli.json {
+                write_json(
+                    out,
+                    &Envelope::new("catalog", ResponseStatus::Ok, &output.data, Vec::new()),
+                )?;
+            } else {
+                write!(out, "{}", output.human)?;
+            }
+        }
+        Action::Plan { command } => {
+            let output = management::run_plan(&command)?;
+            if cli.json {
+                write_json(
+                    out,
+                    &Envelope::new("plan", ResponseStatus::Ok, &output.data, Vec::new()),
+                )?;
+            } else {
+                write!(out, "{}", output.human)?;
+            }
+        }
+        Action::Submit(args) => {
+            let output = management::run_submit(&args)?;
+            if cli.json {
+                write_json(
+                    out,
+                    &Envelope::new(
+                        "submit",
+                        if output.failed {
+                            ResponseStatus::Failed
+                        } else {
+                            ResponseStatus::Ok
+                        },
+                        &output.data,
+                        Vec::new(),
+                    ),
+                )?;
+            } else {
+                write!(out, "{}", output.human)?;
+            }
+            if output.failed {
+                return Ok(ExitCode::FAILURE);
+            }
+        }
+        Action::Operation { command } => {
+            let output = management::run_operation(&command)?;
+            if cli.json {
+                write_json(
+                    out,
+                    &Envelope::new(
+                        "operation",
+                        if output.failed {
+                            ResponseStatus::Failed
+                        } else {
+                            ResponseStatus::Ok
+                        },
+                        &output.data,
+                        Vec::new(),
+                    ),
+                )?;
+            } else {
+                write!(out, "{}", output.human)?;
+            }
+            if output.failed {
+                return Ok(ExitCode::FAILURE);
+            }
+        }
         Action::Scan {
             appimage_dir,
             manifest,
             appstream,
         } => {
+            let mut inventory = open_inventory(cli.db.clone())?;
             let report = scan(&mut inventory, appimage_dir, manifest, appstream)?;
             let errors = scan_errors(&report);
             let response_status = if errors.is_empty() {
@@ -348,6 +446,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             max_batch_events,
             max_cycles,
         } => {
+            let mut inventory = open_inventory(cli.db.clone())?;
             let roots = watch_roots(&appimage_dir)?;
             let limits = WatchLimits {
                 poll_interval_ms,
@@ -470,6 +569,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             }
         }
         Action::Doctor => {
+            let inventory = open_inventory(cli.db.clone())?;
             let diagnostics = inventory.diagnostics().map_err(|error| {
                 fatal_error(
                     ErrorCode::InventoryUnavailable,
@@ -513,6 +613,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             }
         }
         Action::List => {
+            let inventory = open_inventory(cli.db.clone())?;
             let apps = inventory.list().map_err(|error| {
                 fatal_error(
                     ErrorCode::InventoryUnavailable,
@@ -543,6 +644,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             }
         }
         Action::Search { query } => {
+            let inventory = open_inventory(cli.db.clone())?;
             let query = query.trim().to_lowercase();
             if query.is_empty() {
                 return Err(usage_error("informe um termo de pesquisa não vazio"));
@@ -593,6 +695,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             }
         }
         Action::Info { id } => {
+            let inventory = open_inventory(cli.db.clone())?;
             let app = inventory
                 .info(&id)
                 .map_err(|error| {
@@ -1141,7 +1244,7 @@ fn print_info(out: &mut impl Write, app: &InstalledApplication) -> Result<()> {
     Ok(())
 }
 
-fn printable(input: &str) -> String {
+pub(crate) fn printable(input: &str) -> String {
     let mut output = String::with_capacity(input.len());
     for ch in input.chars() {
         if ch.is_control() {

@@ -1,0 +1,54 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "remove",
+      "confidence": "provider_reported",
+      "created_at": 1796419520,
+      "effects": [
+        {
+          "description": "Remove app/org.example.UnifyFlatpakFixture/x86_64/stable no escopo system",
+          "kind": "flatpak_remove",
+          "reversible": false
+        },
+        {
+          "description": "a remoção não usa --delete-data; dados em ~/.var/app permanecem preservados por padrão",
+          "kind": "flatpak_user_data_preserved",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "af4d03833b29e1cb",
+      "expires_at": 1796420420,
+      "from_version": "b3d993d08383a166dc0373fa68e3fa13310b3b97d743ba822e2ac9cd464e77cf",
+      "id": "plan-3df8793219537fec",
+      "preconditions": [
+        {
+          "description": "remote e instalação Flatpak são consultados novamente antes do despacho",
+          "kind": "flatpak_remote_exists"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "afe9204902f95dfd",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "app/org.example.UnifyFlatpakFixture/x86_64/stable",
+        "native_id": "org.example.UnifyFlatpakFixture",
+        "origin": "unify-e2e",
+        "path": null,
+        "revision": "b3d993d08383a166dc0373fa68e3fa13310b3b97d743ba822e2ac9cd464e77cf",
+        "source": {
+          "provider": "flatpak",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}

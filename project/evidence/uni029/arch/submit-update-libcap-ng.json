@@ -1,0 +1,30 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "ok",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-f23d3f0312bf0ef2-43b9d36be7cc4e68",
+      "operation_id": "op-88cf9f6a757ab940",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "SuccessConfirmed"
+    },
+    "progress": [
+      "Queued/Queued",
+      "ProviderStarted/ProviderTransaction",
+      "SuccessConfirmed/Completed"
+    ],
+    "submission": {
+      "caller": ":1.2301",
+      "duplicate": false,
+      "operation_id": "op-88cf9f6a757ab940",
+      "schema_version": 1
+    }
+  },
+  "errors": []
+}

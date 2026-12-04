@@ -3,44 +3,85 @@
   "$id": "https://github.com/Personed/Unify/contracts/json/unify-cli-response.schema.json",
   "title": "Unify CLI response envelope v1",
   "type": "object",
-  "required": ["contract", "command", "status", "data", "errors"],
+  "required": [
+    "contract",
+    "command",
+    "status",
+    "data",
+    "errors"
+  ],
   "additionalProperties": true,
   "properties": {
     "contract": {
       "type": "object",
-      "required": ["name", "version"],
+      "required": [
+        "name",
+        "version"
+      ],
       "additionalProperties": true,
       "properties": {
-        "name": { "const": "unify.cli" },
-        "version": { "const": 1 }
+        "name": {
+          "const": "unify.cli"
+        },
+        "version": {
+          "const": 1
+        }
       }
     },
     "command": {
       "type": "string",
-      "enum": ["scan", "watch", "list", "providers", "doctor", "search", "info"]
+      "enum": [
+        "scan",
+        "watch",
+        "catalog",
+        "plan",
+        "submit",
+        "operation",
+        "list",
+        "providers",
+        "doctor",
+        "search",
+        "info"
+      ]
     },
     "status": {
       "type": "string",
-      "enum": ["ok", "partial_failure", "failed"]
+      "enum": [
+        "ok",
+        "partial_failure",
+        "failed"
+      ]
     },
     "data": true,
     "errors": {
       "type": "array",
-      "items": { "$ref": "#/$defs/publicError" }
+      "items": {
+        "$ref": "#/$defs/publicError"
+      }
     }
   },
   "allOf": [
     {
       "if": {
-        "properties": { "command": { "const": "scan" } },
-        "required": ["command"]
+        "properties": {
+          "command": {
+            "const": "scan"
+          }
+        },
+        "required": [
+          "command"
+        ]
       },
       "then": {
         "properties": {
           "data": {
             "anyOf": [
-              { "type": "null" },
-              { "$ref": "#/$defs/scanReport" }
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/scanReport"
+              }
             ]
           }
         }
@@ -48,15 +89,25 @@
     },
     {
       "if": {
-        "properties": { "command": { "const": "watch" } },
-        "required": ["command"]
+        "properties": {
+          "command": {
+            "const": "watch"
+          }
+        },
+        "required": [
+          "command"
+        ]
       },
       "then": {
         "properties": {
           "data": {
             "anyOf": [
-              { "type": "null" },
-              { "$ref": "#/$defs/watchReport" }
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/watchReport"
+              }
             ]
           }
         }
@@ -64,22 +115,184 @@
     },
     {
       "if": {
-        "properties": { "command": { "const": "providers" } },
-        "required": ["command"]
+        "properties": {
+          "command": {
+            "const": "catalog"
+          }
+        },
+        "required": [
+          "command"
+        ]
       },
       "then": {
         "properties": {
           "data": {
             "anyOf": [
-              { "type": "null" },
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/catalogData"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "plan"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
               {
                 "type": "object",
-                "required": ["providers"],
+                "required": [
+                  "plan"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "plan": {
+                    "$ref": "#/$defs/operationPlan"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "submit"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "submission",
+                  "operation",
+                  "progress"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "submission": {
+                    "$ref": "#/$defs/submissionReply"
+                  },
+                  "operation": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/operationView"
+                      }
+                    ]
+                  },
+                  "progress": {
+                    "$ref": "#/$defs/progressList"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "operation"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "progress"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "operation": {
+                    "type": "object"
+                  },
+                  "progress": {
+                    "$ref": "#/$defs/progressList"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "providers"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "providers"
+                ],
                 "additionalProperties": true,
                 "properties": {
                   "providers": {
                     "type": "array",
-                    "items": { "$ref": "#/$defs/providerStatus" }
+                    "items": {
+                      "$ref": "#/$defs/providerStatus"
+                    }
                   }
                 }
               }
@@ -90,22 +303,37 @@
     },
     {
       "if": {
-        "properties": { "command": { "enum": ["list", "search"] } },
-        "required": ["command"]
+        "properties": {
+          "command": {
+            "enum": [
+              "list",
+              "search"
+            ]
+          }
+        },
+        "required": [
+          "command"
+        ]
       },
       "then": {
         "properties": {
           "data": {
             "anyOf": [
-              { "type": "null" },
+              {
+                "type": "null"
+              },
               {
                 "type": "object",
-                "required": ["applications"],
+                "required": [
+                  "applications"
+                ],
                 "additionalProperties": true,
                 "properties": {
                   "applications": {
                     "type": "array",
-                    "items": { "$ref": "#/$defs/installedApplication" }
+                    "items": {
+                      "$ref": "#/$defs/installedApplication"
+                    }
                   }
                 }
               }
@@ -116,15 +344,25 @@
     },
     {
       "if": {
-        "properties": { "command": { "const": "info" } },
-        "required": ["command"]
+        "properties": {
+          "command": {
+            "const": "info"
+          }
+        },
+        "required": [
+          "command"
+        ]
       },
       "then": {
         "properties": {
           "data": {
             "anyOf": [
-              { "type": "null" },
-              { "$ref": "#/$defs/installedApplication" }
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/installedApplication"
+              }
             ]
           }
         }
@@ -132,14 +370,22 @@
     },
     {
       "if": {
-        "properties": { "command": { "const": "doctor" } },
-        "required": ["command"]
+        "properties": {
+          "command": {
+            "const": "doctor"
+          }
+        },
+        "required": [
+          "command"
+        ]
       },
       "then": {
         "properties": {
           "data": {
             "anyOf": [
-              { "type": "null" },
+              {
+                "type": "null"
+              },
               {
                 "type": "object",
                 "required": [
@@ -152,15 +398,32 @@
                 ],
                 "additionalProperties": true,
                 "properties": {
-                  "schema_version": { "type": "integer", "minimum": 0 },
+                  "schema_version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
                   "integrity_check": {
                     "type": "array",
-                    "items": { "type": "string" }
+                    "items": {
+                      "type": "string"
+                    }
                   },
-                  "page_count": { "type": "integer", "minimum": 0 },
-                  "page_size": { "type": "integer", "minimum": 0 },
-                  "source_count": { "type": "integer", "minimum": 0 },
-                  "installation_count": { "type": "integer", "minimum": 0 }
+                  "page_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "source_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "installation_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
                 }
               }
             ]
@@ -172,19 +435,38 @@
   "$defs": {
     "provider": {
       "type": "string",
-      "enum": ["dnf", "apt", "pacman", "zypper", "snap", "flatpak", "appimage", "desktop_entry"]
+      "enum": [
+        "dnf",
+        "apt",
+        "pacman",
+        "zypper",
+        "snap",
+        "flatpak",
+        "appimage",
+        "desktop_entry"
+      ]
     },
     "scope": {
       "type": "string",
-      "enum": ["system", "user"]
+      "enum": [
+        "system",
+        "user"
+      ]
     },
     "source": {
       "type": "object",
-      "required": ["provider", "scope"],
+      "required": [
+        "provider",
+        "scope"
+      ],
       "additionalProperties": true,
       "properties": {
-        "provider": { "$ref": "#/$defs/provider" },
-        "scope": { "$ref": "#/$defs/scope" }
+        "provider": {
+          "$ref": "#/$defs/provider"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        }
       }
     },
     "errorCode": {
@@ -210,13 +492,25 @@
     },
     "publicError": {
       "type": "object",
-      "required": ["code", "message", "retryable"],
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
       "additionalProperties": true,
       "properties": {
-        "code": { "$ref": "#/$defs/errorCode" },
-        "message": { "type": "string" },
-        "retryable": { "type": "boolean" },
-        "source": { "$ref": "#/$defs/source" }
+        "code": {
+          "$ref": "#/$defs/errorCode"
+        },
+        "message": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
       }
     },
     "availabilityState": {
@@ -232,16 +526,26 @@
     },
     "availability": {
       "type": "object",
-      "required": ["state"],
+      "required": [
+        "state"
+      ],
       "additionalProperties": true,
       "properties": {
-        "state": { "$ref": "#/$defs/availabilityState" },
-        "reason": { "type": "string" }
+        "state": {
+          "$ref": "#/$defs/availabilityState"
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     },
     "operation": {
       "type": "string",
-      "enum": ["unsupported", "unprivileged", "requires_authorization"]
+      "enum": [
+        "unsupported",
+        "unprivileged",
+        "requires_authorization"
+      ]
     },
     "capabilities": {
       "type": "object",
@@ -261,45 +565,94 @@
       ],
       "additionalProperties": true,
       "properties": {
-        "discovery": { "type": "boolean" },
-        "search": { "$ref": "#/$defs/operation" },
-        "information": { "$ref": "#/$defs/operation" },
-        "check_updates": { "$ref": "#/$defs/operation" },
-        "install": { "$ref": "#/$defs/operation" },
-        "update": { "$ref": "#/$defs/operation" },
-        "remove": { "$ref": "#/$defs/operation" },
-        "diagnose": { "$ref": "#/$defs/operation" },
-        "repair": { "$ref": "#/$defs/operation" },
-        "rollback": { "$ref": "#/$defs/operation" },
-        "integrity": { "$ref": "#/$defs/operation" },
+        "discovery": {
+          "type": "boolean"
+        },
+        "search": {
+          "$ref": "#/$defs/operation"
+        },
+        "information": {
+          "$ref": "#/$defs/operation"
+        },
+        "check_updates": {
+          "$ref": "#/$defs/operation"
+        },
+        "install": {
+          "$ref": "#/$defs/operation"
+        },
+        "update": {
+          "$ref": "#/$defs/operation"
+        },
+        "remove": {
+          "$ref": "#/$defs/operation"
+        },
+        "diagnose": {
+          "$ref": "#/$defs/operation"
+        },
+        "repair": {
+          "$ref": "#/$defs/operation"
+        },
+        "rollback": {
+          "$ref": "#/$defs/operation"
+        },
+        "integrity": {
+          "$ref": "#/$defs/operation"
+        },
         "update_semantics": {
           "type": "string",
-          "enum": ["unsupported", "best_effort", "transactional"]
+          "enum": [
+            "unsupported",
+            "best_effort",
+            "transactional"
+          ]
         },
-        "write_operations_note": { "type": "string" }
+        "write_operations_note": {
+          "type": "string"
+        }
       }
     },
     "backend": {
       "type": "object",
-      "required": ["kind"],
+      "required": [
+        "kind"
+      ],
       "additionalProperties": true,
       "properties": {
         "kind": {
           "type": "string",
-          "enum": ["native_command", "system_service", "integrated"]
+          "enum": [
+            "native_command",
+            "system_service",
+            "integrated"
+          ]
         },
-        "executable": { "type": "string" }
+        "executable": {
+          "type": "string"
+        }
       }
     },
     "providerStatus": {
       "type": "object",
-      "required": ["source", "backend", "availability", "capabilities"],
+      "required": [
+        "source",
+        "backend",
+        "availability",
+        "capabilities"
+      ],
       "additionalProperties": true,
       "properties": {
-        "source": { "$ref": "#/$defs/source" },
-        "backend": { "$ref": "#/$defs/backend" },
-        "availability": { "$ref": "#/$defs/availability" },
-        "capabilities": { "$ref": "#/$defs/capabilities" }
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "backend": {
+          "$ref": "#/$defs/backend"
+        },
+        "availability": {
+          "$ref": "#/$defs/availability"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/capabilities"
+        }
       }
     },
     "watchReport": {
@@ -322,18 +675,52 @@
       ],
       "additionalProperties": true,
       "properties": {
-        "mode": { "const": "polling_reconcile" },
-        "cycles_completed": { "type": "integer", "minimum": 0 },
-        "cancelled": { "type": "boolean" },
-        "event_batches": { "type": "integer", "minimum": 0 },
-        "events_observed": { "type": "integer", "minimum": 0 },
-        "dropped_events": { "type": "integer", "minimum": 0 },
-        "observations": { "type": "integer", "minimum": 0 },
-        "max_entries_seen": { "type": "integer", "minimum": 0 },
-        "max_path_bytes": { "type": "integer", "minimum": 0 },
-        "limit_observations": { "type": "integer", "minimum": 0 },
-        "reconciliations": { "type": "integer", "minimum": 0 },
-        "reconciliation_failures": { "type": "integer", "minimum": 0 },
+        "mode": {
+          "const": "polling_reconcile"
+        },
+        "cycles_completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cancelled": {
+          "type": "boolean"
+        },
+        "event_batches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "events_observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped_events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_entries_seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_path_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit_observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reconciliations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reconciliation_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
         "limits": {
           "type": "object",
           "required": [
@@ -347,122 +734,498 @@
           ],
           "additionalProperties": true,
           "properties": {
-            "poll_interval_ms": { "type": "integer", "minimum": 1 },
-            "debounce_ms": { "type": "integer", "minimum": 1 },
-            "max_batch_events": { "type": "integer", "minimum": 1 },
-            "max_roots": { "type": "integer", "minimum": 1 },
-            "max_depth": { "type": "integer", "minimum": 1 },
-            "max_entries": { "type": "integer", "minimum": 1 },
-            "max_path_bytes": { "type": "integer", "minimum": 1 }
+            "poll_interval_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "debounce_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_batch_events": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_roots": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_depth": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_entries": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_path_bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         },
         "last_scan": {
           "anyOf": [
-            { "type": "null" },
-            { "$ref": "#/$defs/scanReport" }
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/scanReport"
+            }
           ]
         }
       }
     },
     "scanReport": {
       "type": "object",
-      "required": ["distribution", "sources", "warnings"],
+      "required": [
+        "distribution",
+        "sources",
+        "warnings"
+      ],
       "additionalProperties": true,
       "properties": {
-        "distribution": { "type": "string" },
+        "distribution": {
+          "type": "string"
+        },
         "sources": {
           "type": "array",
-          "items": { "$ref": "#/$defs/scanSource" }
+          "items": {
+            "$ref": "#/$defs/scanSource"
+          }
         },
         "warnings": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
     "scanSource": {
       "type": "object",
-      "required": ["source", "status", "last_success"],
+      "required": [
+        "source",
+        "status",
+        "last_success"
+      ],
       "additionalProperties": true,
       "properties": {
-        "source": { "$ref": "#/$defs/source" },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
         "status": {
           "type": "string",
-          "enum": ["updated", "unavailable", "failed"]
+          "enum": [
+            "updated",
+            "unavailable",
+            "failed"
+          ]
         },
-        "installations": { "type": "integer", "minimum": 0 },
-        "availability": { "$ref": "#/$defs/availability" },
-        "error": { "$ref": "#/$defs/publicError" },
-        "last_success": { "type": ["integer", "null"], "minimum": 0 }
+        "installations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "availability": {
+          "$ref": "#/$defs/availability"
+        },
+        "error": {
+          "$ref": "#/$defs/publicError"
+        },
+        "last_success": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
       },
       "allOf": [
         {
-          "if": { "properties": { "status": { "const": "updated" } } },
-          "then": { "required": ["installations"] }
+          "if": {
+            "properties": {
+              "status": {
+                "const": "updated"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "installations"
+            ]
+          }
         },
         {
-          "if": { "properties": { "status": { "const": "unavailable" } } },
-          "then": { "required": ["availability"] }
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "availability"
+            ]
+          }
         },
         {
-          "if": { "properties": { "status": { "const": "failed" } } },
-          "then": { "required": ["error"] }
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "error"
+            ]
+          }
         }
       ]
     },
     "installation": {
       "type": "object",
-      "required": ["source", "native_id", "locator"],
+      "required": [
+        "source",
+        "native_id",
+        "locator"
+      ],
       "additionalProperties": true,
       "properties": {
-        "source": { "$ref": "#/$defs/source" },
-        "native_id": { "type": "string" },
-        "locator": { "type": "string" },
-        "version": { "type": ["string", "null"] },
-        "architecture": { "type": ["string", "null"] },
-        "origin": { "type": ["string", "null"] },
-        "path": { "type": ["string", "null"] },
-        "display_name": { "type": "string" },
-        "desktop_entry_id": { "type": "string" }
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "native_id": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "desktop_entry_id": {
+          "type": "string"
+        }
       }
     },
     "observedInstallation": {
       "type": "object",
-      "required": ["installation", "identity_evidence", "identity_trust", "last_seen"],
+      "required": [
+        "installation",
+        "identity_evidence",
+        "identity_trust",
+        "last_seen"
+      ],
       "additionalProperties": true,
       "properties": {
-        "installation": { "$ref": "#/$defs/installation" },
-        "identity_evidence": { "type": "string" },
+        "installation": {
+          "$ref": "#/$defs/installation"
+        },
+        "identity_evidence": {
+          "type": "string"
+        },
         "identity_trust": {
           "type": "string",
-          "enum": ["unverified", "provider_reported", "catalog_matched", "explicit_mapping"]
+          "enum": [
+            "unverified",
+            "provider_reported",
+            "catalog_matched",
+            "explicit_mapping"
+          ]
         },
-        "last_seen": { "type": "integer", "minimum": 0 }
+        "last_seen": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "installedApplication": {
       "type": "object",
-      "required": ["application", "installations"],
+      "required": [
+        "application",
+        "installations"
+      ],
       "additionalProperties": true,
       "properties": {
         "application": {
           "type": "object",
-          "required": ["id", "name", "evidence", "identity_trust"],
+          "required": [
+            "id",
+            "name",
+            "evidence",
+            "identity_trust"
+          ],
           "additionalProperties": true,
           "properties": {
-            "id": { "type": "string" },
-            "name": { "type": "string" },
-            "evidence": { "type": "string" },
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            },
             "identity_trust": {
               "type": "string",
-              "enum": ["unverified", "provider_reported", "catalog_matched", "explicit_mapping"]
+              "enum": [
+                "unverified",
+                "provider_reported",
+                "catalog_matched",
+                "explicit_mapping"
+              ]
             }
           }
         },
         "installations": {
           "type": "array",
-          "items": { "$ref": "#/$defs/observedInstallation" }
+          "items": {
+            "$ref": "#/$defs/observedInstallation"
+          }
         }
+      }
+    },
+    "catalogData": {
+      "type": "object",
+      "required": [
+        "provider",
+        "scope",
+        "term",
+        "results"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/provider"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "term": {
+          "type": "string"
+        },
+        "remote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "plannedEffect": {
+      "type": "object",
+      "required": [
+        "kind",
+        "description",
+        "reversible"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "reversible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "planPrecondition": {
+      "type": "object",
+      "required": [
+        "kind",
+        "description"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "operationPlan": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "id",
+        "action",
+        "target",
+        "created_at",
+        "expires_at",
+        "effects",
+        "preconditions",
+        "confidence",
+        "state_fingerprint",
+        "effects_fingerprint"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^plan-"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "install",
+            "update",
+            "remove"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/installation"
+        },
+        "created_at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expires_at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plannedEffect"
+          }
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/planPrecondition"
+          }
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "estimated",
+            "provider_reported"
+          ]
+        },
+        "state_fingerprint": {
+          "type": "string"
+        },
+        "effects_fingerprint": {
+          "type": "string"
+        }
+      }
+    },
+    "submissionReply": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "operation_id",
+        "duplicate",
+        "caller"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "caller": {
+          "type": "string"
+        }
+      }
+    },
+    "operationView": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "operation_id",
+        "status",
+        "phase",
+        "cancel_requested",
+        "idempotency_key"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "cancel_requested": {
+          "type": "boolean"
+        },
+        "idempotency_key": {
+          "type": "string"
+        }
+      }
+    },
+    "progressList": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     }
   }

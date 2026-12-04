@@ -1,0 +1,4 @@
+Uninstalling app/org.example.UnifyFlatpakFixture/x86_64/stable
+bwrap: Can't mount proc on /newroot/proc: Operation not permitted
+bwrap: Can't mount proc on /newroot/proc: Operation not permitted
+bwrap: Can't mount proc on /newroot/proc: Operation not permitted
