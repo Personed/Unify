@@ -1,0 +1,24 @@
+== ambiente e proveniência ==
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION="24.04.5 LTS (Noble Numbat)"
+x86_64
+active
+source_url=https://github.com/AppImageCommunity/AppImageUpdate/releases/download/2.0.0-alpha-1-20251018/AppImageUpdate-x86_64.AppImage
+52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e  /tmp/AppImageUpdate-x86_64.AppImage
+real-appimage-header=type-2-x86_64
+== descoberta passiva de AppImage real ==
+real-discovery-appimage-count=1
+real-discovery=no-new-appimage-process
+== importação real ==
+status:SuccessConfirmed:real-install-wait.json
+real-ownership-valid=yes
+artifact-mode=755 artifact-bytes=48638456
+launcher-mode=644 launcher-bytes=320
+real-install=no-new-appimage-process
+== remoção real e preservação ==
+status:SuccessConfirmed:real-remove-wait.json
+real-remove=managed-only-source-and-discovered-preserved
+operation_id,action,status,phase,target_key,outcome_detail
+op-256e89dabda46e83,install,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+op-72249988770c2c58,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"
+REAL_E2E_RESULT=PASS

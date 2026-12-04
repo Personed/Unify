@@ -1,0 +1,2 @@
+artifact-mode=755 artifact-bytes=48638456
+launcher-mode=644 launcher-bytes=320
