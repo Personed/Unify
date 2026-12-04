@@ -3,8 +3,9 @@ use unify_core::{
     IdentityEvidence, IdentityIndex, Installation, Provider, ProviderId, Scope, Source,
 };
 use unify_providers::{
-    native_capabilities_for_compatibility, native_write_compatibility, parse_packages, AppImages,
-    DesktopEntries, Distribution, NativeWriteCompatibility,
+    native_capabilities_for_compatibility, native_write_compatibility, parse_packages,
+    AppImageDiscoveryLimits, AppImages, DesktopDiscoveryLimits, DesktopEntries, Distribution,
+    NativeWriteCompatibility,
 };
 
 #[test]
@@ -416,6 +417,113 @@ fn desktop_entries_discover_safe_local_installs_without_resolving_exec_fields() 
         .iter()
         .all(|application| application.name == "Code Editor"));
     assert_ne!(applications[0].id, applications[1].id);
+}
+
+#[test]
+fn manual_discovery_limits_are_enforced_without_executing_desktop_exec() {
+    let root = tempfile::tempdir().unwrap();
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/desktop-entry/valid.desktop");
+    fs::create_dir_all(root.path().join("one/two/three")).unwrap();
+    fs::copy(&fixture, root.path().join("one/two/three/Deep.desktop")).unwrap();
+    fs::copy(&fixture, root.path().join("Root.desktop")).unwrap();
+    let source = Source::new(ProviderId::DesktopEntry, Scope::User);
+    let mut limits = DesktopDiscoveryLimits {
+        max_depth: 2,
+        ..DesktopDiscoveryLimits::default()
+    };
+    let provider = DesktopEntries::with_limits(source, vec![root.path().to_path_buf()], limits);
+    let error = provider.discover().unwrap_err().to_string();
+    assert!(error.contains("profundidade"), "{error}");
+
+    limits.max_depth = 3;
+    let provider = DesktopEntries::with_limits(source, vec![root.path().to_path_buf()], limits);
+    let entries = provider.discover().unwrap();
+    assert_eq!(entries.len(), 2);
+    assert_eq!(
+        provider.capabilities().remove,
+        unify_core::Operation::Unsupported
+    );
+
+    let zero_roots = DesktopEntries::with_limits(
+        source,
+        vec![root.path().to_path_buf()],
+        DesktopDiscoveryLimits {
+            max_roots: 0,
+            ..DesktopDiscoveryLimits::default()
+        },
+    );
+    assert!(zero_roots
+        .discover()
+        .unwrap_err()
+        .to_string()
+        .contains("raízes"));
+}
+
+#[test]
+fn appimage_discovery_limits_are_enforced_and_read_only() {
+    let root = tempfile::tempdir().unwrap();
+    for name in ["One.AppImage", "Two.AppImage"] {
+        fs::write(root.path().join(name), b"ELF AI").unwrap();
+    }
+    let inventory = AppImages::new(vec![root.path().into()], true)
+        .discover()
+        .unwrap();
+    assert_eq!(inventory.len(), 2);
+    assert_eq!(
+        AppImages::new(vec![root.path().into()], true)
+            .capabilities()
+            .remove,
+        unify_core::Operation::Unsupported
+    );
+
+    let limited = AppImages::with_limits(
+        vec![root.path().into()],
+        true,
+        AppImageDiscoveryLimits {
+            max_candidates: 1,
+            ..AppImageDiscoveryLimits::default()
+        },
+    );
+    assert!(limited
+        .discover()
+        .unwrap_err()
+        .to_string()
+        .contains("candidatos"));
+    let byte_limited = AppImages::with_limits(
+        vec![root.path().into()],
+        true,
+        AppImageDiscoveryLimits {
+            max_probe_bytes: 0,
+            ..AppImageDiscoveryLimits::default()
+        },
+    );
+    assert!(byte_limited
+        .discover()
+        .unwrap_err()
+        .to_string()
+        .contains("bytes"));
+    let root_limited = AppImages::with_limits(
+        vec![root.path().into()],
+        true,
+        AppImageDiscoveryLimits {
+            max_roots: 0,
+            ..AppImageDiscoveryLimits::default()
+        },
+    );
+    assert!(root_limited
+        .discover()
+        .unwrap_err()
+        .to_string()
+        .contains("raízes"));
+
+    let linked_root = root.path().join("linked-root");
+    symlink(root.path(), &linked_root).unwrap();
+    assert!(AppImages::new(vec![linked_root], true)
+        .discover()
+        .unwrap_err()
+        .to_string()
+        .contains("diretório real"));
 }
 
 #[test]

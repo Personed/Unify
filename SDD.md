@@ -26,9 +26,9 @@ Os metadados padrão vêm de `metainfo`, catálogos `swcatalog` e diretórios le
 | Zypper | `zypper --xmlout search --details --type package --installed-only`, sem refresh |
 | Snap | `snap list --unicode=never --format=json`, consultado no daemon do sistema |
 | Flatpak | `flatpak list --app` com ref, versão e origem, uma consulta por escopo |
-| AppImage | Diretórios configurados, sem recursão. Cabeçalho ELF e assinatura AppImage tipo 1 ou 2 |
+| AppImage | Diretórios configurados, sem recursão. Raízes reais, limites de quantidade/bytes e cabeçalho ELF com assinatura AppImage tipo 1 ou 2 |
 
-A seleção da distribuição usa `/etc/os-release`, com fallback para `/usr/lib/os-release` quando o primeiro está ausente. `ID` conhecido tem precedência sobre `ID_LIKE`. Debian usa o provider APT. A distribuição desconhecida ainda pode usar Flatpak e AppImage. Instalações nomeadas do Flatpak, árvores de outros usuários e descoberta dentro do sistema de arquivos de AppImages ficam fora da primeira fase.
+A seleção da distribuição usa `/etc/os-release`, com fallback para `/usr/lib/os-release` quando o primeiro está ausente. `ID` conhecido tem precedência sobre `ID_LIKE`. Debian usa o provider APT. A distribuição desconhecida ainda pode usar Flatpak e AppImage. Instalações nomeadas do Flatpak, árvores de outros usuários e descoberta dentro do sistema de arquivos de AppImages ficam fora da primeira fase. Os limites exatos e a separação entre lançamento, identidade e posse estão em [docs/MANUAL_DISCOVERY.md](docs/MANUAL_DISCOVERY.md).
 
 O AppImage é identificado pela assinatura de formato e extensão. A assinatura identifica um candidato e seu caminho. Ela não certifica integridade, procedência ou validade do sistema de arquivos incorporado. Sem manifesto, cada candidato usa uma identidade local por caminho.
 

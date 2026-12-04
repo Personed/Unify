@@ -19,16 +19,51 @@ const MAX_TREE_ENTRIES: usize = 100_000;
 const MAX_DESKTOP_ENTRIES: usize = 20_000;
 const MAX_TOTAL_DESKTOP_BYTES: u64 = 64 * 1024 * 1024;
 
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub struct DesktopDiscoveryLimits {
+    pub max_roots: usize,
+    pub max_depth: usize,
+    pub max_entry_bytes: u64,
+    pub max_directory_count: usize,
+    pub max_tree_entries: usize,
+    pub max_desktop_entries: usize,
+    pub max_total_desktop_bytes: u64,
+}
+
+impl Default for DesktopDiscoveryLimits {
+    fn default() -> Self {
+        Self {
+            max_roots: 64,
+            max_depth: 16,
+            max_entry_bytes: MAX_ENTRY_BYTES,
+            max_directory_count: MAX_DIRECTORY_COUNT,
+            max_tree_entries: MAX_TREE_ENTRIES,
+            max_desktop_entries: MAX_DESKTOP_ENTRIES,
+            max_total_desktop_bytes: MAX_TOTAL_DESKTOP_BYTES,
+        }
+    }
+}
+
 pub struct DesktopEntries {
     source: Source,
     directories: Vec<PathBuf>,
+    limits: DesktopDiscoveryLimits,
 }
 
 impl DesktopEntries {
     pub fn new(source: Source, directories: Vec<PathBuf>) -> Self {
+        Self::with_limits(source, directories, DesktopDiscoveryLimits::default())
+    }
+
+    pub fn with_limits(
+        source: Source,
+        directories: Vec<PathBuf>,
+        limits: DesktopDiscoveryLimits,
+    ) -> Self {
         Self {
             source,
             directories,
+            limits,
         }
     }
 }
@@ -48,6 +83,10 @@ impl Provider for DesktopEntries {
             "fonte incompatível com provider de entradas desktop"
         );
 
+        ensure!(
+            self.directories.len() <= self.limits.max_roots,
+            "a descoberta de entradas desktop excedeu o limite de raízes"
+        );
         let mut installations = BTreeMap::new();
         for directory in &self.directories {
             let root = absolute_path(directory)?;
@@ -72,7 +111,13 @@ impl Provider for DesktopEntries {
             )
             .map_err(io::Error::from)
             .with_context(|| format!("diretório desktop {}", root.display()))?;
-            discover_tree(root, directory_fd, self.source, &mut installations)?;
+            discover_tree(
+                root,
+                directory_fd,
+                self.source,
+                self.limits,
+                &mut installations,
+            )?;
         }
 
         Ok(installations.into_values().collect())
@@ -83,16 +128,17 @@ fn discover_tree(
     root: PathBuf,
     root_fd: OwnedFd,
     source: Source,
+    limits: DesktopDiscoveryLimits,
     installations: &mut BTreeMap<String, Installation>,
 ) -> Result<()> {
     let desktop_root = root.clone();
-    let mut pending = vec![(root, root_fd)];
+    let mut pending = vec![(root, root_fd, 0_usize)];
     let mut visited = BTreeSet::new();
     let mut tree_entries = 0;
     let mut desktop_entries = 0;
     let mut total_desktop_bytes = 0_u64;
 
-    while let Some((directory, directory_fd)) = pending.pop() {
+    while let Some((directory, directory_fd, depth)) = pending.pop() {
         let mut entries = Dir::new(directory_fd)
             .map_err(io::Error::from)
             .with_context(|| format!("lendo diretório desktop {}", directory.display()))?;
@@ -101,7 +147,7 @@ fn discover_tree(
             continue;
         }
         ensure!(
-            visited.len() <= MAX_DIRECTORY_COUNT,
+            visited.len() <= limits.max_directory_count,
             "a árvore de entradas desktop excedeu o limite de diretórios"
         );
 
@@ -111,7 +157,7 @@ fn discover_tree(
                 .with_context(|| format!("enumerando diretório {}", directory.display()))?;
             tree_entries += 1;
             ensure!(
-                tree_entries <= MAX_TREE_ENTRIES,
+                tree_entries <= limits.max_tree_entries,
                 "a árvore de entradas desktop excedeu o limite de itens"
             );
             let name = entry.file_name();
@@ -146,21 +192,26 @@ fn discover_tree(
                             })
                         }
                     };
-                    pending.push((child_path, child_fd));
+                    let child_depth = depth + 1;
+                    ensure!(
+                        child_depth <= limits.max_depth,
+                        "a árvore de entradas desktop excedeu o limite de profundidade"
+                    );
+                    pending.push((child_path, child_fd, child_depth));
                 }
                 FileType::RegularFile if name_bytes.ends_with(b".desktop") => {
                     desktop_entries += 1;
                     ensure!(
-                        desktop_entries <= MAX_DESKTOP_ENTRIES,
+                        desktop_entries <= limits.max_desktop_entries,
                         "a árvore de entradas desktop excedeu o limite de arquivos .desktop"
                     );
-                    if metadata.st_size < 0 || metadata.st_size as u64 > MAX_ENTRY_BYTES {
+                    if metadata.st_size < 0 || metadata.st_size as u64 > limits.max_entry_bytes {
                         continue;
                     }
                     total_desktop_bytes =
                         total_desktop_bytes.saturating_add(metadata.st_size as u64);
                     ensure!(
-                        total_desktop_bytes <= MAX_TOTAL_DESKTOP_BYTES,
+                        total_desktop_bytes <= limits.max_total_desktop_bytes,
                         "a árvore de entradas desktop excedeu o limite total de bytes"
                     );
                     let file = match openat(
@@ -178,10 +229,11 @@ fn discover_tree(
                         }
                     };
                     let file_metadata = file.metadata()?;
-                    if !file_metadata.is_file() || file_metadata.len() > MAX_ENTRY_BYTES {
+                    if !file_metadata.is_file() || file_metadata.len() > limits.max_entry_bytes {
                         continue;
                     }
-                    let Some(display_name) = read_display_name(file)? else {
+                    let Some(display_name) = read_display_name(file, limits.max_entry_bytes)?
+                    else {
                         continue;
                     };
                     let Some(native_id) = child_path.to_str().map(str::to_owned) else {
@@ -231,14 +283,14 @@ fn absolute_path(path: &Path) -> Result<PathBuf> {
     }
 }
 
-fn read_display_name(mut file: File) -> Result<Option<String>> {
-    let capacity = file.metadata()?.len().min(MAX_ENTRY_BYTES) as usize;
+fn read_display_name(mut file: File, max_entry_bytes: u64) -> Result<Option<String>> {
+    let capacity = file.metadata()?.len().min(max_entry_bytes) as usize;
     let mut bytes = Vec::with_capacity(capacity);
     let bytes_read = file
         .by_ref()
-        .take(MAX_ENTRY_BYTES + 1)
+        .take(max_entry_bytes + 1)
         .read_to_end(&mut bytes)?;
-    if bytes_read as u64 > MAX_ENTRY_BYTES {
+    if bytes_read as u64 > max_entry_bytes {
         return Ok(None);
     }
     let Ok(input) = std::str::from_utf8(&bytes) else {

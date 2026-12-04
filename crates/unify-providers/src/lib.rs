@@ -7,8 +7,8 @@ mod process;
 mod snap;
 mod zypper;
 
-pub use appimage::AppImages;
-pub use desktop_entries::DesktopEntries;
+pub use appimage::{AppImageDiscoveryLimits, AppImages};
+pub use desktop_entries::{DesktopDiscoveryLimits, DesktopEntries};
 pub use distro::{
     detect_native_write_compatibility, native_write_compatibility, Distribution,
     NativeWriteCompatibility,
