@@ -261,6 +261,31 @@
         "https://github.com/Personed/Unify/actions/runs/47312388213",
         "https://github.com/Personed/Unify/actions/runs/47312388212"
       ]
+    },
+    "UNI-015": {
+      "status": "passed",
+      "commit": "889a3ee5a68b220b6185fffb77e349b03a10348c",
+      "environment": "Ubuntu 24.04 do agente com dbus-daemon real via dbus-run-session e GitHub Actions nas cinco distribuições descartáveis. IPC de sessão sem elevação; nenhuma operação lifecycle executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "dbus-run-session -- cargo test --locked -p unify-ipc --test ipc real_session_bus",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "GitHub Actions backend nas cinco distribuições"
+      ],
+      "summary": "Interface D-Bus dev.unify.Manager1 v1 tem métodos documentados, limite de 64 KiB, validação de versão/campos e nenhum endpoint de shell/caminho arbitrário. Chamador é o nome único do barramento, não UID declarado. SubmitOperation usa journal UNI-014; reenvio após perda simulada retorna mesmo operation_id com duplicate=true e GetOperation permite consulta. Testes cobriram clientes malformados e barramento de sessão real. Polkit/system bus/lifecycle permanecem não qualificados.",
+      "validatedAt": "2026-12-04T10:14:54Z",
+      "reviewer": "Devin — revisão do contrato IPC, testes malformados, barramento real e CI",
+      "reviewedAt": "2026-12-04T10:14:54Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/889a3ee5a68b220b6185fffb77e349b03a10348c",
+        "https://github.com/Personed/Unify/pull/57",
+        "https://github.com/Personed/Unify/actions/runs/47313517130",
+        "https://github.com/Personed/Unify/actions/runs/47313517214"
+      ]
     }
   },
   "gateEvidence": {
