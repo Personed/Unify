@@ -185,6 +185,19 @@
       "scope": "linkos,foundation",
       "operation": "pacman_install_update_remove",
       "evidenceCommit": "ce492a6210d89a229d34a233cf492956c06df291"
+    },
+    {
+      "system": "archlinux",
+      "version": "base",
+      "arch": "x86_64",
+      "provider": "flatpak",
+      "evidenceClass": "qemu_arch_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "lifecycle_validated",
+      "scope": "linkos,foundation",
+      "operation": "flatpak_user_system_install_update_remove",
+      "evidenceCommit": "2e9f854e2c0e70b5a924ce3b125f21f171558593"
     }
   ],
   "requirementTaskGateLinks": [

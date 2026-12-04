@@ -1,0 +1,57 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796400907,
+    "effects_fingerprint": "d4e77451a2f68b2f",
+    "plan_id": "plan-625cd18b51d9e822"
+  },
+  "idempotency_key": "fp-system-install-1796400907",
+  "plan": {
+    "action": "install",
+    "confidence": "provider_reported",
+    "created_at": 1796400907,
+    "effects": [
+      {
+        "description": "Install app/org.example.UnifyFlatpakFixture/x86_64/stable no escopo system",
+        "kind": "flatpak_install",
+        "reversible": false
+      },
+      {
+        "description": "Flatpak resolve/instala runtime exigido: org.freedesktop.Platform/x86_64/25.08",
+        "kind": "flatpak_runtime_dependency",
+        "reversible": false
+      },
+      {
+        "description": "[Context] filesystems=home;; [Context] shared=ipc;network;",
+        "kind": "flatpak_permissions",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "d4e77451a2f68b2f",
+    "expires_at": 1796401807,
+    "from_version": null,
+    "id": "plan-625cd18b51d9e822",
+    "preconditions": [
+      {
+        "description": "remote e instalação Flatpak são consultados novamente antes do despacho",
+        "kind": "flatpak_remote_exists"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "a8119da150781107",
+    "target": {
+      "architecture": "x86_64",
+      "locator": "app/org.example.UnifyFlatpakFixture/x86_64/stable",
+      "native_id": "org.example.UnifyFlatpakFixture",
+      "origin": "unify-fp",
+      "path": null,
+      "source": {
+        "provider": "flatpak",
+        "scope": "system"
+      },
+      "version": null
+    },
+    "to_version": "09df867094dc6b316276d310447e08c49c9deae8d119eb3149f30e3537d0b5e9"
+  },
+  "resource_key": "flatpak/system",
+  "schema_version": 1
+}

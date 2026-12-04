@@ -1,0 +1,1 @@
+Error: timeout aguardando operação; último estado {"schema_version":1,"operation_id":"op-687fe3576f46a8e9","status":"Unknown","phase":"Verifying","cancel_requested":false,"idempotency_key":"fp-user-install-1796400475"}

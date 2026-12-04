@@ -106,9 +106,9 @@ AUR fica fora das operações habilitadas até ter escopo, modelo de confiança,
 
 ### Flatpak — UNI-021
 
-Endereçar a ref completa, arquitetura, branch, remoto e instalação de destino. Usuário e sistema são escopos diferentes, com autorização distinta. Instalações nomeadas só entram na capability quando seu identificador e testes forem suportados; não escolher silenciosamente a instalação padrão para um alvo desconhecido.
+UNI-021 implementa refs completas `app/<id>/<arquitetura>/<branch>`, remote/origin, arquitetura, branch e escopo `user`/`system` como endereço executável. Alvos `user` carregam `owner_uid`; o serviço exige que esse UID seja o UID real do chamador e executa a consulta/transação como aquele usuário. Instalações nomeadas não são capability nesta fatia e nunca são escolhidas silenciosamente.
 
-Instalação, atualização e remoção delegam ao Flatpak, incluindo resolução de runtimes e dependências. Alterar ou adicionar remotos é uma mudança explícita de configuração e confiança. O plano deve conservar a origem escolhida e revelar alterações relevantes de permissões quando disponíveis. Remoção preserva dados do usuário por padrão; qualquer exclusão de dados é uma ação separada, claramente selecionada e testada.
+Instalação, atualização e remoção delegam ao Flatpak, incluindo resolução de runtimes e dependências. Alterar ou adicionar remotos é mudança explícita de configuração e confiança fora do lifecycle implícito. O plano conserva o remote escolhido, usa metadados Flatpak para expor permissões e, em atualização, o delta de permissões antes da confirmação. Remoção não usa `--delete-data` e preserva dados do usuário por padrão; exclusão de dados exige ação separada ainda não implementada. Detalhes operacionais e limites estão em [docs/FLATPAK_LIFECYCLE.md](docs/FLATPAK_LIFECYCLE.md).
 
 ### Outras distribuições e importações — UNI-025
 

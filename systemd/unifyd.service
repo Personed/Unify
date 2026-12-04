@@ -18,11 +18,12 @@ LogsDirectory=unify
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
-# O serviço executa o gerenciador nativo, que precisa escrever o sistema e
-# preservar bits setuid legítimos dos pacotes. Essas duas fronteiras ficam
+# O serviço executa gerenciadores nativos. Pacman precisa escrever o sistema
+# e preservar bits setuid legítimos; Flatpak/user precisa gravar a instalação
+# do próprio usuário sob a home daquele usuário. Essas fronteiras ficam
 # deliberadamente abertas; as demais permanecem restritas.
 ProtectSystem=false
-ProtectHome=true
+ProtectHome=false
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true

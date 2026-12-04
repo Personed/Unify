@@ -32,6 +32,10 @@ fn authorization_rejects_declared_uids_and_unsafe_plan_bindings() {
     bad.effects_fingerprint = "fp".into();
     bad.operation_action = "shell".into();
     assert!(bad.action_id().is_err());
+    assert_eq!(
+        request(":1.1", "user.install", "fp").action_id().unwrap(),
+        "dev.unify.operation.user.install"
+    );
 }
 
 #[tokio::test]

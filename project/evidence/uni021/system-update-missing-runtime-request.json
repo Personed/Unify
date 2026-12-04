@@ -1,0 +1,53 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796400996,
+    "effects_fingerprint": "e7e55c97e72802f2",
+    "plan_id": "plan-f7cc42a8781ab043"
+  },
+  "idempotency_key": "fp-system-update-missing-runtime-1796400996",
+  "plan": {
+    "action": "update",
+    "confidence": "provider_reported",
+    "created_at": 1796400996,
+    "effects": [
+      {
+        "description": "Update app/org.example.UnifyFlatpakFixture/x86_64/stable no escopo system",
+        "kind": "flatpak_update",
+        "reversible": false
+      },
+      {
+        "description": "Flatpak resolve/instala runtime exigido: org.example.MissingRuntime/x86_64/stable",
+        "kind": "flatpak_runtime_dependency",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "e7e55c97e72802f2",
+    "expires_at": 1796401896,
+    "from_version": "09df867094dc6b316276d310447e08c49c9deae8d119eb3149f30e3537d0b5e9",
+    "id": "plan-f7cc42a8781ab043",
+    "preconditions": [
+      {
+        "description": "remote e instalação Flatpak são consultados novamente antes do despacho",
+        "kind": "flatpak_remote_exists"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "552e7ff125c86a22",
+    "target": {
+      "architecture": "x86_64",
+      "locator": "app/org.example.UnifyFlatpakFixture/x86_64/stable",
+      "native_id": "org.example.UnifyFlatpakFixture",
+      "origin": "unify-fp",
+      "path": null,
+      "revision": "09df867094dc6b316276d310447e08c49c9deae8d119eb3149f30e3537d0b5e9",
+      "source": {
+        "provider": "flatpak",
+        "scope": "system"
+      },
+      "version": null
+    },
+    "to_version": "4bd7f023b124ccc1f8ecc91261ba2c60997258eb4db57775e205c481a92caa8c"
+  },
+  "resource_key": "flatpak/system",
+  "schema_version": 1
+}

@@ -8,6 +8,12 @@ use std::thread;
 use std::time::Duration;
 use unify_core::{OperationPlan, ProviderId, Scope};
 use unify_operations::{BeginOutcome, OperationJournal, OperationRecord, VerificationResult};
+use unify_providers::flatpak::{
+    execute_lifecycle_transaction as execute_flatpak_lifecycle_transaction,
+    validate_lifecycle_plan as validate_flatpak_lifecycle_plan,
+    verify_lifecycle_state as verify_flatpak_lifecycle_state, FlatpakLifecycleConfig,
+    FlatpakStateVerification,
+};
 use unify_providers::pacman::{
     execute_lifecycle_transaction, validate_lifecycle_plan, verify_lifecycle_state,
     PacmanLifecycleConfig, PacmanStateVerification, PACMAN_SYSTEM_RESOURCE_KEY,
@@ -33,13 +39,14 @@ pub fn process_pacman_executor_cycle(
 ) -> Result<bool> {
     let mut worked = false;
     let mut journal = OperationJournal::open(journal_path)?;
-    let pending = journal.operations_pending_verification()?;
+    let pending =
+        journal.operations_pending_verification_for_provider(ProviderId::Pacman.as_str())?;
     for record in pending {
         worked = true;
         reconcile_pending_record(&mut journal, &record, config, now, true);
     }
 
-    let Some(record) = journal.next_queued()? else {
+    let Some(record) = journal.next_queued_for_provider(ProviderId::Pacman.as_str())? else {
         return Ok(worked);
     };
     worked = true;
@@ -283,4 +290,253 @@ fn unix_now() -> u64 {
         .duration_since(std::time::SystemTime::UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs()
+}
+
+pub fn spawn_flatpak_lifecycle_executor(journal_path: PathBuf) -> thread::JoinHandle<()> {
+    thread::spawn(move || loop {
+        if let Err(error) = process_flatpak_executor_cycle(
+            &journal_path,
+            &FlatpakLifecycleConfig::default(),
+            unix_now(),
+        ) {
+            eprintln!("executor Flatpak: {error:#}");
+        }
+        thread::sleep(Duration::from_millis(500));
+    })
+}
+
+pub fn process_flatpak_executor_cycle(
+    journal_path: &std::path::Path,
+    config: &FlatpakLifecycleConfig,
+    now: u64,
+) -> Result<bool> {
+    let mut worked = false;
+    let mut journal = OperationJournal::open(journal_path)?;
+    let pending =
+        journal.operations_pending_verification_for_provider(ProviderId::Flatpak.as_str())?;
+    for record in pending {
+        worked = true;
+        reconcile_flatpak_pending_record(&mut journal, &record, config, now, true);
+    }
+
+    let Some(record) = journal.next_queued_for_provider(ProviderId::Flatpak.as_str())? else {
+        return Ok(worked);
+    };
+    worked = true;
+    dispatch_flatpak_record(&mut journal, journal_path, &record, config, now)?;
+    Ok(worked)
+}
+
+fn reconcile_flatpak_pending_record(
+    journal: &mut OperationJournal,
+    record: &OperationRecord,
+    config: &FlatpakLifecycleConfig,
+    now: u64,
+    success_is_confirmed: bool,
+) {
+    let Some(plan) = parse_stored_plan(record) else {
+        let _ = journal.reconcile(
+            record.operation_id.as_str(),
+            VerificationResult::Inconclusive,
+            now,
+        );
+        return;
+    };
+    match verify_flatpak_lifecycle_state(&plan, config) {
+        FlatpakStateVerification::DesiredState if success_is_confirmed => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::ConfirmedSuccess,
+                now,
+            );
+        }
+        FlatpakStateVerification::DesiredState | FlatpakStateVerification::UnexpectedState(_) => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::PartialFailure,
+                now,
+            );
+        }
+        FlatpakStateVerification::Unchanged => {
+            let _ = journal.mark_failed(
+                &record.operation_id,
+                "nova consulta confirmou que o estado Flatpak não mudou",
+                now,
+            );
+        }
+        FlatpakStateVerification::Inconclusive(_) => {
+            let _ = journal.reconcile(&record.operation_id, VerificationResult::Inconclusive, now);
+        }
+    }
+}
+
+fn flatpak_failure_class(log_path: &std::path::Path) -> &'static str {
+    let Ok(bytes) = std::fs::read(log_path) else {
+        return "provider_error";
+    };
+    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(1024 * 1024)]).to_ascii_lowercase();
+    if text.contains("requires the runtime")
+        || text.contains("runtime") && text.contains("not found")
+    {
+        "runtime_missing"
+    } else if text.contains("no space left on device") || text.contains("disk full") {
+        "disk_full"
+    } else if text.contains("could not resolve")
+        || text.contains("temporary failure in name resolution")
+        || text.contains("network is unreachable")
+        || text.contains("connection reset")
+        || text.contains("couldn't connect")
+        || text.contains("could not connect")
+    {
+        "network_interruption"
+    } else if text.contains("authentication")
+        || text.contains("polkit")
+        || text.contains("not authorized")
+    {
+        "authorization_failed"
+    } else if text.contains("no remote refs found")
+        || text.contains("no such ref")
+        || text.contains("remote") && text.contains("not found")
+    {
+        "remote_or_ref_missing"
+    } else {
+        "provider_error"
+    }
+}
+
+fn dispatch_flatpak_record(
+    journal: &mut OperationJournal,
+    journal_path: &std::path::Path,
+    record: &OperationRecord,
+    config: &FlatpakLifecycleConfig,
+    now: u64,
+) -> Result<()> {
+    if record.provider != ProviderId::Flatpak.as_str()
+        || !matches!(record.scope.as_str(), "user" | "system")
+        || !record.resource_key.starts_with("flatpak/")
+    {
+        fail_queued(
+            journal,
+            record,
+            "executor desta fatia suporta somente flatpak/user ou flatpak/system",
+            now,
+        );
+        return Ok(());
+    }
+    let Some(plan) = parse_stored_plan(record) else {
+        fail_queued(
+            journal,
+            record,
+            "plano completo ausente ou inválido; use SubmitPlannedOperation",
+            now,
+        );
+        return Ok(());
+    };
+    if plan.id != record.plan_id || plan.target.key() != record.target_key {
+        fail_queued(
+            journal,
+            record,
+            "plano persistido diverge do alvo enfileirado",
+            now,
+        );
+        return Ok(());
+    }
+    if let Err(error) = validate_flatpak_lifecycle_plan(&plan, now, config) {
+        fail_queued(
+            journal,
+            record,
+            &format!("plano rejeitado antes da transação: {error}"),
+            now,
+        );
+        return Ok(());
+    }
+
+    match journal.begin_dispatch(&record.operation_id, &[], now)? {
+        BeginOutcome::Dispatching => {}
+        BeginOutcome::ExternalLockBusy(_) => return Ok(()),
+        BeginOutcome::NotQueued(_) => return Ok(()),
+    }
+
+    let started = Arc::new(AtomicBool::new(false));
+    let started_callback = Arc::clone(&started);
+    let journal_path = journal_path.to_path_buf();
+    let operation_id = record.operation_id.clone();
+    let outcome =
+        execute_flatpak_lifecycle_transaction(&plan, &record.operation_id, config, move || {
+            started_callback.store(true, Ordering::SeqCst);
+            if let Ok(mut callback_journal) = OperationJournal::open(&journal_path) {
+                let _ = callback_journal.mark_provider_started(&operation_id, unix_now());
+            }
+        });
+
+    match outcome {
+        Ok(output) => {
+            if !started.load(Ordering::SeqCst) {
+                let _ = journal.mark_provider_started(&record.operation_id, unix_now());
+            }
+            if output.status.success() {
+                let reported = journal.mark_success_reported(&record.operation_id, unix_now());
+                if !reported.unwrap_or(false) {
+                    let _ = journal.mark_unknown(
+                        &record.operation_id,
+                        "journal não aceitou o resultado reportado pelo provider",
+                        unix_now(),
+                    );
+                    return Ok(());
+                }
+                reconcile_flatpak_pending_record(journal, record, config, unix_now(), true);
+            } else {
+                match verify_flatpak_lifecycle_state(&plan, config) {
+                    FlatpakStateVerification::Unchanged => {
+                        let _ = journal.mark_failed(
+                            &record.operation_id,
+                            &format!(
+                                "{}: flatpak saiu com {}; nova consulta confirmou ausência de efeito (log {})",
+                                flatpak_failure_class(&output.log_path),
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    FlatpakStateVerification::DesiredState
+                    | FlatpakStateVerification::UnexpectedState(_) => {
+                        let _ = journal.mark_partial_failure(
+                            &record.operation_id,
+                            &format!(
+                                "{}: flatpak saiu com {} e a nova consulta não confirmou falta de efeito (log {})",
+                                flatpak_failure_class(&output.log_path),
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    FlatpakStateVerification::Inconclusive(detail) => {
+                        let _ = journal.mark_unknown(
+                            &record.operation_id,
+                            &format!("verificação inconclusiva após falha do Flatpak: {detail}"),
+                            unix_now(),
+                        );
+                    }
+                }
+            }
+        }
+        Err(error) => {
+            if error.contains("aguardar") {
+                let _ = journal.mark_unknown(
+                    &record.operation_id,
+                    &format!("resultado da transação nativa perdido: {error}"),
+                    unix_now(),
+                );
+            } else {
+                let _ = journal.mark_failed(
+                    &record.operation_id,
+                    &format!("transação não iniciada: {error}"),
+                    unix_now(),
+                );
+            }
+        }
+    }
+    Ok(())
 }

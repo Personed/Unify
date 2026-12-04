@@ -18,6 +18,26 @@
     <message>Authentication is required to remove applications</message>
     <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
   </action>
+  <action id="dev.unify.operation.user.install">
+    <description>Install applications in the caller-owned Flatpak user installation</description>
+    <message>Unify will install an application in your Flatpak user installation</message>
+    <defaults><allow_any>yes</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="dev.unify.operation.user.update">
+    <description>Update applications in the caller-owned Flatpak user installation</description>
+    <message>Unify will update an application in your Flatpak user installation</message>
+    <defaults><allow_any>yes</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="dev.unify.operation.user.remove">
+    <description>Remove applications in the caller-owned Flatpak user installation</description>
+    <message>Unify will remove an application in your Flatpak user installation</message>
+    <defaults><allow_any>yes</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="dev.unify.operation.user.cancel">
+    <description>Cancel operations in the caller-owned Flatpak user installation</description>
+    <message>Unify will cancel an operation in your Flatpak user installation</message>
+    <defaults><allow_any>yes</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
   <action id="dev.unify.operation.cancel">
     <description>Cancel queued Unify operations</description>
     <message>Authentication is required to cancel applications operations</message>

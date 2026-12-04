@@ -358,6 +358,28 @@ fn pacman_lifecycle_capabilities_require_authorization_without_rollback_promise(
 }
 
 #[test]
+fn flatpak_lifecycle_capabilities_distinguish_scoped_authorization_without_rollback() {
+    use unify_core::{Operation, UpdateSemantics};
+    let capabilities = unify_providers::native_capabilities_for_compatibility(
+        ProviderId::Flatpak,
+        unify_providers::NativeWriteCompatibility::Traditional,
+    );
+    assert_eq!(capabilities.install, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.update, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.remove, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.search, Operation::Unprivileged);
+    assert_eq!(capabilities.information, Operation::Unprivileged);
+    assert_eq!(
+        capabilities.update_semantics,
+        UpdateSemantics::Transactional
+    );
+    assert_eq!(capabilities.rollback, Operation::Unsupported);
+    let note = capabilities.write_operations_note.as_deref().unwrap();
+    assert!(note.contains("escopos user/system"));
+    assert!(note.contains("não há rollback"));
+}
+
+#[test]
 fn desktop_entries_discover_safe_local_installs_without_resolving_exec_fields() {
     let root = tempfile::tempdir().unwrap();
     let fixtures =

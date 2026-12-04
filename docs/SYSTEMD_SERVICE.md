@@ -1,6 +1,6 @@
 # Serviço systemd e recuperação de execução
 
-UNI-017 adiciona `unifyd`, o serviço mínimo de sistema para a fronteira privilegiada. UNI-020 conecta esse serviço ao executor Pacman; ele recebe submissões D-Bus autorizadas por Polkit, grava o journal, executa transações nativas permitidas e recupera estados interrompidos sem presumir sucesso.
+UNI-017 adiciona `unifyd`, o serviço mínimo de sistema para a fronteira privilegiada. UNI-020/UNI-021 conectam esse serviço aos executores Pacman e Flatpak; ele recebe submissões D-Bus autorizadas por Polkit, grava o journal, executa transações nativas permitidas e recupera estados interrompidos sem presumir sucesso.
 
 ## Serviço implementado
 
@@ -13,7 +13,7 @@ UNI-017 adiciona `unifyd`, o serviço mínimo de sistema para a fronteira privil
 
 ## Unidade e fronteira
 
-`systemd/unifyd.service` define `Restart=on-failure`, `RestartSec=2s`, `StateDirectory=unify` modo `0750`, `LogsDirectory=unify`, `UMask=0077`, `NoNewPrivileges`, `PrivateTmp`, `ProtectHome`, restrições de kernel/cgroups/realtime e `LimitNOFILE=1024`. Para o executor Pacman, `ProtectSystem=false` e `RestrictSUIDSGID=false` são exceções documentadas: o gerenciador nativo precisa escrever a base e preservar bits legítimos de pacotes. `KillMode=process` evita matar um Pacman filho em restart do serviço. A unidade não declara `User=root`; essa diretiva removeria `CAP_SETUID`, que o sandbox de download `alpm` do Pacman 7 exige. Root é o padrão do systemd.
+`systemd/unifyd.service` define `Restart=on-failure`, `RestartSec=2s`, `StateDirectory=unify` modo `0750`, `LogsDirectory=unify`, `UMask=0077`, `NoNewPrivileges`, `PrivateTmp`, restrições de kernel/cgroups/realtime e `LimitNOFILE=1024`. Para os executores nativos, `ProtectSystem=false`, `ProtectHome=false` e `RestrictSUIDSGID=false` são exceções documentadas: Pacman/Flatpak system precisam escrever a base e preservar bits legítimos, enquanto Flatpak user precisa gravar a instalação na home do próprio UID proprietário. `KillMode=process` evita matar um Pacman filho em restart do serviço. A unidade não declara `User=root`; essa diretiva removeria `CAP_SETUID`, que o sandbox de download `alpm` do Pacman 7 exige. Root é o padrão do systemd.
 
 Diagnósticos de cliente mapeiam serviço indisponível para `systemctl status unifyd`/`journalctl -u unifyd`, agente ausente para ativação do agente Polkit na sessão, negação para falta de permissão e cancelamento para ausência de enqueue. A GUI/CLI nunca deve ser instruída a rodar como root.
 
