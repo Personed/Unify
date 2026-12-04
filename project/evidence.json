@@ -656,6 +656,32 @@
         "https://github.com/Personed/Unify/blob/b3160ac33d6739ab0196ee46c4fe69200f8234b8/project/evidence/uni029/README.md",
         "https://github.com/Personed/Unify/blob/b3160ac33d6739ab0196ee46c4fe69200f8234b8/docs/CLI_MANAGEMENT.md"
       ]
+    },
+    "UNI-028": {
+      "status": "passed",
+      "commit": "b970cc314f838118208ee603f2d2abdf43310aee",
+      "environment": "VM QEMU/KVM descartável Arch Linux x86_64 com systemd, D-Bus, Polkit e Pacman reais; CLI uid 1000 sem elevação. Testes locais adicionais na VM Ubuntu do agente. Política Polkit descartável ajustada para yes somente na ação repair porque não havia agente interativo.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "E2E Arch: diagnose com base sync ausente, plan pacman repair-sync-database, submit --yes --wait, comparação pacman -Qq e marcador de dados",
+        "E2E Arch: reenvio do mesmo plano com nova chave idempotente rejeitado como obsoleto"
+      ],
+      "summary": "Diagnóstico read-only separa inventário, instalação, fonte/remotes e serviço por provider. O único reparo executável é refresh da base sync Pacman ausente/obsoleta via pacman -Sy, com plano fingerprintado, autorização Polkit e journal. Na VM Arch, op-58d4d079f98bfaad terminou SuccessConfirmed, restaurou três .db, não alterou pacman -Qq e preservou marcador de dados; op-230f33051a3b21f1 rejeitou plano obsoleto. Matriz documenta Flatpak/AppImage/APT/DNF/Zypper/Snap/DesktopEntry sem reparo mutável e sem rollback anunciado.",
+      "validatedAt": "2026-12-04T22:00:00Z",
+      "reviewer": "Devin — implementação, testes de contrato e evidência E2E em VM descartável",
+      "reviewedAt": "2026-12-04T22:00:00Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/b970cc314f838118208ee603f2d2abdf43310aee",
+        "https://github.com/Personed/Unify/pull/73",
+        "https://github.com/Personed/Unify/blob/devin/1796420308-uni028-provider-repair/docs/PROVIDER_REPAIR_MATRIX.md",
+        "https://github.com/Personed/Unify/blob/devin/1796420308-uni028-provider-repair/project/evidence/uni028/README.md"
+      ]
     }
   },
   "gateEvidence": {
