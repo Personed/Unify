@@ -118,7 +118,7 @@ Importar um arquivo de pacote exige identificar formato, arquitetura, provider, 
 
 ## Registro declarativo e confiança — UNI-022 e UNI-023
 
-O registro futuro usa esquema versionado com identidade, origens autorizadas, formato, arquitetura, compatibilidade, versões e verificadores. Não contém shell, comandos pós-instalação arbitrários nem templates de argumentos privilegiados. Cada referência aponta a uma operação suportada por um provider.
+O registro usa esquema versionado definido em [docs/SOURCE_REGISTRY.md](docs/SOURCE_REGISTRY.md) com identidade, origens autorizadas, formato, arquitetura, compatibilidade, versões e verificadores. Não contém shell, comandos pós-instalação arbitrários nem templates de argumentos privilegiados. Cada referência aponta a uma operação suportada por um provider.
 
 A política de confiança deve definir raízes e chaves aceitas, escopo das assinaturas, rotação, revogação, expiração e proteção contra reintrodução de metadados antigos. Um checksum confere bytes; sua autenticidade depende da origem confiável do valor. Assinatura de metadados, assinatura de artefato, identidade AppStream e posse da instalação são evidências diferentes e devem permanecer separadas no modelo.
 
