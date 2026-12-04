@@ -1,7 +1,11 @@
-use crate::process::run_inventory_query;
+use crate::process::{run_inventory_query, run_native_transaction, TransactionOutput};
 use anyhow::{bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
-use std::{fs, path::Path, time::SystemTime};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    time::SystemTime,
+};
 use unify_core::{
     build_plan, Installation, OperationAction, OperationPlan, PlanConfidence, PlanError, PlanInput,
     PlanPrecondition, PlannedEffect, ProviderId, Scope,
@@ -195,6 +199,9 @@ pub fn build_package_plan(
         reversible: false,
     }));
     effects.push(PlannedEffect { kind: "pacman_system_consistency".into(), description: "Pacman exige consistência da base completa; atualização parcial após sincronização não é fluxo suportado".into(), reversible: false });
+    if action == OperationAction::Update {
+        effects.push(PlannedEffect { kind: "pacman_full_system_upgrade".into(), description: "a execução usa transação completa equivalente a pacman -Syu; o alvo é verificado dentro desse alcance".into(), reversible: false });
+    }
     build_plan(PlanInput {
         action,
         target,
@@ -234,4 +241,477 @@ pub fn build_full_system_upgrade_plan(
         preconditions: vec![PlanPrecondition { kind: "sync_database_current".into(), description: "índices core/extra sincronizados e dentro da validade".into() }],
         confidence: PlanConfidence::Estimated,
     }).map_err(PacmanPlanError::Plan)
+}
+
+pub const PACMAN_SYSTEM_RESOURCE_KEY: &str = "pacman/system";
+pub const PACMAN_BASE_TARGET: &str = "arch-base-system";
+
+#[derive(Debug, Clone)]
+pub struct PacmanLifecycleConfig {
+    pub executable: PathBuf,
+    pub lock_path: PathBuf,
+    pub transaction_log_dir: PathBuf,
+    pub supported_host: bool,
+}
+
+impl Default for PacmanLifecycleConfig {
+    fn default() -> Self {
+        Self {
+            executable: "/usr/bin/pacman".into(),
+            lock_path: "/var/lib/pacman/db.lck".into(),
+            transaction_log_dir: "/var/lib/unify/transactions".into(),
+            supported_host: host_supports_pacman_lifecycle(),
+        }
+    }
+}
+
+pub fn host_supports_pacman_lifecycle() -> bool {
+    crate::Distribution::detect()
+        .ok()
+        .and_then(crate::Distribution::provider)
+        == Some(ProviderId::Pacman)
+        && crate::detect_native_write_compatibility()
+            == crate::NativeWriteCompatibility::Traditional
+}
+
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct PacmanLocalPackage {
+    pub name: String,
+    pub version: String,
+}
+
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub enum PacmanStateVerification {
+    DesiredState,
+    Unchanged,
+    UnexpectedState(String),
+    Inconclusive(String),
+}
+
+fn valid_package_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 128
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '@' | '.' | '_' | '+' | '-'))
+        && !name.starts_with('-')
+}
+
+fn executable_string(config: &PacmanLifecycleConfig) -> Result<&str, String> {
+    config
+        .executable
+        .to_str()
+        .filter(|value| Path::new(value).is_absolute())
+        .ok_or_else(|| "executável Pacman deve ser caminho absoluto UTF-8".into())
+}
+
+fn query_package_info_with_executable(
+    executable: &str,
+    name: &str,
+) -> Result<PacmanPackage, String> {
+    let output = run_inventory_query(executable, &["--sync", "--info", name])
+        .map_err(|error| format!("consulta pacman -Si falhou: {error}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "pacman -Si {name} saiu com {}: {}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    let stdout = std::str::from_utf8(&output.stdout)
+        .map_err(|_| "saída pacman -Si não UTF-8".to_string())?;
+    parse_sync_info(stdout).map_err(|error| format!("metadados pacman -Si inválidos: {error:#}"))
+}
+
+pub fn query_local_package_with_executable(
+    executable: &str,
+    name: &str,
+) -> Result<Option<PacmanLocalPackage>, String> {
+    if !valid_package_name(name) {
+        return Err("nome de pacote inseguro ou inválido".into());
+    }
+    let output = run_inventory_query(executable, &["--query", "--color", "never", name])
+        .map_err(|error| format!("consulta pacman -Q falhou: {error}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        if stderr.contains("not found") {
+            return Ok(None);
+        }
+        return Err(format!(
+            "pacman -Q {name} saiu com {}: {}",
+            output.status,
+            stderr.trim()
+        ));
+    }
+    let stdout =
+        std::str::from_utf8(&output.stdout).map_err(|_| "saída pacman -Q não UTF-8".to_string())?;
+    let line = stdout
+        .lines()
+        .next()
+        .ok_or_else(|| "pacman -Q sem saída".to_string())?;
+    let parts: Vec<_> = line.split_ascii_whitespace().collect();
+    let [installed_name, version] = parts.as_slice() else {
+        return Err("registro pacman -Q inválido".into());
+    };
+    if installed_name != &name {
+        return Err("pacman -Q retornou pacote diferente do alvo".into());
+    }
+    Ok(Some(PacmanLocalPackage {
+        name: (*installed_name).into(),
+        version: (*version).into(),
+    }))
+}
+
+fn query_pending_upgrades(executable: &str) -> Result<Vec<String>, String> {
+    let output = run_inventory_query(executable, &["--query", "--upgrades", "--color", "never"])
+        .map_err(|error| format!("consulta pacman -Qu falhou: {error}"))?;
+    if !output.status.success() {
+        let empty_quiet_failure =
+            output.stdout.is_empty() && output.stderr.is_empty() && output.status.code() == Some(1);
+        if !empty_quiet_failure {
+            return Err(format!(
+                "pacman -Qu saiu com {}: {}",
+                output.status,
+                String::from_utf8_lossy(&output.stderr).trim()
+            ));
+        }
+    }
+    let stdout = std::str::from_utf8(&output.stdout)
+        .map_err(|_| "saída pacman -Qu não UTF-8".to_string())?;
+    Ok(stdout
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(str::to_string)
+        .collect())
+}
+
+pub fn validate_lifecycle_plan(
+    plan: &OperationPlan,
+    now: u64,
+    config: &PacmanLifecycleConfig,
+) -> Result<(), String> {
+    if !config.supported_host {
+        return Err("host não é Arch tradicional com Pacman suportado".into());
+    }
+    if plan.schema_version != unify_core::PLAN_SCHEMA_VERSION {
+        return Err("schema de plano incompatível".into());
+    }
+    if now >= plan.expires_at {
+        return Err("plano expirado; replaneje contra o estado atual".into());
+    }
+    unify_core::validate_target(&plan.target)
+        .map_err(|error| format!("alvo inseguro: {error:?}"))?;
+    if plan.target.source.provider != ProviderId::Pacman
+        || plan.target.source.scope != Scope::System
+    {
+        return Err("somente alvos pacman/system são executáveis nesta fatia".into());
+    }
+    let name = plan.target.native_id.as_str();
+    let base_update = name == PACMAN_BASE_TARGET && plan.target.locator == PACMAN_BASE_TARGET;
+    if !base_update && !valid_package_name(name) {
+        return Err("nome de pacote inseguro ou inválido".into());
+    }
+    if plan.target.locator != name {
+        return Err("localizador Pacman deve ser o nome nativo exato".into());
+    }
+    let executable = executable_string(config)?;
+    match plan.action {
+        OperationAction::Install => {
+            if base_update {
+                return Err("alvo reservado de base não é instalável".into());
+            }
+            let sync = query_package_info_with_executable(executable, name)?;
+            if sync.name != name {
+                return Err("pacman -Si retornou pacote diferente do alvo".into());
+            }
+            if let Some(to_version) = &plan.to_version {
+                if to_version != &sync.version {
+                    return Err(format!(
+                        "plano obsoleto: índice oferece {}, plano esperava {to_version}",
+                        sync.version
+                    ));
+                }
+            }
+            if query_local_package_with_executable(executable, name)?.is_some() {
+                return Err("plano obsoleto: pacote já está instalado".into());
+            }
+        }
+        OperationAction::Remove => {
+            if base_update {
+                return Err("a base do sistema não é removível".into());
+            }
+            let local = query_local_package_with_executable(executable, name)?
+                .ok_or_else(|| "plano obsoleto: pacote não está instalado".to_string())?;
+            let planned = plan
+                .from_version
+                .as_ref()
+                .or(plan.target.version.as_ref())
+                .ok_or_else(|| "remoção exige versão instalada conhecida".to_string())?;
+            if planned != &local.version {
+                return Err(format!(
+                    "plano obsoleto: instalado é {}, plano esperava {planned}",
+                    local.version
+                ));
+            }
+        }
+        OperationAction::Update => {
+            if !plan
+                .effects
+                .iter()
+                .any(|effect| effect.kind == "pacman_full_system_upgrade")
+            {
+                return Err(
+                    "atualização Pacman exige efeito explícito pacman_full_system_upgrade".into(),
+                );
+            }
+            if base_update {
+            } else {
+                let local = query_local_package_with_executable(executable, name)?
+                    .ok_or_else(|| "plano obsoleto: pacote não está instalado".to_string())?;
+                let planned = plan
+                    .from_version
+                    .as_ref()
+                    .or(plan.target.version.as_ref())
+                    .ok_or_else(|| "atualização exige versão instalada conhecida".to_string())?;
+                if planned != &local.version {
+                    return Err(format!(
+                        "plano obsoleto: instalado é {}, plano esperava {planned}",
+                        local.version
+                    ));
+                }
+                if let Some(to_version) = &plan.to_version {
+                    let sync = query_package_info_with_executable(executable, name)?;
+                    if to_version != &sync.version {
+                        return Err(format!(
+                            "plano obsoleto: índice oferece {}, plano esperava {to_version}",
+                            sync.version
+                        ));
+                    }
+                }
+                if !plan.effects.iter().any(|effect| {
+                    effect.kind == "pacman_full_system_upgrade"
+                        || effect.kind == "pacman_system_consistency"
+                }) {
+                    return Err(
+                        "atualização Pacman deve revelar o alcance da consistência da base".into(),
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn lifecycle_transaction_args(plan: &OperationPlan) -> Result<Vec<String>, String> {
+    let name = plan.target.native_id.as_str();
+    let args: Vec<&str> = match plan.action {
+        OperationAction::Install => vec![
+            "--sync",
+            "--noconfirm",
+            "--needed",
+            "--noprogressbar",
+            "--color",
+            "never",
+            name,
+        ],
+        OperationAction::Update => vec![
+            "--sync",
+            "--refresh",
+            "--sysupgrade",
+            "--noconfirm",
+            "--noprogressbar",
+            "--color",
+            "never",
+        ],
+        OperationAction::Remove => vec![
+            "--remove",
+            "--noconfirm",
+            "--noprogressbar",
+            "--color",
+            "never",
+            name,
+        ],
+    };
+    Ok(args.into_iter().map(str::to_string).collect())
+}
+
+pub fn execute_lifecycle_transaction(
+    plan: &OperationPlan,
+    operation_id: &str,
+    config: &PacmanLifecycleConfig,
+    on_provider_started: impl FnOnce(),
+) -> Result<TransactionOutput, String> {
+    if operation_id.len() > 128
+        || !operation_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-')
+    {
+        return Err("operation_id inválido para log de transação".into());
+    }
+    let executable = executable_string(config)?;
+    let args = lifecycle_transaction_args(plan)?;
+    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    let log_path = config
+        .transaction_log_dir
+        .join(format!("{operation_id}.pacman.log"));
+    run_native_transaction(executable, &refs, &log_path, on_provider_started)
+        .map_err(|error| format!("falha ao executar transação Pacman: {error}"))
+}
+
+pub fn verify_lifecycle_state(
+    plan: &OperationPlan,
+    config: &PacmanLifecycleConfig,
+) -> PacmanStateVerification {
+    let result = verify_lifecycle_state_result(plan, config);
+    match result {
+        Ok(value) => value,
+        Err(error) => PacmanStateVerification::Inconclusive(error),
+    }
+}
+
+fn verify_lifecycle_state_result(
+    plan: &OperationPlan,
+    config: &PacmanLifecycleConfig,
+) -> Result<PacmanStateVerification, String> {
+    let executable = executable_string(config)?;
+    let name = plan.target.native_id.as_str();
+    match plan.action {
+        OperationAction::Install => {
+            let local = query_local_package_with_executable(executable, name)?;
+            match (local, &plan.to_version) {
+                (None, _) => Ok(PacmanStateVerification::Unchanged),
+                (Some(local), Some(expected)) if &local.version != expected => {
+                    Ok(PacmanStateVerification::UnexpectedState(format!(
+                        "instalado {}, esperado {expected}",
+                        local.version
+                    )))
+                }
+                (Some(_), _) => Ok(PacmanStateVerification::DesiredState),
+            }
+        }
+        OperationAction::Remove => {
+            let local = query_local_package_with_executable(executable, name)?;
+            match local {
+                None => Ok(PacmanStateVerification::DesiredState),
+                Some(local) => {
+                    let planned = plan.from_version.as_ref().or(plan.target.version.as_ref());
+                    if planned == Some(&local.version) {
+                        Ok(PacmanStateVerification::Unchanged)
+                    } else {
+                        Ok(PacmanStateVerification::UnexpectedState(format!(
+                            "pacote permanece instalado como {}",
+                            local.version
+                        )))
+                    }
+                }
+            }
+        }
+        OperationAction::Update if name == PACMAN_BASE_TARGET => {
+            let pending = query_pending_upgrades(executable)?;
+            if pending.is_empty() {
+                Ok(PacmanStateVerification::DesiredState)
+            } else {
+                Ok(PacmanStateVerification::UnexpectedState(format!(
+                    "{} atualizações ainda pendentes",
+                    pending.len()
+                )))
+            }
+        }
+        OperationAction::Update => {
+            let local = query_local_package_with_executable(executable, name)?
+                .ok_or_else(|| "pacote ausente após atualização".to_string())?;
+            let from = plan.from_version.as_ref().or(plan.target.version.as_ref());
+            if Some(&local.version) != from {
+                if let Some(expected) = &plan.to_version {
+                    if &local.version != expected {
+                        return Ok(PacmanStateVerification::UnexpectedState(format!(
+                            "instalado {}, esperado {expected}",
+                            local.version
+                        )));
+                    }
+                }
+                Ok(PacmanStateVerification::DesiredState)
+            } else {
+                Ok(PacmanStateVerification::Unchanged)
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod lifecycle_tests {
+    use super::*;
+    use unify_core::{OperationAction, PlanConfidence, PlanInput};
+
+    fn plan(action: OperationAction, name: &str) -> OperationPlan {
+        let mut target = Installation::new(ProviderId::Pacman, Scope::System, name, name);
+        target.version = Some("1.0-1".into());
+        build_plan(PlanInput {
+            action,
+            target,
+            created_at: 10,
+            valid_for_secs: 60,
+            to_version: Some("1.1-1".into()),
+            effects: vec![PlannedEffect {
+                kind: "pacman_system_consistency".into(),
+                description: "base completa".into(),
+                reversible: false,
+            }],
+            preconditions: vec![],
+            confidence: PlanConfidence::ProviderReported,
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn install_and_remove_commands_target_exact_package() {
+        assert_eq!(
+            lifecycle_transaction_args(&plan(OperationAction::Install, "pkg")).unwrap(),
+            [
+                "--sync",
+                "--noconfirm",
+                "--needed",
+                "--noprogressbar",
+                "--color",
+                "never",
+                "pkg"
+            ]
+        );
+        assert_eq!(
+            lifecycle_transaction_args(&plan(OperationAction::Remove, "pkg")).unwrap(),
+            [
+                "--remove",
+                "--noconfirm",
+                "--noprogressbar",
+                "--color",
+                "never",
+                "pkg"
+            ]
+        );
+    }
+
+    #[test]
+    fn update_command_is_always_full_sysupgrade() {
+        assert_eq!(
+            lifecycle_transaction_args(&plan(OperationAction::Update, "pkg")).unwrap(),
+            [
+                "--sync",
+                "--refresh",
+                "--sysupgrade",
+                "--noconfirm",
+                "--noprogressbar",
+                "--color",
+                "never"
+            ]
+        );
+    }
+
+    #[test]
+    fn package_names_reject_shell_or_path_syntax() {
+        for name in ["", "../x", "pkg;rm", "pkg name", "-bad", "pkg/*/x"] {
+            assert!(!valid_package_name(name), "{name}");
+        }
+        assert!(valid_package_name("linux-api-headers"));
+        assert!(valid_package_name("python3.13+test_x"));
+    }
 }

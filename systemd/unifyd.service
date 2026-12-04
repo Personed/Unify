@@ -9,19 +9,24 @@ Type=simple
 ExecStart=/usr/bin/unifyd
 Restart=on-failure
 RestartSec=2s
-User=root
+# Somente o processo principal é encerrado pelo systemd; uma transação
+# Pacman já iniciada continua sob autoridade do Pacman e é reconciliada.
+KillMode=process
 StateDirectory=unify
 StateDirectoryMode=0750
 LogsDirectory=unify
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
-ProtectSystem=strict
+# O serviço executa o gerenciador nativo, que precisa escrever o sistema e
+# preservar bits setuid legítimos dos pacotes. Essas duas fronteiras ficam
+# deliberadamente abertas; as demais permanecem restritas.
+ProtectSystem=false
 ProtectHome=true
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
-RestrictSUIDSGID=true
+RestrictSUIDSGID=false
 LockPersonality=true
 MemoryDenyWriteExecute=true
 RestrictRealtime=true

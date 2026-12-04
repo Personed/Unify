@@ -1,0 +1,16 @@
+:: Synchronizing package databases...
+ unify-e2e downloading...
+:: Starting full system upgrade...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) unify-e2e-test-1.0-3
+
+Total Download Size:   2.00 MiB
+Total Installed Size:  2.00 MiB
+Net Upgrade Size:      2.00 MiB
+
+:: Proceed with installation? [Y/n] error: Partition /var/cache/pacman/pkg too full: 526 blocks needed, 256 blocks free
+error: failed to commit transaction (not enough free disk space)
+
+Errors occurred, no packages were upgraded.

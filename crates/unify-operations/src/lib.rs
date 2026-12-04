@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 const MIGRATION: &str = include_str!("../migrations/0001_operation_journal.sql");
+const MIGRATION_V2: &str = include_str!("../migrations/0002_operation_plan_payload.sql");
 const ACTIVE: &[&str] = &[
     "queued",
     "dispatching",
@@ -88,6 +89,7 @@ pub struct EnqueueRequest {
     pub action: String,
     pub target_key: String,
     pub resource_key: String,
+    pub plan_json: Option<String>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq)]
@@ -104,6 +106,7 @@ pub struct OperationRecord {
     pub phase: OperationPhase,
     pub cancel_requested: bool,
     pub outcome_detail: Option<String>,
+    pub plan_json: Option<String>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq)]
@@ -154,9 +157,24 @@ impl OperationJournal {
         conn.pragma_update(None, "foreign_keys", true)?;
         conn.pragma_update(None, "journal_mode", "WAL")?;
         let version: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
-        if version == 0 {
+        let table_exists: bool = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='operation_journal')",
+            [],
+            |row| row.get(0),
+        )?;
+        if version == 0 && !table_exists {
             conn.execute_batch(MIGRATION)?;
-            conn.pragma_update(None, "user_version", 1)?;
+        }
+        let has_plan_json = table_exists
+            && conn
+                .prepare("PRAGMA table_info(operation_journal)")?
+                .query_map([], |row| row.get::<_, String>(1))?
+                .any(|column| column.is_ok_and(|name| name == "plan_json"));
+        if version < 2 && !has_plan_json {
+            conn.execute_batch(MIGRATION_V2)?;
+        }
+        if version < 2 {
+            conn.pragma_update(None, "user_version", 2)?;
         }
         Ok(Self { conn })
     }
@@ -166,7 +184,20 @@ impl OperationJournal {
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         if let Some(existing) = find_by_idempotency(&tx, &request.idempotency_key)? {
-            return Ok(EnqueueOutcome::AlreadyQueued(existing.operation_id));
+            let same_operation = existing.plan_id == request.plan_id
+                && existing.provider == request.provider
+                && existing.scope == request.scope
+                && existing.action == request.action
+                && existing.target_key == request.target_key
+                && existing.resource_key == request.resource_key
+                && existing.plan_json == request.plan_json;
+            if same_operation {
+                return Ok(EnqueueOutcome::AlreadyQueued(existing.operation_id));
+            }
+            return Ok(EnqueueOutcome::Conflict {
+                operation_id: existing.operation_id,
+                reason: "idempotency_key_reuse".into(),
+            });
         }
         if let Some((id, target)) =
             active_conflict(&tx, &request.target_key, &request.resource_key)?
@@ -179,8 +210,8 @@ impl OperationJournal {
         }
         let operation_id = operation_id(&request.idempotency_key);
         tx.execute(
-            "INSERT INTO operation_journal (operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,created_at,updated_at)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,'queued','queued',?9,?9)",
+            "INSERT INTO operation_journal (operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,created_at,updated_at,plan_json)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,'queued','queued',?9,?9,?10)",
             params![
                 operation_id,
                 request.idempotency_key,
@@ -190,7 +221,8 @@ impl OperationJournal {
                 request.action,
                 request.target_key,
                 request.resource_key,
-                now
+                now,
+                request.plan_json,
             ],
         )?;
         tx.commit()?;
@@ -200,7 +232,7 @@ impl OperationJournal {
     pub fn get(&self, operation_id: &str) -> Result<Option<OperationRecord>> {
         self.conn
             .query_row(
-                "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail FROM operation_journal WHERE operation_id=?1",
+                "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal WHERE operation_id=?1",
                 [operation_id],
                 record,
             )
@@ -259,8 +291,13 @@ impl OperationJournal {
         Ok(self.conn.changes() == 1)
     }
 
+    pub fn mark_partial_failure(&mut self, id: &str, detail: &str, now: u64) -> Result<bool> {
+        self.conn.execute("UPDATE operation_journal SET status='partial_failure',phase='verifying',outcome_detail=?2,updated_at=?3 WHERE operation_id=?1 AND status IN ('provider_started','success_reported','unknown','partial_failure')", params![id, detail, now])?;
+        Ok(self.conn.changes() == 1)
+    }
+
     pub fn mark_failed(&mut self, id: &str, detail: &str, now: u64) -> Result<bool> {
-        self.conn.execute("UPDATE operation_journal SET status='failed',phase='completed',outcome_detail=?2,updated_at=?3 WHERE operation_id=?1 AND status IN ('queued','dispatching','provider_started')", params![id, detail, now])?;
+        self.conn.execute("UPDATE operation_journal SET status='failed',phase='completed',outcome_detail=?2,updated_at=?3 WHERE operation_id=?1 AND status IN ('queued','dispatching','provider_started','success_reported','unknown','partial_failure')", params![id, detail, now])?;
         Ok(self.conn.changes() == 1)
     }
 
@@ -283,6 +320,26 @@ impl OperationJournal {
         };
         self.conn.execute("UPDATE operation_journal SET status=?2,phase=CASE WHEN ?2='success_confirmed' THEN 'completed' ELSE 'verifying' END,outcome_detail=?3,updated_at=?4 WHERE operation_id=?1 AND status IN ('success_reported','unknown','partial_failure')", params![id,status,detail,now])?;
         Ok(self.conn.changes() == 1)
+    }
+
+    pub fn next_queued(&self) -> Result<Option<OperationRecord>> {
+        self.conn
+            .query_row(
+                "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal WHERE status='queued' ORDER BY created_at, operation_id LIMIT 1",
+                [],
+                record,
+            )
+            .optional()
+            .map_err(Into::into)
+    }
+
+    pub fn operations_pending_verification(&self) -> Result<Vec<OperationRecord>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal WHERE status IN ('success_reported','unknown','partial_failure') ORDER BY updated_at, operation_id",
+        )?;
+        let rows = stmt.query_map([], record)?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(Into::into)
     }
 
     pub fn recover_interrupted(&mut self, now: u64) -> Result<usize> {
@@ -360,11 +417,12 @@ fn record(row: &rusqlite::Row<'_>) -> rusqlite::Result<OperationRecord> {
         phase: OperationPhase::parse(&phase),
         cancel_requested: row.get::<_, i64>(10)? != 0,
         outcome_detail: row.get(11)?,
+        plan_json: row.get(12)?,
     })
 }
 
 fn find_by_idempotency(conn: &Transaction<'_>, key: &str) -> Result<Option<OperationRecord>> {
-    conn.query_row("SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail FROM operation_journal WHERE idempotency_key=?1", [key], record).optional().map_err(Into::into)
+    conn.query_row("SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal WHERE idempotency_key=?1", [key], record).optional().map_err(Into::into)
 }
 
 fn active_conflict(

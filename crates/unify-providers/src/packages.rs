@@ -58,7 +58,18 @@ pub fn native_capabilities_for_compatibility(
     provider: ProviderId,
     compatibility: crate::NativeWriteCompatibility,
 ) -> Capabilities {
-    let capabilities = Capabilities::READ_ONLY;
+    let mut capabilities = Capabilities::READ_ONLY;
+    if provider == ProviderId::Pacman
+        && compatibility == crate::NativeWriteCompatibility::Traditional
+    {
+        capabilities.install = unify_core::Operation::RequiresAuthorization;
+        capabilities.update = unify_core::Operation::RequiresAuthorization;
+        capabilities.remove = unify_core::Operation::RequiresAuthorization;
+        capabilities.update_semantics = unify_core::UpdateSemantics::Transactional;
+        return capabilities.with_write_operations_note(
+            "transações pertencem ao Pacman; não há rollback automático nem atomicidade com outros providers",
+        );
+    }
     if !matches!(provider, ProviderId::Dnf | ProviderId::Zypper) {
         return capabilities;
     }

@@ -336,6 +336,28 @@ fn native_query_declares_each_unsupported_lifecycle_operation_explicitly() {
 }
 
 #[test]
+fn pacman_lifecycle_capabilities_require_authorization_without_rollback_promise() {
+    use unify_core::{Operation, UpdateSemantics};
+    let capabilities = unify_providers::native_capabilities_for_compatibility(
+        ProviderId::Pacman,
+        unify_providers::NativeWriteCompatibility::Traditional,
+    );
+    assert_eq!(capabilities.install, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.update, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.remove, Operation::RequiresAuthorization);
+    assert_eq!(
+        capabilities.update_semantics,
+        UpdateSemantics::Transactional
+    );
+    assert_eq!(capabilities.rollback, Operation::Unsupported);
+    assert!(capabilities
+        .write_operations_note
+        .as_deref()
+        .unwrap()
+        .contains("não há rollback"));
+}
+
+#[test]
 fn desktop_entries_discover_safe_local_installs_without_resolving_exec_fields() {
     let root = tempfile::tempdir().unwrap();
     let fixtures =

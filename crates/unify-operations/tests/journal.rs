@@ -10,6 +10,7 @@ fn request(key: &str, target: &str, resource: &str) -> EnqueueRequest {
         action: "update".into(),
         target_key: target.into(),
         resource_key: resource.into(),
+        plan_json: None,
     }
 }
 
@@ -217,4 +218,29 @@ fn cancellation_depends_on_phase_and_never_kills_a_provider_transaction() {
     let record = journal.get(&id2).unwrap().unwrap();
     assert!(record.cancel_requested);
     assert_eq!(record.status, OperationStatus::ProviderStarted);
+}
+
+#[test]
+fn existing_v1_journal_migrates_and_preserves_operations_without_plan_payload() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("journal.sqlite3");
+    {
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        conn.execute_batch(include_str!("../migrations/0001_operation_journal.sql"))
+            .unwrap();
+        conn.execute(
+            "INSERT INTO operation_journal (operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,created_at,updated_at) VALUES ('op-legacy','legacy','plan','pacman','system','install','target','resource','queued','queued',0,NULL,1,1)",
+            [],
+        )
+        .unwrap();
+    }
+    let journal = OperationJournal::open(&path).unwrap();
+    let record = journal.get("op-legacy").unwrap().unwrap();
+    assert_eq!(record.idempotency_key, "legacy");
+    assert_eq!(record.plan_json, None);
+    let conn = rusqlite::Connection::open(&path).unwrap();
+    let version: i64 = conn
+        .pragma_query_value(None, "user_version", |row| row.get(0))
+        .unwrap();
+    assert_eq!(version, 2);
 }

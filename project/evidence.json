@@ -506,6 +506,37 @@
         "https://github.com/Personed/Unify/actions/runs/47345828234",
         "https://github.com/Personed/Unify/actions/runs/47345828165"
       ]
+    },
+    "UNI-020": {
+      "status": "passed",
+      "commit": "ce492a6210d89a229d34a233cf492956c06df291",
+      "environment": "VM QEMU/KVM descartável com imagem oficial Arch-Linux-x86_64-cloudimg.qcow2 SHA-256 5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361; Pacman, D-Bus, Polkit e systemd reais; repositório local de fixture com SigLevel=Never somente dentro da VM. Implementação/testes locais em Ubuntu 22.04.5 LTS e GitHub Actions em Ubuntu, Debian, Fedora, Arch e openSUSE.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "cargo test -p unify-ipc --test pacman_executor",
+        "cargo test -p unify-operations",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "git diff --check",
+        "VM Arch: pacman_contract_client plan-json/submit/wait para install, update, remove e update-system via SubmitPlannedOperation",
+        "VM Arch: comparação com pacman -Q, conteúdo instalado e journal SQLite",
+        "VM Arch: lock externo, cancelamento antes do provider, plano obsoleto, authorization_denied, rede, disco cheio, conflito de arquivo e kill -9 durante transação",
+        "GitHub Actions backend nas cinco distribuições e workflow de projeto"
+      ],
+      "summary": "Implementado lifecycle Pacman em Arch tradicional. SubmitPlannedOperation persiste plano completo no journal v2 e Polkit autoriza install/update/remove/cancel com fingerprint de efeitos. O executor revalida estado nativo, observa lock sem removê-lo, executa pacman sem timeout/kill mutável, registra log por operação e confirma somente por nova consulta. Instalação 1.0-1, atualização para 1.0-2 em transação completa pacman -Syu, remoção e update da base foram confirmados na VM. Lock externo manteve operação queued e depois continuou; cancelamento antes do provider encerrou sem mutação; plano obsoleto e autorização negada não executaram; rede, disco cheio e conflito foram classificados antes da mutação; arquivo preexistente e dados pessoais foram preservados. kill -9 do serviço durante transação de 200 MiB não matou o Pacman filho; após restart a reconciliação confirmou 1.0-4 por consulta nativa. Artefatos versionados em project/evidence/uni020/. Limites: uma VM Arch x86_64 tradicional, repositório fixture sem assinatura, falha parcial pós-mutação coberta por harness/fake provider, sem AUR/rollback/CLI pública e sem qualificação de derivados ou Link-OS.",
+      "validatedAt": "2026-12-04T15:24:21Z",
+      "reviewer": "Devin — revisão da implementação, contratos, testes unitários/IPC/harness, E2E em VM Arch real e CI",
+      "reviewedAt": "2026-12-04T15:24:21Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/ce492a6210d89a229d34a233cf492956c06df291",
+        "https://github.com/Personed/Unify/pull/66",
+        "https://github.com/Personed/Unify/actions/runs/47362479470",
+        "https://github.com/Personed/Unify/actions/runs/47362479563"
+      ]
     }
   },
   "gateEvidence": {

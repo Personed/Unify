@@ -4,7 +4,7 @@ UNI-016 introduz a fronteira de autorização do serviço de sistema. Scanner, C
 
 ## Modelo implementado
 
-- Ações Polkit: `dev.unify.operation.install`, `dev.unify.operation.update` e `dev.unify.operation.remove`. A política candidata em `polkit/dev.unify.policy` exige `auth_admin` sem retenção por padrão.
+- Ações Polkit: `dev.unify.operation.install`, `dev.unify.operation.update`, `dev.unify.operation.remove` e `dev.unify.operation.cancel`. A política candidata em `polkit/dev.unify.policy` exige `auth_admin` sem retenção por padrão.
 - O serviço de sistema é criado com `serve_system(Manager::new(...).with_polkit_authorization())`. Ele aceita somente escopo `system`; o modo de sessão continua apenas enfileirando no journal e não comprova execução privilegiada.
 - A identidade inicial é o nome único D-Bus (`:1.x`) observado no cabeçalho. O serviço resolve esse nome com `GetConnectionUnixProcessID` e lê `/proc/<pid>/stat` para formar um sujeito `unix-process` com `pid` e `start-time`. UID, usuário ou autorização declarados pelo cliente não existem no contrato; campos desconhecidos, inclusive um hipotético `target_uid`, são rejeitados.
 - Antes de enfileirar, o serviço calcula no lado confiável um SHA-256 sobre `plan_id`, provider, escopo, ação, `target_key` e `resource_key`. Esse fingerprint, o plano e o alvo são passados como detalhes a `CheckAuthorization`. Não há token/cache de aprovação no Unify: cada submissão exige uma nova verificação; alterar plano, alvo ou efeitos altera o fingerprint e não reutiliza a verificação anterior.
@@ -14,7 +14,7 @@ UNI-016 introduz a fronteira de autorização do serviço de sistema. Scanner, C
 
 Polkit rejeita chamadores não confiáveis que passam detalhes em `CheckAuthorization`; por isso o serviço autorizador precisa ser uid 0 ou dono declarado da ação. A configuração D-Bus candidata `dbus/dev.unify.Manager1.conf` permite que somente root possua `dev.unify.Manager1` e que usuários enviem chamadas ao serviço. O serviço não executa shell, flags livres, caminhos arbitrários nem comandos descobertos em metadados.
 
-A verificação ocorre antes do enqueue nesta fatia. Quando o executor de lifecycle for implementado, a pré-condição de estado/capacidade precisará ser revalidada no momento da transação nativa. Esta entrega não habilita lifecycle, não implementa systemd e não qualifica o fluxo completo de instalação/atualização/remoção.
+A verificação ocorre antes do enqueue e o executor Pacman revalida estado/capacidade no momento do despacho. Autorização não substitui replanejamento: alteração de estado ou efeitos invalida o plano. Esta entrega habilita somente lifecycle Pacman validado; demais providers e a GUI pública continuam fora do escopo.
 
 ## Reprodução descartável
 

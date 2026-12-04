@@ -3,8 +3,10 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
-use unify_operations::{EnqueueOutcome, EnqueueRequest, OperationJournal};
+use unify_core::{validate_confirmation, OperationAction};
+use unify_operations::{CancelCapability, EnqueueOutcome, EnqueueRequest, OperationJournal};
 use zbus::{fdo, interface};
+pub mod executor;
 pub mod polkit;
 use polkit::{
     check_unix_process_authorization_with_cancellation, unix_process_identity,
@@ -30,11 +32,28 @@ pub struct SubmitOperationRequest {
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SubmitPlannedOperationRequest {
+    pub schema_version: u16,
+    pub idempotency_key: String,
+    pub plan: unify_core::OperationPlan,
+    pub confirmation: unify_core::PlanConfirmation,
+    pub resource_key: String,
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
 pub struct SubmitOperationReply {
     pub schema_version: u16,
     pub operation_id: String,
     pub duplicate: bool,
     pub caller: String,
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+pub struct CancelOperationReply {
+    pub schema_version: u16,
+    pub operation_id: String,
+    pub outcome: String,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -69,6 +88,54 @@ pub fn validate_submit_json(input: &str) -> Result<SubmitOperationRequest> {
             "campo IPC inseguro"
         );
     }
+    Ok(request)
+}
+
+fn safe_ipc_text(value: &str) -> bool {
+    !value.is_empty() && value.len() <= 256 && !value.chars().any(char::is_control)
+}
+
+fn action_name(action: OperationAction) -> &'static str {
+    match action {
+        OperationAction::Install => "install",
+        OperationAction::Update => "update",
+        OperationAction::Remove => "remove",
+    }
+}
+
+pub fn validate_planned_submit_json(input: &str) -> Result<SubmitPlannedOperationRequest> {
+    ensure!(input.len() <= MAX_MESSAGE_BYTES, "mensagem excede 64 KiB");
+    let request: SubmitPlannedOperationRequest =
+        serde_json::from_str(input).context("JSON de submissão planejada inválido")?;
+    ensure!(
+        request.schema_version == IPC_SCHEMA_VERSION,
+        "versão IPC incompatível"
+    );
+    ensure!(
+        request.plan.schema_version == unify_core::PLAN_SCHEMA_VERSION,
+        "versão de plano incompatível"
+    );
+    for value in [
+        &request.idempotency_key,
+        &request.plan.id,
+        &request.plan.state_fingerprint,
+        &request.plan.effects_fingerprint,
+        &request.confirmation.plan_id,
+        &request.confirmation.effects_fingerprint,
+        &request.resource_key,
+    ] {
+        ensure!(safe_ipc_text(value), "campo IPC inseguro");
+    }
+    unify_core::validate_target(&request.plan.target)
+        .map_err(|error| anyhow::anyhow!("alvo do plano inseguro: {error:?}"))?;
+    validate_confirmation(&request.plan, &request.confirmation)
+        .map_err(|error| anyhow::anyhow!("confirmação não corresponde ao plano: {error:?}"))?;
+    let now = unix_now();
+    ensure!(now < request.plan.expires_at, "plano expirado");
+    ensure!(
+        request.plan.created_at <= now + 300,
+        "plano com data futura inaceitável"
+    );
     Ok(request)
 }
 
@@ -131,6 +198,14 @@ pub fn submit_effects_fingerprint(request: &SubmitOperationRequest) -> String {
     format!("{:x}", Sha256::digest(canonical.as_bytes()))
 }
 
+struct AuthorizationBinding<'a> {
+    scope: &'a str,
+    operation_action: &'a str,
+    plan_id: &'a str,
+    target_key: &'a str,
+    effects_fingerprint: &'a str,
+}
+
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum AuthorizationMode {
     Disabled,
@@ -164,6 +239,66 @@ impl Manager {
             self.cancellation_counter.fetch_add(1, Ordering::SeqCst)
         )
     }
+
+    async fn authorize_submission(
+        &self,
+        connection: &zbus::Connection,
+        caller: &str,
+        binding: AuthorizationBinding<'_>,
+    ) -> fdo::Result<()> {
+        if self.authorization_mode != AuthorizationMode::Polkit {
+            return Ok(());
+        }
+        if binding.scope != "system" {
+            return Err(fdo::Error::InvalidArgs(
+                "o serviço de sistema só aceita escopo system".into(),
+            ));
+        }
+        if !caller.starts_with(':') {
+            return Err(fdo::Error::AccessDenied(
+                "identidade nativa do barramento indisponível".into(),
+            ));
+        }
+        let authorization = AuthorizationRequest {
+            caller_bus_name: caller.to_string(),
+            operation_action: binding.operation_action.to_string(),
+            plan_id: binding.plan_id.to_string(),
+            target_key: binding.target_key.to_string(),
+            effects_fingerprint: binding.effects_fingerprint.to_string(),
+        };
+        let (pid, start_time) = unix_process_identity(connection, caller)
+            .await
+            .map_err(|e| fdo::Error::AccessDenied(format!("identidade nativa inválida: {e}")))?;
+        let cancellation_id = self.next_cancellation_id();
+        let outcome = check_unix_process_authorization_with_cancellation(
+            connection,
+            pid,
+            start_time,
+            &authorization,
+            true,
+            &cancellation_id,
+        )
+        .await
+        .map_err(|e| fdo::Error::Failed(format!("falha ao consultar Polkit: {e}")))?;
+        match outcome {
+            AuthorizationOutcome::Authorized => Ok(()),
+            AuthorizationOutcome::Denied => {
+                Err(fdo::Error::AccessDenied("authorization_denied".into()))
+            }
+            AuthorizationOutcome::ChallengeRequired => Err(fdo::Error::AccessDenied(
+                "authorization_challenge_required".into(),
+            )),
+            AuthorizationOutcome::Cancelled => {
+                Err(fdo::Error::AccessDenied("authorization_cancelled".into()))
+            }
+            AuthorizationOutcome::AgentUnavailable => {
+                Err(fdo::Error::Failed("authorization_agent_unavailable".into()))
+            }
+            AuthorizationOutcome::Failed(reason) => {
+                Err(fdo::Error::Failed(format!("authorization_failed:{reason}")))
+            }
+        }
+    }
 }
 
 #[interface(name = "dev.unify.Manager1")]
@@ -189,62 +324,18 @@ impl Manager {
             .unwrap_or_else(|| "unknown".into());
         let request = validate_submit_json(&request_json)
             .map_err(|e| fdo::Error::InvalidArgs(e.to_string()))?;
-        if self.authorization_mode == AuthorizationMode::Polkit {
-            if request.scope != "system" {
-                return Err(fdo::Error::InvalidArgs(
-                    "o serviço de sistema só aceita escopo system".into(),
-                ));
-            }
-            if !caller.starts_with(':') {
-                return Err(fdo::Error::AccessDenied(
-                    "identidade nativa do barramento indisponível".into(),
-                ));
-            }
-            let authorization = AuthorizationRequest {
-                caller_bus_name: caller.clone(),
-                operation_action: request.action.clone(),
-                plan_id: request.plan_id.clone(),
-                target_key: request.target_key.clone(),
-                effects_fingerprint: submit_effects_fingerprint(&request),
-            };
-            let (pid, start_time) =
-                unix_process_identity(connection, &caller)
-                    .await
-                    .map_err(|e| {
-                        fdo::Error::AccessDenied(format!("identidade nativa inválida: {e}"))
-                    })?;
-            let cancellation_id = self.next_cancellation_id();
-            let outcome = check_unix_process_authorization_with_cancellation(
-                connection,
-                pid,
-                start_time,
-                &authorization,
-                true,
-                &cancellation_id,
-            )
-            .await
-            .map_err(|e| fdo::Error::Failed(format!("falha ao consultar Polkit: {e}")))?;
-            match outcome {
-                AuthorizationOutcome::Authorized => {}
-                AuthorizationOutcome::Denied => {
-                    return Err(fdo::Error::AccessDenied("authorization_denied".into()))
-                }
-                AuthorizationOutcome::ChallengeRequired => {
-                    return Err(fdo::Error::AccessDenied(
-                        "authorization_challenge_required".into(),
-                    ))
-                }
-                AuthorizationOutcome::Cancelled => {
-                    return Err(fdo::Error::AccessDenied("authorization_cancelled".into()))
-                }
-                AuthorizationOutcome::AgentUnavailable => {
-                    return Err(fdo::Error::Failed("authorization_agent_unavailable".into()))
-                }
-                AuthorizationOutcome::Failed(reason) => {
-                    return Err(fdo::Error::Failed(format!("authorization_failed:{reason}")))
-                }
-            }
-        }
+        self.authorize_submission(
+            connection,
+            &caller,
+            AuthorizationBinding {
+                scope: &request.scope,
+                operation_action: &request.action,
+                plan_id: &request.plan_id,
+                target_key: &request.target_key,
+                effects_fingerprint: &submit_effects_fingerprint(&request),
+            },
+        )
+        .await?;
         let mut journal = OperationJournal::open(&self.journal_path)
             .map_err(|e| fdo::Error::Failed(e.to_string()))?;
         let enqueue = EnqueueRequest {
@@ -255,6 +346,7 @@ impl Manager {
             action: request.action,
             target_key: request.target_key,
             resource_key: request.resource_key,
+            plan_json: None,
         };
         let outcome = journal
             .enqueue(&enqueue, unix_now())
@@ -276,6 +368,127 @@ impl Manager {
             operation_id,
             duplicate,
             caller,
+        })
+        .map_err(|e| fdo::Error::Failed(e.to_string()))
+    }
+
+    async fn submit_planned_operation(
+        &self,
+        request_json: String,
+        #[zbus(header)] header: zbus::message::Header<'_>,
+        #[zbus(connection)] connection: &zbus::Connection,
+    ) -> fdo::Result<String> {
+        let caller = header
+            .sender()
+            .map(|v| v.as_str().to_string())
+            .unwrap_or_else(|| "unknown".into());
+        let request = validate_planned_submit_json(&request_json)
+            .map_err(|e| fdo::Error::InvalidArgs(e.to_string()))?;
+        let provider = request.plan.target.source.provider.as_str().to_string();
+        let scope = request.plan.target.source.scope.as_str().to_string();
+        let action = action_name(request.plan.action).to_string();
+        let target_key = request.plan.target.key();
+        self.authorize_submission(
+            connection,
+            &caller,
+            AuthorizationBinding {
+                scope: &scope,
+                operation_action: &action,
+                plan_id: &request.plan.id,
+                target_key: &target_key,
+                effects_fingerprint: &request.plan.effects_fingerprint,
+            },
+        )
+        .await?;
+        let plan_json =
+            serde_json::to_string(&request.plan).map_err(|e| fdo::Error::Failed(e.to_string()))?;
+        let mut journal = OperationJournal::open(&self.journal_path)
+            .map_err(|e| fdo::Error::Failed(e.to_string()))?;
+        let enqueue = EnqueueRequest {
+            idempotency_key: request.idempotency_key,
+            plan_id: request.plan.id,
+            provider,
+            scope,
+            action,
+            target_key,
+            resource_key: request.resource_key,
+            plan_json: Some(plan_json),
+        };
+        let outcome = journal
+            .enqueue(&enqueue, unix_now())
+            .map_err(|e| fdo::Error::Failed(e.to_string()))?;
+        let (operation_id, duplicate) = match outcome {
+            EnqueueOutcome::Queued(id) => (id, false),
+            EnqueueOutcome::AlreadyQueued(id) => (id, true),
+            EnqueueOutcome::Conflict {
+                operation_id,
+                reason,
+            } => {
+                return Err(fdo::Error::Failed(format!(
+                    "conflito {reason} com {operation_id}"
+                )))
+            }
+        };
+        serde_json::to_string(&SubmitOperationReply {
+            schema_version: IPC_SCHEMA_VERSION,
+            operation_id,
+            duplicate,
+            caller,
+        })
+        .map_err(|e| fdo::Error::Failed(e.to_string()))
+    }
+
+    async fn cancel_operation(
+        &self,
+        operation_id: String,
+        #[zbus(header)] header: zbus::message::Header<'_>,
+        #[zbus(connection)] connection: &zbus::Connection,
+    ) -> fdo::Result<String> {
+        ensure_id(&operation_id).map_err(|e| fdo::Error::InvalidArgs(e.to_string()))?;
+        let caller = header
+            .sender()
+            .map(|v| v.as_str().to_string())
+            .unwrap_or_else(|| "unknown".into());
+        let mut journal = OperationJournal::open(&self.journal_path)
+            .map_err(|e| fdo::Error::Failed(e.to_string()))?;
+        let record = journal
+            .get(&operation_id)
+            .map_err(|e| fdo::Error::Failed(e.to_string()))?
+            .ok_or_else(|| fdo::Error::Failed("operação inexistente".into()))?;
+        let effects_fingerprint = record
+            .plan_json
+            .as_deref()
+            .and_then(|json| serde_json::from_str::<unify_core::OperationPlan>(json).ok())
+            .map(|plan| plan.effects_fingerprint)
+            .unwrap_or_else(|| "legacy-plan-not-executavel".into());
+        self.authorize_submission(
+            connection,
+            &caller,
+            AuthorizationBinding {
+                scope: &record.scope,
+                operation_action: "cancel",
+                plan_id: &record.plan_id,
+                target_key: &record.target_key,
+                effects_fingerprint: &effects_fingerprint,
+            },
+        )
+        .await?;
+        let outcome = journal
+            .cancel(
+                &operation_id,
+                CancelCapability::BeforeProviderStart,
+                unix_now(),
+            )
+            .map_err(|e| fdo::Error::Failed(e.to_string()))?;
+        let outcome = match outcome {
+            unify_operations::CancelOutcome::Cancelled => "cancelled",
+            unify_operations::CancelOutcome::Deferred => "deferred",
+            unify_operations::CancelOutcome::Rejected(reason) => reason,
+        };
+        serde_json::to_string(&CancelOperationReply {
+            schema_version: IPC_SCHEMA_VERSION,
+            operation_id,
+            outcome: outcome.into(),
         })
         .map_err(|e| fdo::Error::Failed(e.to_string()))
     }

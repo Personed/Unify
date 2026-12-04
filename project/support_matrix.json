@@ -6,7 +6,8 @@
     "fixture_only",
     "inventory_verified",
     "unverified",
-    "unsupported_model"
+    "unsupported_model",
+    "lifecycle_validated"
   ],
   "profiles": {
     "linkos": {
@@ -171,6 +172,19 @@
       "lifecycle": "unsupported_model",
       "flatpak": "unverified",
       "scope": "explicitly_not_promised"
+    },
+    {
+      "system": "archlinux",
+      "version": "base",
+      "arch": "x86_64",
+      "provider": "pacman",
+      "evidenceClass": "qemu_arch_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "unverified",
+      "scope": "linkos,foundation",
+      "operation": "pacman_install_update_remove",
+      "evidenceCommit": "ce492a6210d89a229d34a233cf492956c06df291"
     }
   ],
   "requirementTaskGateLinks": [

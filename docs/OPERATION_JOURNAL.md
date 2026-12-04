@@ -1,6 +1,6 @@
 # Journal e fila de operações
 
-UNI-014 define o substrato durável para operações futuras. Ele não executa instalação, atualização ou remoção e não contorna locks nativos.
+UNI-014 define o substrato durável de operações. UNI-020 adiciona o payload `plan_json` na versão 2 do banco e usa esse substrato para executar Pacman; o journal continua sem contornar locks nativos.
 
 ## Estados e recuperação
 
@@ -28,11 +28,15 @@ UNI-014 define o substrato durável para operações futuras. Ele não executa i
 
 | Provider/escopo esperado | Domínio de lock inicial | Recuperação exigida |
 |---|---|---|
-| Pacman sistema | `pacman/system` e lock de banco Pacman | Nova consulta Pacman antes de confirmar; sem atualização parcial suportada. |
+| Pacman sistema | `pacman/system` e lock de banco Pacman | Implementado para Arch tradicional em UNI-020: nova consulta Pacman antes de confirmar; atualização sempre em alcance completo `pacman -Syu`. |
 | APT sistema | `apt/system` e locks dpkg/apt | Nova consulta dpkg; reconciliar estado configurado/incompleto antes de repetir. |
 | DNF sistema | `dnf/system` e locks rpm/dnf | Nova consulta rpm; histórico/transação DNF quando implementado. |
 | Zypper sistema | `zypper/system` e locks rpm/zypper | Nova consulta rpm/zypper. |
 | Flatpak usuário/sistema | domínio por instalação Flatpak | Consultar remote/ref/instalação; nenhuma atomicidade entre refs. |
 | AppImage gerenciada | caminho/posse da instalação | Verificar arquivo e metadados de posse antes de repetir. |
 
-Esta tabela é um contrato de recuperação mínimo, não uma declaração de lifecycle implementado.
+A tabela é contrato mínimo de recuperação. Somente a linha Pacman tem lifecycle implementado nesta revisão; as demais permanecem indisponíveis.
+
+## Payload de plano
+
+A migração `0002_operation_plan_payload.sql` adiciona `plan_json`. Operações legacy sem payload permanecem legíveis, mas o executor Pacman as rejeita de forma explícita porque não há efeitos completos para autorizar/revalidar. A migração preserva linhas existentes e é coberta por teste de banco v1.

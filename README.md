@@ -1,6 +1,6 @@
 # Unify
 
-O Unify reúne em um inventário local as instalações de aplicativos Linux que hoje ficam espalhadas entre gerenciadores de pacotes, Flatpak e AppImages. A primeira versão é uma CLI Rust somente leitura em relação ao sistema e aos aplicativos. O único estado persistente do Unify é o inventário SQLite do usuário.
+O Unify reúne em um inventário local as instalações de aplicativos Linux que hoje ficam espalhadas entre gerenciadores de pacotes, Flatpak e AppImages. A CLI continua sem elevação e somente lê o sistema/aplicativos; seu estado persistente é o inventário SQLite do usuário. Um serviço separado valida o primeiro backend de escrita Pacman, sem CLI pública de lifecycle nesta revisão.
 
 ## Executar
 
@@ -18,7 +18,7 @@ target/debug/unify info 'ID exibido em list'
 
 Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`. A saída JSON usa um envelope versionado (`unify.cli` versão 1), erros estruturados e códigos de saída documentados em [JSON_CONTRACT.md](docs/JSON_CONTRACT.md).
 
-`unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A versão atual é somente leitura; instalação, atualização e remoção aparecem como não suportadas até que existam implementações reais.
+`unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A CLI pública permanece sem comandos de lifecycle; capabilities de escrita só aparecem quando o backend validado correspondente exige autorização. Em Arch tradicional, Pacman declara install/update/remove como `requires_authorization` após UNI-020; demais providers permanecem indisponíveis.
 
 `unify doctor` executa `PRAGMA integrity_check` no inventário e informa versão do esquema, contagens e páginas SQLite. Ele não faz reparos nem verifica instalações de aplicativos.
 
@@ -80,5 +80,4 @@ aprovados; as labels permitem filtrar prioridade, área, perfil e bloqueios.
 Há dois perfis de aceitação: **candidata de integração Link-OS** e **v1.0
 multidistribuição**. Tarefas fechadas não comprovam prontidão. Cada perfil exige
 gates aprovados com revisão, ambiente, commit e artefato identificados. O estado
-atual continua sendo um inventário somente leitura; a documentação futura não
-habilita operações, serviço ou GUI.
+atual inclui inventário e um backend Pacman validado em VM Arch; a CLI/GUI pública de lifecycle, demais providers e o perfil Link-OS ainda não estão completos.
