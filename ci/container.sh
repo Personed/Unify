@@ -36,6 +36,8 @@ useradd -m unifyci
 install -d -o unifyci -g unifyci /home/unifyci/src
 tar -C /source --exclude=.git --exclude=target -cf - . | tar -C /home/unifyci/src -xf -
 chown -R unifyci:unifyci /home/unifyci/src
+python3 /source/ci/preflight.py --distro "$distro" --network-probe --json-out /tmp/unify-preflight.json
+cat /tmp/unify-preflight.json
 runuser -u unifyci -- bash -s -- "$distro" <<'USER_TESTS'
 set -euo pipefail
 cd "$HOME/src"

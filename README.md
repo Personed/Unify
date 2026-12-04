@@ -71,6 +71,7 @@ aprovados; as labels permitem filtrar prioridade, área, perfil e bloqueios.
 
 - [Prompt padrão para o Codex](docs/CODEX_PROMPT.md)
 - [Baseline auditada](docs/BASELINE.md)
+- [Infraestrutura descartável e preflight](docs/INFRASTRUCTURE.md)
 - [Contrato JSON da CLI](docs/JSON_CONTRACT.md)
 - [Contrato de integração Link-OS](docs/LINK_OS_INTEGRATION.md)
 - [Critérios de release](docs/RELEASE_CHECKLIST.md)
