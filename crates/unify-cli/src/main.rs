@@ -369,7 +369,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                     false,
                 )
             })?;
-            watcher.observe_once().map_err(|error| {
+            let baseline = watcher.observe_once().map_err(|error| {
                 fatal_error(
                     ErrorCode::InternalError,
                     format!("observação inicial: {error:#}"),
@@ -391,6 +391,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                 appstream,
                 max_cycles,
                 limits,
+                baseline,
                 initial,
             )?;
             let errors = report
@@ -903,6 +904,7 @@ fn watch_loop(
     appstream: Vec<PathBuf>,
     max_cycles: Option<u64>,
     limits: WatchLimits,
+    baseline: unify_inventory::watch::WatchObservation,
     initial_scan: ScanReport,
 ) -> Result<WatchReport> {
     let mut report = WatchReport {
@@ -912,10 +914,10 @@ fn watch_loop(
         event_batches: 0,
         events_observed: 0,
         dropped_events: 0,
-        observations: 0,
-        max_entries_seen: 0,
-        max_path_bytes: 0,
-        limit_observations: 0,
+        observations: 1,
+        max_entries_seen: baseline.entries_seen,
+        max_path_bytes: baseline.path_bytes,
+        limit_observations: usize::from(baseline.limit_exceeded),
         reconciliations: 0,
         reconciliation_failures: 0,
         limits,
