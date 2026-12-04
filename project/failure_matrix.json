@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Matriz obrigatória de falhas para habilitar capabilities de escrita. A existência do harness não aprova provider nem gate.",
+  "scenarios": {
+    "external_lock": {
+      "fixtureInjection": "criar lock controlado em root temporário sem remover locks preexistentes",
+      "nativeEvidenceRequired": "lock nativo real permanece intacto; operação fica bloqueada ou rejeitada sem alterar estado"
+    },
+    "network_interruption": {
+      "fixtureInjection": "servidor TCP local que fecha/reseta a conexão",
+      "nativeEvidenceRequired": "falha de rede do provider vira erro tipado; resultado parcial/desconhecido não vira sucesso"
+    },
+    "disk_full": {
+      "fixtureInjection": "escrita contra /dev/full produz ENOSPC sem encher o disco hospedeiro",
+      "nativeEvidenceRequired": "ENOSPC real em disco descartável não corrompe journal nem dados do usuário"
+    },
+    "stale_plan": {
+      "fixtureInjection": "alterar estado nativo após attest_plan e rejeitar mudança de digest/expiração",
+      "nativeEvidenceRequired": "plano obsoleto/expirado é rejeitado antes da transação"
+    },
+    "authorization_denied": {
+      "fixtureInjection": "política fixture distingue authorized/denied/challenge_required",
+      "nativeEvidenceRequired": "Polkit real nega sem enqueue nem escrita; a prova de UNI-016 é pré-requisito, não substituto da matriz do provider"
+    },
+    "restart": {
+      "fixtureInjection": "kill controlado de probe e reinício sem arquivo de sucesso",
+      "nativeEvidenceRequired": "serviço/provider reiniciado recupera resultado como desconhecido/parcial até reconciliação"
+    },
+    "cancellation_phase": {
+      "fixtureInjection": "oráculo de fase/capability rejeita cancelamento durante transação sem suporte cooperativo",
+      "nativeEvidenceRequired": "cancelamento só remove fila antes do início ou usa mecanismo documentado do provider; nunca mata transação arbitrariamente"
+    }
+  },
+  "providerExecutionMatrix": {
+    "UNI-020": {
+      "provider": "pacman",
+      "environment": "Arch descartável com Pacman real",
+      "requiredScenarios": ["external_lock", "network_interruption", "disk_full", "stale_plan", "authorization_denied", "restart", "cancellation_phase"]
+    },
+    "UNI-021": {
+      "provider": "flatpak",
+      "environment": "VM descartável com Flatpak real nos escopos user/system",
+      "requiredScenarios": ["external_lock", "network_interruption", "disk_full", "stale_plan", "authorization_denied", "restart", "cancellation_phase"]
+    },
+    "UNI-023": {
+      "provider": "registry",
+      "environment": "VM/disco descartável com origens assinadas e revogação reais",
+      "requiredScenarios": ["network_interruption", "disk_full", "stale_plan", "restart"]
+    },
+    "UNI-025": {
+      "provider": "external-packages",
+      "environment": "VMs descartáveis com gerenciadores reais dos formatos suportados",
+      "requiredScenarios": ["external_lock", "disk_full", "stale_plan", "authorization_denied", "restart"]
+    },
+    "UNI-026": {
+      "provider": "appimage-managed",
+      "environment": "VM descartável com AppImages reais e fixture controlada",
+      "requiredScenarios": ["disk_full", "stale_plan", "authorization_denied", "restart"]
+    },
+    "UNI-027": {
+      "provider": "appimage-update",
+      "environment": "VM descartável com pacote novo/anterior real e dados do usuário",
+      "requiredScenarios": ["network_interruption", "disk_full", "stale_plan", "restart", "cancellation_phase"]
+    }
+  },
+  "completionRule": "Uma capability só pode ser marcada passed quando a tarefa do provider registrar execução real dos cenários exigidos, artefato/candidato, estado nativo antes/depois e preservação de dados do usuário."
+}

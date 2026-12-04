@@ -7,6 +7,7 @@ on:
       - 'project/**'
       - 'scripts/project.py'
       - 'tests/project/**'
+      - 'tests/failure_harness/**'
       - 'docs/**'
       - '*.md'
       - '.github/workflows/project.yml'
@@ -43,6 +44,7 @@ jobs:
         run: |
           python3 scripts/project.py check
           python3 -m unittest discover -s tests/project -v
+          python3 -m unittest discover -s tests/failure_harness -v
       - name: Verify generated backlog
         run: |
           python3 scripts/project.py render
