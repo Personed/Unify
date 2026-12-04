@@ -25,6 +25,24 @@ fn malformed_messages_versions_limits_and_unsafe_fields_are_rejected() {
     value["target_key"] = "bad\ntarget".into();
     assert!(validate_submit_json(&value.to_string()).is_err());
     assert!(validate_submit_json(&"x".repeat(MAX_MESSAGE_BYTES + 1)).is_err());
+    let mut cross_user: serde_json::Value = serde_json::from_str(&valid_request("ok")).unwrap();
+    cross_user["target_uid"] = 0.into();
+    assert!(validate_submit_json(&cross_user.to_string()).is_err());
+
+    let first: SubmitOperationRequest = serde_json::from_str(&valid_request("first")).unwrap();
+    let second: SubmitOperationRequest = serde_json::from_str(&valid_request("second")).unwrap();
+    assert_eq!(
+        submit_effects_fingerprint(&first),
+        submit_effects_fingerprint(&second),
+        "campos idempotentes não alteram o vínculo do plano"
+    );
+    let mut altered = second.clone();
+    altered.target_key = "pacman/system/altered".into();
+    assert_ne!(
+        submit_effects_fingerprint(&second),
+        submit_effects_fingerprint(&altered),
+        "alvo alterado deve alterar o vínculo"
+    );
 }
 
 #[tokio::test]
