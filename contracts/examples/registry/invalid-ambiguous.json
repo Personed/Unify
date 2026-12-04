@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "registry": {
+    "id": "org.unify.official",
+    "channel": "stable",
+    "revision": 1,
+    "expires_at": 1893456000
+  },
+  "applications": [
+    {
+      "id": "org.example.Editor",
+      "name": "Editor",
+      "summary": "Exemplo de aplica\u00e7\u00e3o registrada",
+      "sources": [
+        {
+          "id": "org.example.editor.flatpak",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.example.editor.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://downloads.example.org/editor.flatpakref",
+            "architectures": [
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            },
+            "signature": {
+              "kind": "minisign",
+              "key_id": "RWQ-example",
+              "url": "https://downloads.example.org/editor.flatpakref.minisig"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "arch",
+              "debian"
+            ],
+            "min_registry_schema": 1,
+            "notes": "somente exemplo estrutural"
+          },
+          "limits": {
+            "max_download_bytes": 104857600,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 120,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://example.org/editor",
+            "metadata_expires_at": 1893456000,
+            "require_signature": true
+          }
+        },
+        {
+          "id": "org.example.editor.flatpak",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.example.editor.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://downloads.example.org/editor.flatpakref",
+            "architectures": [
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            },
+            "signature": {
+              "kind": "minisign",
+              "key_id": "RWQ-example",
+              "url": "https://downloads.example.org/editor.flatpakref.minisig"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "arch",
+              "debian"
+            ],
+            "min_registry_schema": 1,
+            "notes": "somente exemplo estrutural"
+          },
+          "limits": {
+            "max_download_bytes": 104857600,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 120,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://example.org/editor",
+            "metadata_expires_at": 1893456000,
+            "require_signature": true
+          }
+        }
+      ]
+    }
+  ]
+}
