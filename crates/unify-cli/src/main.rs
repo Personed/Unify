@@ -348,12 +348,6 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             max_batch_events,
             max_cycles,
         } => {
-            let initial = scan(
-                &mut inventory,
-                appimage_dir.clone(),
-                manifest.clone(),
-                appstream.clone(),
-            )?;
             let roots = watch_roots(&appimage_dir)?;
             let limits = WatchLimits {
                 poll_interval_ms,
@@ -375,6 +369,19 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                     false,
                 )
             })?;
+            watcher.observe_once().map_err(|error| {
+                fatal_error(
+                    ErrorCode::InternalError,
+                    format!("observação inicial: {error:#}"),
+                    false,
+                )
+            })?;
+            let initial = scan(
+                &mut inventory,
+                appimage_dir.clone(),
+                manifest.clone(),
+                appstream.clone(),
+            )?;
             let report = watch_loop(
                 &mut inventory,
                 &mut watcher,
@@ -916,7 +923,6 @@ fn watch_loop(
     };
     let poll_interval = std::time::Duration::from_millis(report.limits.poll_interval_ms);
     let debounce = std::time::Duration::from_millis(report.limits.debounce_ms);
-    watcher.observe_once()?;
     let mut pending_since: Option<std::time::Instant> = None;
     let mut pending_events = 0_usize;
     let mut pending_dropped = 0_usize;
