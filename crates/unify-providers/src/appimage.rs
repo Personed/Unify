@@ -61,7 +61,7 @@ impl Provider for AppImages {
     }
 
     fn capabilities(&self) -> Capabilities {
-        Capabilities::READ_ONLY
+        crate::native_capabilities(ProviderId::AppImage)
     }
 
     fn discover(&self) -> Result<Vec<Installation>> {

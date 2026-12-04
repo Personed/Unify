@@ -34,13 +34,32 @@ A referência desta atualização é o commit [`8bb1770ae366a7d0b85c2cb3e55cda1c
 
 Nos dois ambientes, a remoção omitiu `--delete-data`. A busca é listagem/filtro de refs de um remote explícito, não índice AppStream completo. Não há rollback automático nem atomicidade entre refs ou providers. A validação de lifecycle não substitui a validação de inventário dos providers nativos nem aprova UG-04 para uma candidata de release.
 
+## Lifecycle AppImage gerenciada validado em UNI-026
+
+A validação desta fatia usa uma VM QEMU/KVM descartável Ubuntu 24.04.5 x86_64 com systemd, D-Bus e Polkit reais. O artifact de teste é um ELF executável x86_64 estaticamente ligado, marcado como AppImage tipo 2 e instrumentado para criar `/tmp/unify-appimage-executed` caso seja executado; nenhum fluxo do Unify executou esse arquivo e o marcador permaneceu ausente. Artefatos ficam em `project/evidence/uni026/`.
+
+| Fluxo | Resultado observado |
+| --- | --- |
+| Descoberta passiva | `unify scan` publicou uma instalação AppImage user sem criar o marcador de execução. |
+| Importação normal | `success_confirmed`; artifact byte a byte igual, modo executável `755`, `ownership.json`, owner UID 1000, origem hexadecimal exata e launcher marcado. |
+| Origem symlink | Planejamento rejeitado por `O_NOFOLLOW`, sem submissão executável. |
+| Substituição após planejamento | Operação `failed` antes da mutação; nenhum diretório gerenciado foi criado para o digest planejado. |
+| Caminho não UTF-8 | Importação `success_confirmed`; `origin_hex` preservou os bytes exatos do caminho. |
+| Conteúdo extra no diretório gerenciado | Remoção `failed` com `ownership_conflict`; arquivo extra, artifact e launcher foram preservados. |
+| Remoção final | `success_confirmed`; somente artifact/ownership/launcher gerenciados foram removidos, enquanto origem não UTF-8 e AppImage apenas descoberta permaneceram. |
+| Disco cheio controlado | tmpfs de 768 KiB sobre a raiz gerenciada causou `failed`/`disk_full`, sem artifact final e sem encher o disco raiz. |
+| Autorização negada | Plano user alterado para UID diverso foi rejeitado com `AccessDenied` e não entrou na fila/journal. |
+| Restart do serviço | `unifyd` foi morto durante a importação de 512 MiB; o helper continuou sob `runuser`, o serviço reiniciou e a reconciliação confirmou sucesso somente após a conclusão. |
+
+Limites: somente escopo `user` não-root; somente arquiteturas ELF reconhecidas `x86_64`/`aarch64`; validação executada em Ubuntu 24.04 x86_64. Atualização/rollback é UNI-027 e permanece indisponível. Não há atomicidade com outros providers nem autenticidade/procedência além do digest e da origem registrada.
+
 ## Evidências por capacidade
 
 | Capacidade | Evidência existente | Limite |
 | --- | --- | --- |
 | Flatpak | Lifecycle user/system validado em VMs Arch e Ubuntu 24.04 descritas na seção UNI-021, com refs/remotes explícitos, owner UID, confirmação de efeitos/permissões, preservação de dados e nova consulta nativa. | Somente essas duas VMs x86_64; busca limitada a refs, sem instalações nomeadas, rollback, CLI pública, atomicidade entre refs/providers ou qualificação de outras distribuições. |
 | Snap | API snapd `/v2/snaps` no socket do sistema; em Ubuntu 22.04.5/snapd 2.76 o scan do Unify publicou 4 instalações, mesmo total da resposta real da API; fixtures preservam revisão/canal. | Inventário somente leitura; identidade não prova posse nem autoriza escrita. |
-| AppImage | Leitura passiva de cabeçalhos, fixtures e registro de descoberta de AppImage oficial. | Não monta nem executa arquivos; importação gerenciada, atualização e remoção ainda não validadas. |
+| AppImage | Leitura passiva de cabeçalhos, fixtures, descoberta sem execução e lifecycle user de importação/remoção validado na VM Ubuntu descrita na seção UNI-026. | Não monta nem executa arquivos; somente escopo user; atualização/rollback, autenticação de procedência e outras distribuições não qualificadas. |
 | Lançadores XDG | Fixtures de parser e vínculos exatos; registro histórico de 53 lançadores de sistema no host Debian, 11 vínculos AppStream e nenhum lançador de usuário. | `Exec` não é executado; descoberta e identidade não estabelecem posse de pacote ou capacidade de remoção. |
 | Zypper | Em `opensuse/leap:16.0` sem rede, `/usr/bin/zypper ... --installed-only` saiu 106 por repositório não renovado, mas emitiu 115 solvables instalados; o scan do Unify publicou 115. Comparação com RPM: 121 linhas menos 6 pseudopacotes `gpg-pubkey` = 115. | O resultado aceito com status 106 precisa ser completo antes de substituir o snapshot; falhas de parse continuam preservando o snapshot anterior. |
 | SQLite | Testes de snapshots, concorrência, interrupção e migração de identidade descritos em `VALIDATION.md`. | Integridade do inventário não comprova recuperação das transações dos gerenciadores. |

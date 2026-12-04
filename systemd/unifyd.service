@@ -17,11 +17,14 @@ StateDirectoryMode=0750
 LogsDirectory=unify
 UMask=0077
 NoNewPrivileges=true
-PrivateTmp=true
+# O serviço não pode usar tmp privado: helpers user-scope precisam abrir o
+# arquivo byte-exato visível no /tmp compartilhado do chamador. Eles executam
+# como o UID proprietário e nunca executam o artifact.
+PrivateTmp=false
 # O serviço executa gerenciadores nativos. Pacman precisa escrever o sistema
-# e preservar bits setuid legítimos; Flatpak/user precisa gravar a instalação
-# do próprio usuário sob a home daquele usuário. Essas fronteiras ficam
-# deliberadamente abertas; as demais permanecem restritas.
+# e preservar bits setuid legítimos; Flatpak/AppImage user precisam gravar a
+# instalação do próprio usuário sob a home daquele usuário. Essas fronteiras
+# ficam deliberadamente abertas; as demais permanecem restritas.
 ProtectSystem=false
 ProtectHome=false
 ProtectKernelTunables=true

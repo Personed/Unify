@@ -1,6 +1,6 @@
 # Journal e fila de operações
 
-UNI-014 define o substrato durável de operações. UNI-020 adiciona o payload `plan_json` na versão 2 do banco e usa esse substrato para executar Pacman; UNI-021 usa o mesmo substrato para Flatpak. O journal continua sem contornar locks nativos.
+UNI-014 define o substrato durável de operações. UNI-020 adiciona o payload `plan_json` na versão 2 do banco e usa esse substrato para executar Pacman; UNI-021 usa o mesmo substrato para Flatpak e UNI-026 para AppImages gerenciadas. O journal continua sem contornar locks nativos.
 
 ## Estados e recuperação
 
@@ -33,9 +33,9 @@ UNI-014 define o substrato durável de operações. UNI-020 adiciona o payload `
 | DNF sistema | `dnf/system` e locks rpm/dnf | Nova consulta rpm; histórico/transação DNF quando implementado. |
 | Zypper sistema | `zypper/system` e locks rpm/zypper | Nova consulta rpm/zypper. |
 | Flatpak usuário/sistema | `flatpak/system` ou `flatpak/user/<uid>` | Implementado em UNI-021 para instalações padrão user/system: consultar remote/ref/instalação e commit; nenhuma atomicidade entre refs. Instalações nomeadas continuam fora da capability. |
-| AppImage gerenciada | caminho/posse da instalação | Verificar arquivo e metadados de posse antes de repetir. |
+| AppImage gerenciada user | `appimage/user/<uid>` | Implementado em UNI-026 para importação/remoção: verificar digest do artifact, `ownership.json`, owner UID e launcher pertencente antes de confirmar ou repetir. |
 
-A tabela é contrato mínimo de recuperação. Somente Pacman e Flatpak têm lifecycle implementado nesta revisão; as demais permanecem indisponíveis.
+A tabela é contrato mínimo de recuperação. Somente Pacman, Flatpak e AppImage gerenciada user têm lifecycle implementado nesta revisão; as demais permanecem indisponíveis.
 
 ## Payload de plano
 

@@ -1,4 +1,5 @@
 mod appimage;
+pub mod appimage_managed;
 mod desktop_entries;
 mod distro;
 pub mod flatpak;
