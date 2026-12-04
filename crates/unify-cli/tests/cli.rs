@@ -251,7 +251,7 @@ fn doctor_reports_real_sqlite_integrity_and_inventory_counts() {
     );
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_matches_json_contract(&report);
-    assert_eq!(report["data"]["schema_version"], 2);
+    assert_eq!(report["data"]["schema_version"], 3);
     assert_eq!(report["data"]["integrity_check"], serde_json::json!(["ok"]));
     assert_eq!(report["data"]["source_count"], 0);
     assert_eq!(report["data"]["installation_count"], 0);

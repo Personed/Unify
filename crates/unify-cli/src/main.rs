@@ -772,15 +772,13 @@ fn scan_sources(
     index: &IdentityIndex,
 ) -> Result<Vec<SourceReport>> {
     let source_set: Vec<_> = providers.iter().map(|provider| provider.source()).collect();
+    let scan_sequence = inventory.reserve_scan()?;
     let mut previous = std::collections::BTreeMap::new();
-    // Acquire the writer lock before collecting snapshots so concurrent scans
-    // cannot commit in reverse discovery order.
-    let mut snapshot = inventory.begin_scan()?;
     for source in source_set
         .into_iter()
         .chain(unavailable.iter().map(|(source, _)| *source))
     {
-        previous.insert(source, snapshot.last_success(source)?);
+        previous.insert(source, inventory.last_success(source)?);
     }
 
     let mut sources = Vec::new();
@@ -797,13 +795,27 @@ fn scan_sources(
                     .into_iter()
                     .map(|install| (index.resolve(&install), install))
                     .collect();
-                snapshot.replace(source, &rows, now)?;
-                (
-                    ScanStatus::Updated {
-                        installations: rows.len(),
-                    },
-                    Some(now),
-                )
+                let published = inventory.publish_source(scan_sequence, source, &rows, now)?;
+                if published {
+                    (
+                        ScanStatus::Updated {
+                            installations: rows.len(),
+                        },
+                        Some(now),
+                    )
+                } else {
+                    (
+                        ScanStatus::Failed {
+                            error: PublicError::for_source(
+                                ErrorCode::ScanSuperseded,
+                                "observação substituída por um scan mais recente antes da publicação",
+                                true,
+                                source,
+                            ),
+                        },
+                        previous[&source],
+                    )
+                }
             }
             Err(error) => (
                 ScanStatus::Failed {
@@ -825,7 +837,6 @@ fn scan_sources(
             last_success: previous[&source],
         });
     }
-    snapshot.commit()?;
     sources.sort_by_key(|row| row.source);
     Ok(sources)
 }

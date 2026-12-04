@@ -84,9 +84,9 @@ fn migration_backfills_identity_trust_from_legacy_persisted_evidence() {
     drop(connection);
     std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
 
-    let db = Inventory::open(&path).unwrap();
+    let mut db = Inventory::open(&path).unwrap();
     let app = db.info("appstream:org.example.Editor").unwrap().unwrap();
-    assert_eq!(db.diagnostics().unwrap().schema_version, 2);
+    assert_eq!(db.diagnostics().unwrap().schema_version, 3);
     assert_eq!(
         app.application.identity_trust,
         unify_core::IdentityTrust::CatalogMatched
@@ -106,6 +106,11 @@ fn migration_backfills_identity_trust_from_legacy_persisted_evidence() {
         .unwrap();
     let stored: serde_json::Value = serde_json::from_str(&stored).unwrap();
     assert_eq!(stored["identity_trust"], "catalog_matched");
+
+    let scan = db.reserve_scan().unwrap();
+    assert_eq!(scan, 1);
+    assert!(db.publish_source(scan, source, &[], 20).unwrap());
+    assert_eq!(db.last_success(source).unwrap(), Some(20));
 }
 
 #[test]
@@ -114,7 +119,7 @@ fn diagnostics_report_an_empty_inventory_without_modifying_it() {
     let db = Inventory::open(&dir.path().join("inventory.sqlite3")).unwrap();
 
     let diagnostics = db.diagnostics().unwrap();
-    assert_eq!(diagnostics.schema_version, 2);
+    assert_eq!(diagnostics.schema_version, 3);
     assert_eq!(diagnostics.integrity_check, ["ok"]);
     assert!(diagnostics.page_count > 0);
     assert!(diagnostics.page_size > 0);
@@ -123,7 +128,7 @@ fn diagnostics_report_an_empty_inventory_without_modifying_it() {
     assert_eq!(diagnostics, db.diagnostics().unwrap());
 
     let json = serde_json::to_value(diagnostics).unwrap();
-    assert_eq!(json["schema_version"], 2);
+    assert_eq!(json["schema_version"], 3);
     assert_eq!(json["integrity_check"][0], "ok");
     assert_eq!(json["source_count"], 0);
     assert_eq!(json["installation_count"], 0);
@@ -146,7 +151,7 @@ fn diagnostics_count_sources_and_installations_in_a_populated_inventory() {
     snapshot.commit().unwrap();
 
     let diagnostics = db.diagnostics().unwrap();
-    assert_eq!(diagnostics.schema_version, 2);
+    assert_eq!(diagnostics.schema_version, 3);
     assert_eq!(diagnostics.integrity_check, ["ok"]);
     assert!(diagnostics.page_count > 0);
     assert!(diagnostics.page_size > 0);
@@ -280,6 +285,65 @@ fn concurrent_source_snapshots_serialize_and_observe_committed_state() {
         Some(20)
     );
     second.join().unwrap();
+}
+
+#[test]
+fn newer_scan_commit_rejects_a_stale_inverse_order_publication() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("inventory.sqlite3");
+    let (source, old_row) = apt_editor();
+    let mut stale_db = Inventory::open(&path).unwrap();
+    let mut newer_db = Inventory::open(&path).unwrap();
+
+    let stale_scan = stale_db.reserve_scan().unwrap();
+    let newer_scan = newer_db.reserve_scan().unwrap();
+    assert!(newer_scan > stale_scan);
+
+    let newer_install =
+        Installation::new(ProviderId::Apt, Scope::System, "editor", "editor:new-arch");
+    let newer_row = (
+        IdentityIndex::default().resolve(&newer_install),
+        newer_install,
+    );
+    assert!(newer_db
+        .publish_source(newer_scan, source, std::slice::from_ref(&newer_row), 20)
+        .unwrap());
+    assert!(!stale_db
+        .publish_source(stale_scan, source, std::slice::from_ref(&old_row), 10)
+        .unwrap());
+
+    let rows = stale_db.list().unwrap();
+    assert_eq!(rows[0].installations.len(), 1);
+    assert_eq!(rows[0].installations[0].last_seen, 20);
+    assert_eq!(
+        rows[0].installations[0].installation.locator,
+        "editor:new-arch"
+    );
+    assert_eq!(stale_db.last_success(source).unwrap(), Some(20));
+
+    drop(stale_db);
+    drop(newer_db);
+    let db = Inventory::open(&path).unwrap();
+    assert_eq!(db.last_success(source).unwrap(), Some(20));
+    assert_eq!(db.list().unwrap()[0].installations[0].last_seen, 20);
+}
+
+#[test]
+fn failed_short_publication_preserves_the_previous_source_snapshot() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = Inventory::open(&dir.path().join("inventory.sqlite3")).unwrap();
+    let (source, row) = apt_editor();
+    let first_scan = db.reserve_scan().unwrap();
+    assert!(db
+        .publish_source(first_scan, source, std::slice::from_ref(&row), 10)
+        .unwrap());
+
+    let failed_scan = db.reserve_scan().unwrap();
+    assert!(db
+        .publish_source(failed_scan, source, std::slice::from_ref(&row), u64::MAX)
+        .is_err());
+    assert_eq!(db.last_success(source).unwrap(), Some(10));
+    assert_eq!(db.list().unwrap()[0].installations[0].last_seen, 10);
 }
 
 #[test]

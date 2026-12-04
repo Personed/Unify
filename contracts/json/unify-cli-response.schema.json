@@ -188,6 +188,7 @@
         "provider_output_limit",
         "provider_failed",
         "serialization_failed",
+        "scan_superseded",
         "internal_error"
       ]
     },

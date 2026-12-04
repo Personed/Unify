@@ -16,4 +16,5 @@
 - Added persisted per-installation identity trust classes and a SQLite migration that backfills them from existing identity evidence.
 - Added exact AppStream desktop-launchable matching from XML and DEP-11 catalogs; ambiguous links remain installation-local.
 - Added the versioned `unify.cli` JSON envelope v1, structured errors, provider/backend availability states, schema/examples, and compatibility tests.
+- Reduced scan write-lock scope with monotonic scan generations, short per-source publication, and stale-result rejection.
 - v1.0 work remains in progress.

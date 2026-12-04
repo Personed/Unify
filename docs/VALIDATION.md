@@ -17,6 +17,7 @@ The Debian 13 CI matrix extension in `d17a3ad` passed on Ubuntu, Debian 13, Fedo
 - cargo test --workspace --all-features --locked
 - cargo build --workspace --release --locked
 - cargo run --release --locked -p unify-inventory --example profile_inventory -- 10000
+- cargo run --release --locked -p unify-inventory --example profile_scan_contention -- 10000 200
 - Real RPM, dpkg, Pacman inventory smoke in Fedora 44, Ubuntu 24.04, and Arch Linux base containers.
 - Local Debian 13 container execution of `ci/container.sh debian`; APT inventory recorded 169 installed packages and the Bash detail/AppStream mapping smoke passed.
 - Real Flatpak local fixture build/export/install followed by Unify scan/info on Ubuntu 24.04.
@@ -40,3 +41,7 @@ Identity trust classes are stored with each application observation. Migration 0
 
 ## Limits
 Flatpak was validated end to end on Ubuntu. This environment's proxy blocked Fedora and Arch mirror metadata with HTTP 403. The native inventory smoke used installed databases without refreshing them. The SQLite guard walks each existing path component without following symlinks, rejects group/world writable directories except root-owned sticky directories such as /tmp, canonicalizes the parent, and opens the database with O_NOFOLLOW. This protects cross-user path redirection. Same-UID hostile process races are outside the isolation boundary. Desktop-entry parsing is a bounded subset of the format and records launcher evidence only; it does not establish application provenance or package ownership. Existing checks do not validate Unify lifecycle write flows.
+
+## Scan contention measurement — UNI-008
+
+The release-mode `profile_scan_contention` example ran once in the agent Ubuntu environment with 10,000 synthetic installations and a 200 ms simulated provider-discovery window. The scan sequence reservation completed in 0 ms, the discovery window elapsed outside SQLite in 200 ms, and the per-source publication took 43 ms of a 244 ms total scan. This is a single synthetic measurement, not a performance guarantee; its purpose is to show that provider time is outside the SQLite writer transaction while replacement remains atomic per source.
