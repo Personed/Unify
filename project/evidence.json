@@ -98,7 +98,7 @@
     },
     "UNI-008": {
       "status": "passed",
-      "commit": "fdc381f8e80c030a1e742fb7b24065ce7acc19d7",
+      "commit": "fdc381f9824901c7738dd72dc2ebfad1b095e850",
       "environment": "Ubuntu 24.04 do agente e GitHub Actions em contêineres descartáveis ubuntu:24.04, debian:13-slim, fedora:44, archlinux:base e opensuse/leap:16.0. Consultas de leitura, testes SQLite controlados e benchmark sintético; nenhuma transação mutável de pacote foi executada.",
       "commands": [
         "cargo fmt --all -- --check",
@@ -115,7 +115,7 @@
       "reviewer": "Devin — revisão da implementação, dos testes de concorrência/migração e da matriz de CI",
       "reviewedAt": "2026-12-04T08:55:13Z",
       "links": [
-        "https://github.com/Personed/Unify/commit/fdc381f8e80c030a1e742fb7b24065ce7acc19d7",
+        "https://github.com/Personed/Unify/commit/fdc381f9824901c7738dd72dc2ebfad1b095e850",
         "https://github.com/Personed/Unify/pull/50",
         "https://github.com/Personed/Unify/actions/runs/47301442787",
         "https://github.com/Personed/Unify/actions/runs/47301442720"
