@@ -592,11 +592,15 @@ fn permission_effect(permissions: &[String], update: bool) -> Option<PlannedEffe
 }
 
 pub fn permission_delta(before: &[String], after: &[String]) -> Vec<String> {
-    after
+    let removed = before
+        .iter()
+        .filter(|item| !after.contains(item))
+        .map(|item| format!("- {item}"));
+    let added = after
         .iter()
         .filter(|item| !before.contains(item))
-        .cloned()
-        .collect()
+        .map(|item| format!("+ {item}"));
+    removed.chain(added).collect()
 }
 
 pub fn build_flatpak_plan(
@@ -953,6 +957,25 @@ mod tests {
             .effects
             .iter()
             .any(|effect| effect.kind == "flatpak_permissions"));
+    }
+
+    #[test]
+    fn permission_delta_reports_additions_and_removals() {
+        let before = vec![
+            "[Context] shared=network;".to_string(),
+            "[Context] sockets=x11;".to_string(),
+        ];
+        let after = vec![
+            "[Context] shared=network;".to_string(),
+            "[Context] filesystems=home;".to_string(),
+        ];
+        assert_eq!(
+            permission_delta(&before, &after),
+            vec![
+                "- [Context] sockets=x11;".to_string(),
+                "+ [Context] filesystems=home;".to_string()
+            ]
+        );
     }
 
     #[test]
