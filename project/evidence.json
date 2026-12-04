@@ -395,7 +395,7 @@
     },
     "UNI-022": {
       "status": "passed",
-      "commit": "4abf5c9",
+      "commit": "4abf5c9ade246ba4485caf3677542d4e49a74a29",
       "environment": "Ubuntu 22.04.5 LTS da VM descartável e GitHub Actions nas cinco distribuições; validação estrutural/semântica offline, sem downloads ou gerenciadores reais.",
       "commands": [
         "cargo test -p unify-core --test registry -- --nocapture",
@@ -414,7 +414,7 @@
       "reviewer": "Devin — revisão do esquema, validação semântica, fixtures e CI",
       "reviewedAt": "2026-12-04T11:58:32Z",
       "links": [
-        "https://github.com/Personed/Unify/commit/4abf5c9",
+        "https://github.com/Personed/Unify/commit/4abf5c9ade246ba4485caf3677542d4e49a74a29",
         "https://github.com/Personed/Unify/pull/62",
         "https://github.com/Personed/Unify/actions/runs/47329469568",
         "https://github.com/Personed/Unify/actions/runs/47329469669"
