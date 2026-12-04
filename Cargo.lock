@@ -988,6 +988,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "unify-operations"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "unify-core",
+]
+
+[[package]]
 name = "unify-providers"
 version = "0.1.0"
 dependencies = [
