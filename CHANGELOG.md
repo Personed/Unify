@@ -18,4 +18,5 @@
 - Added the versioned `unify.cli` JSON envelope v1, structured errors, provider/backend availability states, schema/examples, and compatibility tests.
 - Reduced scan write-lock scope with monotonic scan generations, short per-source publication, and stale-result rejection.
 - Added disposable-environment definitions and infrastructure preflight diagnostics for tools, disk, network/proxy, and service capabilities.
+- Added the versioned support matrix separating CI-backed inventory, fixture-only variants, Link-OS candidate scope, and v1 scope.
 - v1.0 work remains in progress.

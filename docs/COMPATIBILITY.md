@@ -41,6 +41,8 @@ O job verde qualifica somente o que o script executou. Uma distribuição identi
 
 A aprovação Link-OS não preenche automaticamente células APT, DNF/RPM, Zypper ou Snap. A aprovação de um provider em uma distribuição não cobre derivados apenas identificados por `os-release`. [UNI-005](https://github.com/Personed/Unify/issues?q=UNI-005) estabelece a matriz de suporte, [UNI-043](https://github.com/Personed/Unify/issues?q=UNI-043) qualifica a composição e [UNI-045](https://github.com/Personed/Unify/issues?q=UNI-045) qualifica a v1 completa.
 
+A fonte versionada da matriz de suporte é [project/support_matrix.json](../project/support_matrix.json); este documento resume evidências observadas e não amplia células por inferência.
+
 ## Como atualizar esta matriz
 
 Para cada nova alegação de suporte, registrar commit, ambiente, versões dos gerenciadores, arquitetura, provider, escopo, operação, procedimento, resultado esperado/observado e evidência revisada em [project/evidence.json](../project/evidence.json). Usar estados explícitos: não implementado, não executado, bloqueado por ambiente, falhou ou verificado. Fixtures, contêineres, VMs e hardware são classes de evidência distintas.

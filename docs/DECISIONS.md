@@ -27,3 +27,7 @@ The maintainer requested a complete development flow to make Unify ready for Lin
 - Keep project licensing unresolved until the maintainer chooses it. This planning update does not select a license or authorize publication of distributable application artifacts.
 
 The detailed proposed behavior is in [SDD.md](../SDD.md), its component boundaries in [ARCHITECTURE.md](../ARCHITECTURE.md), and the release security requirements in [SECURITY.md](../SECURITY.md). Existing inventory evidence remains separate from future lifecycle, service and UI acceptance.
+
+## Support matrix — 2026-12-04
+
+The versioned support matrix is `project/support_matrix.json`. CI-container inventory evidence is distinct from lifecycle support; Mint, Zorin, CachyOS and Manjaro remain fixture-only variants. The Link-OS candidate is Arch x86_64 with Pacman full-system updates, user/system Flatpak, managed AppImages, GUI, D-Bus/Polkit and exact Unify/Link-OS/ISO evidence. The v1 profile retains at least 50 official applications and Arch/DEB/RPM/portable artifacts. Scope changes require a dated decision and matrix update.
