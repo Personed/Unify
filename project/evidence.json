@@ -365,6 +365,33 @@
         "https://github.com/Personed/Unify/actions/runs/47324689212",
         "https://github.com/Personed/Unify/actions/runs/47324689227"
       ]
+    },
+    "UNI-009": {
+      "status": "passed",
+      "commit": "c9d7a639b660beee72ea3ae4f493dd38b225cea8",
+      "environment": "Ubuntu 22.04.5 LTS da VM descartável do agente e GitHub Actions nas cinco distribuições. Scan real limitado em /tmp/uni009-scan.bECZzj com HOME/XDG isolados, uma entrada desktop controlada e uma AppImage fixture; nenhum Exec/TryExec/AppImage executado e nenhum arquivo real do usuário ou pacote nativo alterado.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "scan real target/debug/unify --json scan --appimage-dir <fixture> --appstream <fixture>",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "git diff --check",
+        "GitHub Actions backend nas cinco distribuições e workflow de projeto"
+      ],
+      "summary": "Descoberta manual agora documenta e testa limites de raízes, profundidade, itens, candidatos/arquivos e bytes. Entradas desktop usam no máximo 64 raízes, profundidade 16, 4.096 diretórios, 100 mil itens, 20 mil arquivos, 1 MiB por arquivo e 64 MiB agregados; AppImages usam no máximo 64 raízes, profundidade 1, 100 mil itens, 10 mil candidatos e 11 bytes/cabeçalho (110 mil agregados). Raízes symlink são rejeitadas, arquivos especiais/symlinks não são seguidos e excesso falha explicitamente. Scan real isolado atualizou appimage=1, desktop_entry user=1 e system=0; Manual Fixture resolveu via launchable exato catalog_matched, a AppImage ficou unverified e o marcador exec-ran não foi criado. O scan saiu partial_failure apenas pelo Snap 2.76 do host rejeitar --format=json e Flatpak ausente, limitações preexistentes fora desta fatia. Desktop/AppImage permanecem read-only, sem posse nem remoção.",
+      "validatedAt": "2026-12-04T11:44:40Z",
+      "reviewer": "Devin — revisão dos limites, tratamento de symlinks/arquivos especiais, não execução, scan real e CI",
+      "reviewedAt": "2026-12-04T11:44:40Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/c9d7a639b660beee72ea3ae4f493dd38b225cea8",
+        "https://github.com/Personed/Unify/pull/61",
+        "https://github.com/Personed/Unify/actions/runs/47327276337",
+        "https://github.com/Personed/Unify/actions/runs/47327276571"
+      ]
     }
   },
   "gateEvidence": {
