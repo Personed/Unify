@@ -6,9 +6,9 @@ diskfull=failed-without-effect-and-unmounted
 Error: org.freedesktop.DBus.Error.AccessDenied: operação user só pode operar a instalação do próprio UID chamador
 authorization-denied=no-operation-enqueued
 == restart do serviço durante mutação grande ==
-service-mainpid=12229
-  13182 root     /usr/sbin/runuser -u ubuntu -- /usr/bin/unify-appimage-helper import 2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387 2f746d702f6c617267652d726573746172742e417070496d616765 x86_64
-  13183 ubuntu   /usr/bin/unify-appimage-helper import 2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387 2f746d702f6c617267652d726573746172742e417070496d616765 x86_64
+service-mainpid=13634
+  14561 root     /usr/sbin/runuser -u ubuntu -- /usr/bin/unify-appimage-helper import 2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387 2f746d702f6c617267652d726573746172742e417070496d616765 x86_64
+  14563 ubuntu   /usr/bin/unify-appimage-helper import 2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387 2f746d702f6c617267652d726573746172742e417070496d616765 x86_64
 service-restarted=active
 status:SuccessConfirmed:restart-wait.json
 restart-recovery=success-confirmed-after-helper-completion

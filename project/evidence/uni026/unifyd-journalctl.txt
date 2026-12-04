@@ -1,45 +1,3 @@
-Dec 04 18:10:29 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
-Dec 04 18:10:29 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
-Dec 04 18:10:29 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
-Dec 04 18:10:29 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 2.688s CPU time, 2.2M memory peak, 0B memory swap peak.
-Dec 04 18:10:29 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
-Dec 04 18:10:29 unify-ubuntu-flatpak-e2e unifyd[9873]: unifyd journal recuperado: operacoes_interrompidas=0
-Dec 04 18:10:29 unify-ubuntu-flatpak-e2e unifyd[9873]: unifyd pronto
-Dec 04 18:10:35 unify-ubuntu-flatpak-e2e runuser[9990]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
-Dec 04 18:10:35 unify-ubuntu-flatpak-e2e runuser[9990]: pam_unix(runuser:session): session closed for user ubuntu
-Dec 04 18:12:13 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
-Dec 04 18:12:13 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
-Dec 04 18:12:13 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
-Dec 04 18:12:13 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
-Dec 04 18:12:13 unify-ubuntu-flatpak-e2e unifyd[10137]: unifyd journal recuperado: operacoes_interrompidas=0
-Dec 04 18:12:13 unify-ubuntu-flatpak-e2e unifyd[10137]: unifyd pronto
-Dec 04 18:12:20 unify-ubuntu-flatpak-e2e runuser[10251]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
-Dec 04 18:12:20 unify-ubuntu-flatpak-e2e runuser[10251]: pam_unix(runuser:session): session closed for user ubuntu
-Dec 04 18:12:21 unify-ubuntu-flatpak-e2e runuser[10301]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
-Dec 04 18:12:21 unify-ubuntu-flatpak-e2e runuser[10301]: pam_unix(runuser:session): session closed for user ubuntu
-Dec 04 18:12:22 unify-ubuntu-flatpak-e2e runuser[10322]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
-Dec 04 18:12:22 unify-ubuntu-flatpak-e2e runuser[10322]: pam_unix(runuser:session): session closed for user ubuntu
-Dec 04 18:12:22 unify-ubuntu-flatpak-e2e runuser[10342]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
-Dec 04 18:12:22 unify-ubuntu-flatpak-e2e runuser[10342]: pam_unix(runuser:session): session closed for user ubuntu
-Dec 04 18:13:36 unify-ubuntu-flatpak-e2e runuser[10491]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
-Dec 04 18:13:36 unify-ubuntu-flatpak-e2e runuser[10491]: pam_unix(runuser:session): session closed for user ubuntu
-Dec 04 18:14:25 unify-ubuntu-flatpak-e2e runuser[11421]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
-Dec 04 18:14:25 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Main process exited, code=killed, status=9/KILL
-Dec 04 18:14:25 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Failed with result 'signal'.
-Dec 04 18:14:25 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 11421 (runuser) remains running after unit stopped.
-Dec 04 18:14:25 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 11422 (unify-appimage-) remains running after unit stopped.
-Dec 04 18:14:25 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 26.218s CPU time, 5.4M memory peak, 0B memory swap peak.
-Dec 04 18:14:27 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Scheduled restart job, restart counter is at 1.
-Dec 04 18:14:27 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 11421 (runuser) in control group while starting unit. Ignoring.
-Dec 04 18:14:27 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
-Dec 04 18:14:27 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 11422 (unify-appimage-) in control group while starting unit. Ignoring.
-Dec 04 18:14:27 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
-Dec 04 18:14:27 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
-Dec 04 18:14:27 unify-ubuntu-flatpak-e2e unifyd[11462]: unifyd journal recuperado: operacoes_interrompidas=1
-Dec 04 18:14:27 unify-ubuntu-flatpak-e2e unifyd[11462]: unifyd pronto
-Dec 04 18:15:55 unify-ubuntu-flatpak-e2e runuser[11421]: pam_unix(runuser:session): session closed for user ubuntu
-Dec 04 18:16:40 unify-ubuntu-flatpak-e2e runuser[11632]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
-Dec 04 18:17:02 unify-ubuntu-flatpak-e2e runuser[11632]: pam_unix(runuser:session): session closed for user ubuntu
 Dec 04 18:35:21 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
 Dec 04 18:35:21 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
 Dec 04 18:35:21 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
@@ -74,3 +32,37 @@ Dec 04 18:36:11 unify-ubuntu-flatpak-e2e unifyd[13225]: unifyd pronto
 Dec 04 18:37:24 unify-ubuntu-flatpak-e2e runuser[13182]: pam_unix(runuser:session): session closed for user ubuntu
 Dec 04 18:38:02 unify-ubuntu-flatpak-e2e runuser[13323]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
 Dec 04 18:38:20 unify-ubuntu-flatpak-e2e runuser[13323]: pam_unix(runuser:session): session closed for user ubuntu
+Dec 04 18:45:08 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 18:45:08 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 18:45:08 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 18:45:08 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 2min 11.419s CPU time, 531.7M memory peak, 0B memory swap peak.
+Dec 04 18:45:08 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 18:45:09 unify-ubuntu-flatpak-e2e unifyd[13634]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 18:45:09 unify-ubuntu-flatpak-e2e unifyd[13634]: unifyd pronto
+Dec 04 18:45:15 unify-ubuntu-flatpak-e2e runuser[13750]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Dec 04 18:45:15 unify-ubuntu-flatpak-e2e runuser[13750]: pam_unix(runuser:session): session closed for user ubuntu
+Dec 04 18:45:16 unify-ubuntu-flatpak-e2e runuser[13800]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Dec 04 18:45:16 unify-ubuntu-flatpak-e2e runuser[13800]: pam_unix(runuser:session): session closed for user ubuntu
+Dec 04 18:45:17 unify-ubuntu-flatpak-e2e runuser[13821]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Dec 04 18:45:17 unify-ubuntu-flatpak-e2e runuser[13821]: pam_unix(runuser:session): session closed for user ubuntu
+Dec 04 18:45:17 unify-ubuntu-flatpak-e2e runuser[13841]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Dec 04 18:45:17 unify-ubuntu-flatpak-e2e runuser[13841]: pam_unix(runuser:session): session closed for user ubuntu
+Dec 04 18:45:18 unify-ubuntu-flatpak-e2e runuser[13873]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Dec 04 18:45:18 unify-ubuntu-flatpak-e2e runuser[13873]: pam_unix(runuser:session): session closed for user ubuntu
+Dec 04 18:45:56 unify-ubuntu-flatpak-e2e runuser[14561]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Dec 04 18:45:56 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Main process exited, code=killed, status=9/KILL
+Dec 04 18:45:56 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Failed with result 'signal'.
+Dec 04 18:45:56 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 14561 (runuser) remains running after unit stopped.
+Dec 04 18:45:56 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 14563 (unify-appimage-) remains running after unit stopped.
+Dec 04 18:45:56 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 18.844s CPU time, 5.3M memory peak, 0B memory swap peak.
+Dec 04 18:45:58 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Scheduled restart job, restart counter is at 1.
+Dec 04 18:45:58 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 14561 (runuser) in control group while starting unit. Ignoring.
+Dec 04 18:45:58 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 04 18:45:58 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 14563 (unify-appimage-) in control group while starting unit. Ignoring.
+Dec 04 18:45:58 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 04 18:45:58 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 18:45:59 unify-ubuntu-flatpak-e2e unifyd[14606]: unifyd journal recuperado: operacoes_interrompidas=1
+Dec 04 18:45:59 unify-ubuntu-flatpak-e2e unifyd[14606]: unifyd pronto
+Dec 04 18:47:12 unify-ubuntu-flatpak-e2e runuser[14561]: pam_unix(runuser:session): session closed for user ubuntu
+Dec 04 18:47:50 unify-ubuntu-flatpak-e2e runuser[14795]: pam_unix(runuser:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Dec 04 18:48:07 unify-ubuntu-flatpak-e2e runuser[14795]: pam_unix(runuser:session): session closed for user ubuntu

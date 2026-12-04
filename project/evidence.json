@@ -571,7 +571,7 @@
     },
     "UNI-026": {
       "status": "passed",
-      "commit": "d47a7d746e91eb6d5776759d07066e59a9b92b02",
+      "commit": "958a449bdf176cf5a46160f15bd28c0cd095e672",
       "environment": "VM QEMU/KVM descartável Ubuntu 24.04.5 LTS x86_64 criada de ubuntu-24.04-server-cloudimg-amd64.img SHA-256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94, com systemd 255, D-Bus e Polkit reais. Fixture ELF/AppImage tipo 2 estática SHA-256 fcd91ad440152fa6bf37d436b6757b9917d9ddf6d3ddc34ce4163d5060040b76, instrumentada para criar /tmp/unify-appimage-executed se executada; o marcador permaneceu ausente. Implementação/testes locais em Ubuntu 22.04.5 LTS; artifact E2E construído com Rust 1.85.1 (4eb161250 2025-03-15). Os quatro binários stripped usados na VM foram reproduzidos byte a byte por novo build local; hashes em project/evidence/uni026/binary-sha256.txt.",
       "commands": [
         "cargo fmt --all -- --check",
@@ -590,15 +590,15 @@
         "VM Ubuntu: project/evidence/uni026/appimage-failure-e2e.sh",
         "VM Ubuntu: appimage_contract_client plan-json/submit/wait para install/remove; comparação de digest, ownership, launcher, journal SQLite e logs transacionais"
       ],
-      "summary": "Implementada importação/remoção user de AppImages gerenciadas com digest SHA-256 como identidade, origem filehex preservando bytes não UTF-8, ownership versionada, launcher marcado, helper sem execução do artifact, Polkit user com owner_uid igual ao chamador e reconciliação por artifact/ownership/launcher. E2E confirmou descoberta passiva sem execução, importação normal byte a byte com modo executável, rejeição de symlink, substituição após planejamento sem mutação, caminho não UTF-8, bloqueio de remoção com conteúdo extra preservado e remoção final limitada à posse. Cenários obrigatórios: tmpfs de 768 KiB produziu disk_full sem efeito; plano com UID diverso foi negado sem enqueue; SIGKILL/restart do serviço durante importação de 512 MiB deixou runuser/helper ativos, o systemd reiniciou e a reconciliação terminou success_confirmed; stale_plan foi coberto pela substituição após planejamento. Artefatos versionados em project/evidence/uni026/. Limites: uma VM Ubuntu 24.04 x86_64; escopo user não-root; fixture controlada; sem atualização/rollback, autenticação upstream, instalações system nem atomicidade com outros providers.",
-      "validatedAt": "2026-12-04T18:41:04Z",
+      "summary": "Implementada importação/remoção user de AppImages gerenciadas com digest SHA-256 como identidade, origem filehex preservando bytes não UTF-8, ownership versionada, launcher marcado, helper sem execução do artifact, Polkit user com owner_uid igual ao chamador e reconciliação por artifact/ownership/launcher. E2E confirmou descoberta passiva sem execução, importação normal byte a byte com modo executável, rejeição de symlink, substituição após planejamento sem mutação, caminho não UTF-8, rejeição de diretório gerenciado symlink em teste unitário, bloqueio de remoção com conteúdo extra preservado e remoção final limitada à posse. Cenários obrigatórios: tmpfs de 768 KiB produziu disk_full sem efeito; plano com UID diverso foi negado sem enqueue; SIGKILL/restart do serviço durante importação de 512 MiB deixou runuser/helper ativos, o systemd reiniciou e a reconciliação terminou success_confirmed; stale_plan foi coberto pela substituição após planejamento. Artefatos versionados em project/evidence/uni026/. Limites: uma VM Ubuntu 24.04 x86_64; escopo user não-root; fixture controlada; sem atualização/rollback, autenticação upstream, instalações system nem atomicidade com outros providers.",
+      "validatedAt": "2026-12-04T18:49:04Z",
       "reviewer": "Devin — implementação, revisão dos artefatos e validação automatizada/E2E",
-      "reviewedAt": "2026-12-04T18:41:04Z",
+      "reviewedAt": "2026-12-04T18:49:04Z",
       "links": [
-        "https://github.com/Personed/Unify/commit/d47a7d746e91eb6d5776759d07066e59a9b92b02",
+        "https://github.com/Personed/Unify/commit/958a449bdf176cf5a46160f15bd28c0cd095e672",
         "https://github.com/Personed/Unify/pull/69",
-        "https://github.com/Personed/Unify/actions/runs/47399054508",
-        "https://github.com/Personed/Unify/actions/runs/47399054439"
+        "https://github.com/Personed/Unify/actions/runs/47400839822",
+        "https://github.com/Personed/Unify/actions/runs/47400839638"
       ]
     }
   },

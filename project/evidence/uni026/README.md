@@ -27,7 +27,7 @@ Os scripts versionados `appimage-managed-e2e.sh` e `appimage-failure-e2e.sh` for
 
 - disco cheio em tmpfs de 768 KiB montada somente sobre `~/.local/share/unify` terminou `Failed`/`disk_full`, sem artifact final e sem encher o disco raiz;
 - plano user alterado para UID 1001 foi rejeitado no D-Bus/Polkit com `AccessDenied` e não entrou no journal;
-- `unifyd` foi morto com `SIGKILL` durante a importação de uma AppImage de 512 MiB; `restart-helper-ps.txt` mostra `runuser`/helper ainda ativos, `unifyd-journalctl.txt` mostra `operacoes_interrompidas=1` no reinício e a reconciliação aguardou a conclusão do helper até `SuccessConfirmed`;
+- `unifyd` foi morto com `SIGKILL` durante a importação de uma AppImage de 512 MiB; `restart-helper-ps.txt` mostra `runuser`/helper ainda ativos, `restart-recovery-status.txt` preserva o estado intermediário `unknown`/`verifying`, `unifyd-journalctl.txt` mostra `operacoes_interrompidas=1` no reinício e a reconciliação aguardou a conclusão do helper até `SuccessConfirmed`;
 - a remoção de limpeza da instalação grande também terminou `SuccessConfirmed`.
 
 `uni026-final-journal.csv`, `failure-journal.csv` e `uni026-operations.sqlite3` preservam o journal final. `uni026-evidence-txlogs/` contém a saída real de cada helper. `ownership-installed.json` e `final-state.txt` comprovam a instalação normal remanescente e o modo do launcher/artifact. `combined-output.txt` preserva a saída combinada da execução final, que terminou com `E2E_RESULT=PASS` e `FAILURE_E2E_RESULT=PASS`.

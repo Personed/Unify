@@ -1,6 +1,6 @@
 {
   "confirmation": {
-    "confirmed_at": 1796409350,
+    "confirmed_at": 1796409938,
     "effects_fingerprint": "2ab68b5ebbaf75f8",
     "plan_id": "plan-f6cec534b6dd4a10"
   },
@@ -8,7 +8,7 @@
   "plan": {
     "action": "install",
     "confidence": "provider_reported",
-    "created_at": 1796409332,
+    "created_at": 1796409920,
     "effects": [
       {
         "description": "Importar cópia byte a byte SHA-256 2a09ae163c2cc243449cf74401f2448ed79a26a2270680a061602f4230ad2387 sem executar o arquivo",
@@ -27,7 +27,7 @@
       }
     ],
     "effects_fingerprint": "2ab68b5ebbaf75f8",
-    "expires_at": 1796409632,
+    "expires_at": 1796410220,
     "from_version": null,
     "id": "plan-f6cec534b6dd4a10",
     "preconditions": [
