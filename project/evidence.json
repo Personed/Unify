@@ -70,6 +70,31 @@
         "https://github.com/Personed/Unify/actions/runs/47216153618",
         "https://github.com/Personed/Unify/actions/runs/47216153583"
       ]
+    },
+    "UNI-006": {
+      "status": "passed",
+      "commit": "c0e2813affa88e60f3cbd6d824afe9d93123822c",
+      "environment": "Ubuntu 24.04 do agente e GitHub Actions em contêineres descartáveis ubuntu:24.04, debian:13-slim, fedora:44, archlinux:base e opensuse/leap:16.0. Apenas consultas de leitura e fixtures controlados; nenhuma transação mutável de pacote foi executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "cargo test --locked -p unify-cli --test cli",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "GitHub Actions backend: cargo test --locked --workspace e ci/smoke.sh nas cinco distribuições"
+      ],
+      "summary": "O contrato JSON unify.cli v1 passou a envolver command/data/status/errors com versão explícita, erros fatais estruturados, códigos de saída documentados e distinção entre capabilities implementadas e disponibilidade operacional. providers separa backend, availability e operations; scan preserva erros por fonte. Saídas reais e exemplos são validados contra o JSON Schema; testes cobrem compatibilidade aditiva e rejeição de versão/forma incompatível. O smoke de CI foi migrado do formato v0 experimental para o envelope, validando APT/dpkg, RPM/DNF, Pacman, Zypper e fixture Flatpak com gerenciadores reais. A inspeção de providers permanece conservadora: executável presente sem probe é unknown; a incompatibilidade preexistente do snap 2.76 da VM com --format=json continua fora do suporte comprovado.",
+      "validatedAt": "2026-12-04T08:49:00Z",
+      "reviewer": "Devin — revisão da implementação, do contrato/esquema, dos testes de compatibilidade e da matriz de CI",
+      "reviewedAt": "2026-12-04T08:49:00Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/c0e2813affa88e60f3cbd6d824afe9d93123822c",
+        "https://github.com/Personed/Unify/pull/49",
+        "https://github.com/Personed/Unify/actions/runs/47298905835",
+        "https://github.com/Personed/Unify/actions/runs/47298905802"
+      ]
     }
   },
   "gateEvidence": {
