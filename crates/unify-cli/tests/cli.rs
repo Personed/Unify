@@ -1,4 +1,7 @@
-use std::{fs, process::Command};
+use std::{
+    fs,
+    process::{Command, Stdio},
+};
 
 fn isolated_unify(temp: &tempfile::TempDir) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_unify"));
@@ -495,4 +498,89 @@ fn contract_compatibility_ignores_additive_fields_but_rejects_version_or_shape_b
         .unwrap()
         .remove("capabilities");
     assert!(!jsonschema::is_valid(&schema, &wrong_shape));
+}
+
+#[test]
+fn watch_coalesces_removal_and_reconciles_without_losing_snapshot_contract() {
+    let temp = tempfile::tempdir().unwrap();
+    let images = temp.path().join("images");
+    fs::create_dir(&images).unwrap();
+    let image = images.join("Watched.AppImage");
+    fs::write(&image, b"\x7fELF\x02\x01\x01\0AI\x02").unwrap();
+    let db = temp.path().join("inventory.sqlite3");
+    let mut command = isolated_unify(&temp);
+    command
+        .arg("--db")
+        .arg(&db)
+        .arg("--json")
+        .arg("watch")
+        .arg("--appimage-dir")
+        .arg(images.to_str().unwrap())
+        .arg("--poll-interval-ms")
+        .arg("100")
+        .arg("--debounce-ms")
+        .arg("100")
+        .arg("--max-batch-events")
+        .arg("2")
+        .arg("--max-cycles")
+        .arg("8");
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let child = command.spawn().unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(250));
+    fs::remove_file(&image).unwrap();
+    let output = child.wait_with_output().unwrap();
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_matches_json_contract(&report);
+    assert_eq!(report["command"], "watch");
+    assert!(report["data"]["reconciliations"].as_u64().unwrap() >= 1);
+    assert!(report["data"]["events_observed"].as_u64().unwrap() >= 1);
+
+    let list = isolated_unify(&temp)
+        .arg("--db")
+        .arg(&db)
+        .arg("--json")
+        .arg("list")
+        .output()
+        .unwrap();
+    let list: serde_json::Value = serde_json::from_slice(&list.stdout).unwrap_or_else(|e| {
+        panic!(
+            "list stdout inválido: {e}; stderr={} status={}",
+            String::from_utf8_lossy(&list.stderr),
+            list.status
+        )
+    });
+    assert!(!list["data"]["applications"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|row| row["application"]["name"] == "Watched"));
+}
+
+#[test]
+fn watch_sigint_cancels_and_reports_final_counters() {
+    let temp = tempfile::tempdir().unwrap();
+    let images = temp.path().join("images");
+    fs::create_dir(&images).unwrap();
+    let mut command = isolated_unify(&temp);
+    command
+        .arg("--db")
+        .arg(temp.path().join("inventory.sqlite3"))
+        .arg("--json")
+        .arg("watch")
+        .arg("--appimage-dir")
+        .arg(images.to_str().unwrap())
+        .arg("--poll-interval-ms")
+        .arg("100")
+        .arg("--debounce-ms")
+        .arg("100");
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let child = command.spawn().unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(700));
+    let pid = rustix::process::Pid::from_raw(child.id() as i32).unwrap();
+    rustix::process::kill_process(pid, rustix::process::Signal::INT).unwrap();
+    let output = child.wait_with_output().unwrap();
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_matches_json_contract(&report);
+    assert_eq!(report["data"]["cancelled"], true);
+    assert!(report["data"]["observations"].as_u64().unwrap() >= 1);
 }

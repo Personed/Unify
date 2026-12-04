@@ -477,6 +477,35 @@
         "https://github.com/Personed/Unify/actions/runs/47336918001",
         "https://github.com/Personed/Unify/actions/runs/47336917951"
       ]
+    },
+    "UNI-010": {
+      "status": "passed",
+      "commit": "bd0227e38f76940efaac6c15346c9c1d282f5cda",
+      "environment": "Ubuntu 22.04.5 LTS da VM descartável do agente para implementação/testes locais; GitHub Actions em Ubuntu, Debian, Fedora, Arch e openSUSE. Observador executou sem elevação; nenhuma operação mutável/lifecycle foi habilitada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "cargo test -p unify-inventory --test watch",
+        "cargo test -p unify-cli --test cli watch_",
+        "perfil controlado de unify watch ocioso e com remoção em fixture isolada",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "git diff --check",
+        "GitHub Actions backend nas cinco distribuições e workflow de projeto"
+      ],
+      "summary": "Implementado unify watch como observador opcional e sem elevação por polling de metadados limitado. Eventos de criação, alteração, remoção e renome são agrupados por debounce e truncados por lote; estouro ou observação degradada exigem reconciliação pelo scan completo existente em vez de edição incremental. Mudanças durante a reconciliação permanecem visíveis na observação seguinte, e falhas transitórias preservam o snapshot anterior pelas regras já existentes de publicação. Contadores JSON expõem observações, frequência/ciclos, entradas/bytes, eventos, perdas e reconciliações; Ctrl-C e --max-cycles cancelam/limitam a execução. scan permanece modo explícito sem observador. Testes cobrem rajadas, perdas, renomes/remoções, concorrência, contrato e cancelamento. Perfil em fixture isolada, sem ser garantia de desempenho: 10 ciclos ociosos em 1,13 s com 11.060 KiB RSS máximo e nenhuma reconciliação; remoção em 1,32 s com 11.296 KiB RSS máximo, 1 reconciliação e 2 eventos.",
+      "validatedAt": "2026-12-04T13:43:45Z",
+      "reviewer": "Devin — revisão da implementação, contratos, testes de concorrência/limite/cancelamento, perfil em fixture e CI",
+      "reviewedAt": "2026-12-04T13:43:45Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/bd0227e38f76940efaac6c15346c9c1d282f5cda",
+        "https://github.com/Personed/Unify/pull/65",
+        "https://github.com/Personed/Unify/actions/runs/47345828234",
+        "https://github.com/Personed/Unify/actions/runs/47345828165"
+      ]
     }
   },
   "gateEvidence": {

@@ -17,7 +17,7 @@
     },
     "command": {
       "type": "string",
-      "enum": ["scan", "list", "providers", "doctor", "search", "info"]
+      "enum": ["scan", "watch", "list", "providers", "doctor", "search", "info"]
     },
     "status": {
       "type": "string",
@@ -41,6 +41,22 @@
             "anyOf": [
               { "type": "null" },
               { "$ref": "#/$defs/scanReport" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "command": { "const": "watch" } },
+        "required": ["command"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              { "type": "null" },
+              { "$ref": "#/$defs/watchReport" }
             ]
           }
         }
@@ -284,6 +300,68 @@
         "backend": { "$ref": "#/$defs/backend" },
         "availability": { "$ref": "#/$defs/availability" },
         "capabilities": { "$ref": "#/$defs/capabilities" }
+      }
+    },
+    "watchReport": {
+      "type": "object",
+      "required": [
+        "mode",
+        "cycles_completed",
+        "cancelled",
+        "event_batches",
+        "events_observed",
+        "dropped_events",
+        "observations",
+        "max_entries_seen",
+        "max_path_bytes",
+        "limit_observations",
+        "reconciliations",
+        "reconciliation_failures",
+        "limits",
+        "last_scan"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "mode": { "const": "polling_reconcile" },
+        "cycles_completed": { "type": "integer", "minimum": 0 },
+        "cancelled": { "type": "boolean" },
+        "event_batches": { "type": "integer", "minimum": 0 },
+        "events_observed": { "type": "integer", "minimum": 0 },
+        "dropped_events": { "type": "integer", "minimum": 0 },
+        "observations": { "type": "integer", "minimum": 0 },
+        "max_entries_seen": { "type": "integer", "minimum": 0 },
+        "max_path_bytes": { "type": "integer", "minimum": 0 },
+        "limit_observations": { "type": "integer", "minimum": 0 },
+        "reconciliations": { "type": "integer", "minimum": 0 },
+        "reconciliation_failures": { "type": "integer", "minimum": 0 },
+        "limits": {
+          "type": "object",
+          "required": [
+            "poll_interval_ms",
+            "debounce_ms",
+            "max_batch_events",
+            "max_roots",
+            "max_depth",
+            "max_entries",
+            "max_path_bytes"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "poll_interval_ms": { "type": "integer", "minimum": 1 },
+            "debounce_ms": { "type": "integer", "minimum": 1 },
+            "max_batch_events": { "type": "integer", "minimum": 1 },
+            "max_roots": { "type": "integer", "minimum": 1 },
+            "max_depth": { "type": "integer", "minimum": 1 },
+            "max_entries": { "type": "integer", "minimum": 1 },
+            "max_path_bytes": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "last_scan": {
+          "anyOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/scanReport" }
+          ]
+        }
       }
     },
     "scanReport": {

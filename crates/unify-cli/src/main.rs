@@ -15,7 +15,10 @@ use unify_core::{
     AvailabilityState, BackendDescription, BackendKind, Envelope, ErrorCode, IdentityIndex,
     Provider, ProviderAvailability, ProviderId, PublicError, ResponseStatus, Scope, Source,
 };
-use unify_inventory::{InstalledApplication, Inventory};
+use unify_inventory::{
+    watch::{sleep_with_cancel, PollingWatcher, WatchCancellation, WatchLimits},
+    InstalledApplication, Inventory,
+};
 use unify_providers::{
     native_capabilities, AppImages, DesktopEntries, Distribution, NativeQuery, QueryError,
     SnapQuery, ZypperQuery,
@@ -51,6 +54,30 @@ enum Action {
         #[arg(long, value_name = "ARQUIVO")]
         appstream: Vec<PathBuf>,
     },
+    /// Observa raízes limitadas e reconcilia mudanças por scan completo.
+    Watch {
+        /// Diretório de AppImages. Pode ser repetido e substitui os padrões.
+        #[arg(long, value_name = "DIRETÓRIO")]
+        appimage_dir: Vec<PathBuf>,
+        /// Manifesto TOML explícito de identidades. Pode ser repetido.
+        #[arg(long, value_name = "ARQUIVO")]
+        manifest: Vec<PathBuf>,
+        /// Catálogo AppStream XML ou DEP-11 YAML, opcionalmente gzip.
+        #[arg(long, value_name = "ARQUIVO")]
+        appstream: Vec<PathBuf>,
+        /// Intervalo mínimo entre observações de metadados.
+        #[arg(long, default_value_t = 2000)]
+        poll_interval_ms: u64,
+        /// Janela para agrupar rajadas antes da reconciliação.
+        #[arg(long, default_value_t = 750)]
+        debounce_ms: u64,
+        /// Máximo de eventos preservados por lote antes de declarar perda.
+        #[arg(long, default_value_t = 256)]
+        max_batch_events: usize,
+        /// Limite de ciclos para execução controlada; sem ele, aguarda interrupção.
+        #[arg(long, value_name = "N")]
+        max_cycles: Option<u64>,
+    },
     /// Lista os aplicativos do último inventário.
     List,
     /// Exibe a disponibilidade e as capacidades de cada provider.
@@ -71,6 +98,24 @@ struct ScanReport {
 }
 
 #[derive(Serialize)]
+struct WatchReport {
+    mode: &'static str,
+    cycles_completed: u64,
+    cancelled: bool,
+    event_batches: usize,
+    events_observed: usize,
+    dropped_events: usize,
+    observations: usize,
+    max_entries_seen: usize,
+    max_path_bytes: usize,
+    limit_observations: usize,
+    reconciliations: usize,
+    reconciliation_failures: usize,
+    limits: WatchLimits,
+    last_scan: Option<ScanReport>,
+}
+
+#[derive(Serialize)]
 struct SourceReport {
     source: Source,
     #[serde(flatten)]
@@ -84,6 +129,17 @@ enum ScanStatus {
     Updated { installations: usize },
     Unavailable { availability: ProviderAvailability },
     Failed { error: PublicError },
+}
+
+fn scan_errors(report: &ScanReport) -> Vec<PublicError> {
+    report
+        .sources
+        .iter()
+        .filter_map(|source| match &source.status {
+            ScanStatus::Failed { error } => Some(error.clone()),
+            _ => None,
+        })
+        .collect()
 }
 
 #[derive(Serialize)]
@@ -139,6 +195,7 @@ impl Action {
     const fn name(&self) -> &'static str {
         match self {
             Self::Scan { .. } => "scan",
+            Self::Watch { .. } => "watch",
             Self::List => "list",
             Self::Providers => "providers",
             Self::Doctor => "doctor",
@@ -234,14 +291,7 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
             appstream,
         } => {
             let report = scan(&mut inventory, appimage_dir, manifest, appstream)?;
-            let errors: Vec<_> = report
-                .sources
-                .iter()
-                .filter_map(|source| match &source.status {
-                    ScanStatus::Failed { error } => Some(error.clone()),
-                    _ => None,
-                })
-                .collect();
+            let errors = scan_errors(&report);
             let response_status = if errors.is_empty() {
                 ResponseStatus::Ok
             } else {
@@ -284,6 +334,96 @@ fn run(cli: Cli, out: &mut impl Write) -> Result<ExitCode> {
                 for warning in &report.warnings {
                     eprintln!("AppStream: {}", printable(warning));
                 }
+            }
+            if response_status == ResponseStatus::PartialFailure {
+                return Ok(ExitCode::FAILURE);
+            }
+        }
+        Action::Watch {
+            appimage_dir,
+            manifest,
+            appstream,
+            poll_interval_ms,
+            debounce_ms,
+            max_batch_events,
+            max_cycles,
+        } => {
+            let roots = watch_roots(&appimage_dir)?;
+            let limits = WatchLimits {
+                poll_interval_ms,
+                debounce_ms,
+                max_batch_events,
+                ..WatchLimits::default()
+            };
+            limits.validate().map_err(|error| {
+                usage_error(format!("limites do observador inválidos: {error:#}"))
+            })?;
+            let mut watcher = PollingWatcher::new(roots, limits.clone())
+                .map_err(|error| usage_error(format!("observador inválido: {error:#}")))?;
+            let cancellation = WatchCancellation::new();
+            let handler_cancel = cancellation.clone();
+            ctrlc::set_handler(move || handler_cancel.cancel()).map_err(|error| {
+                fatal_error(
+                    ErrorCode::InternalError,
+                    format!("registrar interrupção do observador: {error}"),
+                    false,
+                )
+            })?;
+            let baseline = watcher.observe_once().map_err(|error| {
+                fatal_error(
+                    ErrorCode::InternalError,
+                    format!("observação inicial: {error:#}"),
+                    false,
+                )
+            })?;
+            let initial = scan(
+                &mut inventory,
+                appimage_dir.clone(),
+                manifest.clone(),
+                appstream.clone(),
+            )?;
+            let report = watch_loop(
+                &mut inventory,
+                &mut watcher,
+                cancellation,
+                appimage_dir,
+                manifest,
+                appstream,
+                max_cycles,
+                limits,
+                baseline,
+                initial,
+            )?;
+            let errors = report
+                .last_scan
+                .as_ref()
+                .map(scan_errors)
+                .unwrap_or_default();
+            let response_status = if errors.is_empty() {
+                ResponseStatus::Ok
+            } else {
+                ResponseStatus::PartialFailure
+            };
+            if cli.json {
+                write_json(
+                    out,
+                    &Envelope::new("watch", response_status, &report, errors),
+                )?;
+            } else {
+                writeln!(
+                    out,
+                    "observador {}: ciclos={} eventos={} lotes={} reconciliacoes={} perdas={}",
+                    if report.cancelled {
+                        "cancelado"
+                    } else {
+                        "concluído"
+                    },
+                    report.cycles_completed,
+                    report.events_observed,
+                    report.event_batches,
+                    report.reconciliations,
+                    report.dropped_events,
+                )?;
             }
             if response_status == ResponseStatus::PartialFailure {
                 return Ok(ExitCode::FAILURE);
@@ -722,6 +862,124 @@ fn scan(
         sources,
         warnings,
     })
+}
+
+fn watch_roots(appimage_dir: &[PathBuf]) -> Result<Vec<PathBuf>> {
+    let mut roots = if appimage_dir.is_empty() {
+        default_appimage_roots()?
+    } else {
+        appimage_dir.to_vec()
+    };
+    let (user_desktop, system_desktop) = desktop_entry_roots()?;
+    roots.push(user_desktop);
+    roots.extend(system_desktop);
+
+    if let Ok(distribution) = Distribution::detect() {
+        match distribution.provider() {
+            Some(ProviderId::Apt) => roots.push(PathBuf::from("/var/lib/dpkg/status")),
+            Some(ProviderId::Dnf) | Some(ProviderId::Zypper) => {
+                roots.push(PathBuf::from("/var/lib/rpm/rpmdb.sqlite"))
+            }
+            Some(ProviderId::Pacman) => roots.push(PathBuf::from("/var/lib/pacman/local")),
+            _ => {}
+        }
+    }
+    if let Some(home) = env::var_os("HOME") {
+        roots.push(PathBuf::from(home).join(".local/share/flatpak/repo/refs/heads"));
+    }
+    roots.push(PathBuf::from("/var/lib/flatpak/repo/refs/heads"));
+    roots.push(PathBuf::from("/var/lib/snapd/state.json"));
+    roots.sort();
+    roots.dedup();
+    Ok(roots)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn watch_loop(
+    inventory: &mut Inventory,
+    watcher: &mut PollingWatcher,
+    cancellation: WatchCancellation,
+    appimage_dir: Vec<PathBuf>,
+    manifest: Vec<PathBuf>,
+    appstream: Vec<PathBuf>,
+    max_cycles: Option<u64>,
+    limits: WatchLimits,
+    baseline: unify_inventory::watch::WatchObservation,
+    initial_scan: ScanReport,
+) -> Result<WatchReport> {
+    let mut report = WatchReport {
+        mode: "polling_reconcile",
+        cycles_completed: 0,
+        cancelled: false,
+        event_batches: 0,
+        events_observed: 0,
+        dropped_events: 0,
+        observations: 1,
+        max_entries_seen: baseline.entries_seen,
+        max_path_bytes: baseline.path_bytes,
+        limit_observations: usize::from(baseline.limit_exceeded),
+        reconciliations: 0,
+        reconciliation_failures: 0,
+        limits,
+        last_scan: Some(initial_scan),
+    };
+    let poll_interval = std::time::Duration::from_millis(report.limits.poll_interval_ms);
+    let debounce = std::time::Duration::from_millis(report.limits.debounce_ms);
+    let mut pending_since: Option<std::time::Instant> = None;
+    let mut pending_events = 0_usize;
+    let mut pending_dropped = 0_usize;
+    loop {
+        if cancellation.cancelled() || max_cycles.is_some_and(|max| report.cycles_completed >= max)
+        {
+            break;
+        }
+        if sleep_with_cancel(poll_interval, &cancellation) {
+            report.cancelled = true;
+            break;
+        }
+        report.cycles_completed += 1;
+        let observation = watcher.observe_once()?;
+        report.observations += 1;
+        report.max_entries_seen = report.max_entries_seen.max(observation.entries_seen);
+        report.max_path_bytes = report.max_path_bytes.max(observation.path_bytes);
+        report.limit_observations += usize::from(observation.limit_exceeded);
+        if !observation.events.is_empty() || observation.reconcile_required {
+            if pending_since.is_none() {
+                pending_since = Some(std::time::Instant::now());
+                report.event_batches += 1;
+            }
+            pending_events += observation.events.len();
+            pending_dropped += observation.dropped_events;
+        }
+        if pending_since.is_some_and(|started| started.elapsed() >= debounce) {
+            match scan(
+                inventory,
+                appimage_dir.clone(),
+                manifest.clone(),
+                appstream.clone(),
+            ) {
+                Ok(scan_report) => {
+                    report.reconciliations += 1;
+                    report.events_observed += pending_events;
+                    report.dropped_events += pending_dropped;
+                    report.last_scan = Some(scan_report);
+                }
+                Err(error) => {
+                    report.reconciliation_failures += 1;
+                    report.events_observed += pending_events;
+                    report.dropped_events += pending_dropped;
+                    if report.reconciliation_failures >= 3 {
+                        return Err(error.context("três reconciliações consecutivas falharam"));
+                    }
+                }
+            }
+            pending_since = None;
+            pending_events = 0;
+            pending_dropped = 0;
+        }
+    }
+    report.cancelled |= cancellation.cancelled();
+    Ok(report)
 }
 
 fn public_provider_error(source: Source, error: &anyhow::Error) -> PublicError {

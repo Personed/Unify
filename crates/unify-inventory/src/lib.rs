@@ -1,4 +1,5 @@
 //! SQLite persistence for source snapshots.
+pub mod watch;
 use anyhow::{ensure, Context, Result};
 use rusqlite::{
     params, Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior,

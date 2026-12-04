@@ -22,6 +22,7 @@ ed25519-dalek = "2"
 yaml_serde = "0.10"
 tempfile = "3.20"
 toml = "0.8"
+ctrlc = "3.5"
 unify-core = { path = "crates/unify-core" }
 unify-providers = { path = "crates/unify-providers" }
 unify-inventory = { path = "crates/unify-inventory" }
