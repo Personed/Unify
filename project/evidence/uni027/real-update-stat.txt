@@ -1,0 +1,3 @@
+artifact-mode=755 artifact-bytes=48638456
+backup-mode=755 backup-bytes=53359808
+launcher-mode=644 launcher-bytes=409 launcher-path=/home/ubuntu/.local/share/applications/unify-appimage-f1747cf60058e99f.desktop

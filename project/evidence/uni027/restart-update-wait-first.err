@@ -1,0 +1,1 @@
+Error: timeout aguardando operação; último estado {"schema_version":1,"operation_id":"op-fbc6bb44d75a736e","status":"Unknown","phase":"Verifying","cancel_requested":false,"idempotency_key":"uni027-restart-update-r9"}

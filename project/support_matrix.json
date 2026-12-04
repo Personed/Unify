@@ -222,8 +222,8 @@
       "lifecycle": "lifecycle_validated",
       "flatpak": "unverified",
       "scope": "v1,foundation",
-      "operation": "appimage_user_import_remove",
-      "evidenceCommit": "958a449bdf176cf5a46160f15bd28c0cd095e672"
+      "operation": "appimage_user_import_update_remove",
+      "evidenceCommit": "4c4251986e0ae5c230ee6d3bd5b87e4bc4641d05"
     }
   ],
   "requirementTaskGateLinks": [

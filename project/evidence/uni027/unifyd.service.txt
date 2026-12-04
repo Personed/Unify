@@ -1,0 +1,41 @@
+[Unit]
+Description=Unify privileged operation manager
+Documentation=https://github.com/Personed/Unify
+After=dbus.service polkit.service
+Requires=dbus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/unifyd
+Restart=on-failure
+RestartSec=2s
+# Somente o processo principal é encerrado pelo systemd; uma transação
+# Pacman já iniciada continua sob autoridade do Pacman e é reconciliada.
+KillMode=process
+StateDirectory=unify
+StateDirectoryMode=0750
+LogsDirectory=unify
+UMask=0077
+NoNewPrivileges=true
+# O serviço não pode usar tmp privado: helpers user-scope precisam abrir o
+# arquivo byte-exato visível no /tmp compartilhado do chamador. Eles executam
+# como o UID proprietário e nunca executam o artifact.
+PrivateTmp=false
+# O serviço executa gerenciadores nativos. Pacman precisa escrever o sistema
+# e preservar bits setuid legítimos; Flatpak/AppImage user precisam gravar a
+# instalação do próprio usuário sob a home daquele usuário. Essas fronteiras
+# ficam deliberadamente abertas; as demais permanecem restritas.
+ProtectSystem=false
+ProtectHome=false
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=false
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+LimitNOFILE=1024
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=multi-user.target

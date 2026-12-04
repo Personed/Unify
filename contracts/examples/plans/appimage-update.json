@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "plan-example-appimage-update",
+  "action": "update",
+  "target": {
+    "source": {
+      "provider": "appimage",
+      "scope": "user"
+    },
+    "native_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "locator": "managed/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "version": null,
+    "architecture": "x86_64",
+    "origin": "urlhex:68747470733a2f2f6578616d706c652e6f72672f6170702e417070496d616765",
+    "path": null,
+    "owner_uid": 1000,
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "desktop_entry_id": "unify-appimage-aaaaaaaaaaaaaaaa.desktop"
+  },
+  "created_at": 1764862800,
+  "expires_at": 1764863100,
+  "from_version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "to_version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "effects": [
+    {
+      "kind": "appimage_update_staged",
+      "description": "Baixar/copiar URL HTTPS https://example.org/app.AppImage para staging e verificar SHA-256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb sem executar o artifact",
+      "reversible": false
+    },
+    {
+      "kind": "appimage_update_preserve_launcher",
+      "description": "Preservar o launcher estável da linhagem e trocar atomicamente seu alvo somente após verificação",
+      "reversible": false
+    },
+    {
+      "kind": "appimage_update_backup_retained",
+      "description": "Reter uma cópia byte a byte da versão aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa dentro da instalação gerenciada",
+      "reversible": false
+    },
+    {
+      "kind": "appimage_user_data_preserved",
+      "description": "Preservar dados pessoais, fontes e arquivos não gerenciados",
+      "reversible": false
+    }
+  ],
+  "preconditions": [
+    {
+      "kind": "appimage_update_digest",
+      "description": "Artifact novo só pode substituir a versão ativa após SHA-256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb e arquitetura confirmados"
+    },
+    {
+      "kind": "appimage_no_execute",
+      "description": "Nenhuma execução da AppImage ocorre no download, verificação ou troca"
+    },
+    {
+      "kind": "appimage_update_recovery",
+      "description": "Interrupção deixa a versão antiga ativa antes da troca ou a nova ativa após a troca; backup retido não é rollback público automático"
+    }
+  ],
+  "confidence": "provider_reported",
+  "state_fingerprint": "example-state-appimage-update",
+  "effects_fingerprint": "example-effects-appimage-update"
+}

@@ -1,0 +1,4 @@
+operation_id,action,status,phase,target_key,outcome_detail
+op-54e3d003c23897f1,install,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-7fce467d4743c303,update,success_confirmed,completed,appimage:user:managed/f1747cf60058e99f1bb9099ee9787d16c10241313b7acec81810ea1b1e568c11#uid=1000,"confirmado por nova consulta do provider"
+op-fcdc921479ecc8d0,remove,success_confirmed,completed,appimage:user:managed/52a58d7edf49eecf62b9d04e574406509cf58f204f0616b72724df03b1f3d37e#uid=1000,"confirmado por nova consulta do provider"

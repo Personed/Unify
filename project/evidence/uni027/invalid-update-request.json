@@ -1,0 +1,73 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796417663,
+    "effects_fingerprint": "efbb2adca4ead939",
+    "plan_id": "plan-fd90c4a864a6a96f"
+  },
+  "idempotency_key": "uni027-invalid-update-r9",
+  "plan": {
+    "action": "update",
+    "confidence": "provider_reported",
+    "created_at": 1796417663,
+    "effects": [
+      {
+        "description": "Baixar/copiar URL HTTPS https://github.com/AppImageCommunity/AppImageUpdate/releases/download/2.0.0-alpha-1-20251018/AppImageUpdate-x86_64.AppImage para staging e verificar SHA-256 0000000000000000000000000000000000000000000000000000000000000000 sem executar o artifact",
+        "kind": "appimage_update_staged",
+        "reversible": false
+      },
+      {
+        "description": "Preservar o launcher estável da linhagem e trocar atomicamente seu alvo somente após verificação",
+        "kind": "appimage_update_preserve_launcher",
+        "reversible": false
+      },
+      {
+        "description": "Reter uma cópia byte a byte da versão a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d dentro da instalação gerenciada",
+        "kind": "appimage_update_backup_retained",
+        "reversible": false
+      },
+      {
+        "description": "Preservar dados pessoais, fontes e arquivos não gerenciados",
+        "kind": "appimage_user_data_preserved",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "efbb2adca4ead939",
+    "expires_at": 1796417963,
+    "from_version": "a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
+    "id": "plan-fd90c4a864a6a96f",
+    "preconditions": [
+      {
+        "description": "Artifact novo só pode substituir a versão ativa após SHA-256 0000000000000000000000000000000000000000000000000000000000000000 e arquitetura confirmados",
+        "kind": "appimage_update_digest"
+      },
+      {
+        "description": "Nenhuma execução da AppImage ocorre no download, verificação ou troca",
+        "kind": "appimage_no_execute"
+      },
+      {
+        "description": "Interrupção deixa a versão antiga ativa antes da troca ou a nova ativa após a troca; backup retido não é rollback público automático",
+        "kind": "appimage_update_recovery"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "c439e2cabea9d168",
+    "target": {
+      "architecture": "x86_64",
+      "desktop_entry_id": "unify-appimage-a0079cf1ff9d7f5f.desktop",
+      "locator": "managed/a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
+      "native_id": "a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
+      "origin": "urlhex:68747470733a2f2f6769746875622e636f6d2f417070496d616765436f6d6d756e6974792f417070496d6167655570646174652f72656c65617365732f646f776e6c6f61642f322e302e302d616c7068612d312d32303235313031382f417070496d6167655570646174652d7838365f36342e417070496d616765",
+      "owner_uid": 1000,
+      "path": null,
+      "revision": "a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
+      "source": {
+        "provider": "appimage",
+        "scope": "user"
+      },
+      "version": null
+    },
+    "to_version": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "resource_key": "appimage/user/1000",
+  "schema_version": 1
+}

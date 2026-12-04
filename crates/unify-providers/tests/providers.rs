@@ -524,7 +524,10 @@ fn appimage_discovery_limits_are_enforced_and_lifecycle_is_scoped() {
         capabilities.remove,
         unify_core::Operation::RequiresAuthorization
     );
-    assert_eq!(capabilities.update, unify_core::Operation::Unsupported);
+    assert_eq!(
+        capabilities.update,
+        unify_core::Operation::RequiresAuthorization
+    );
     assert!(capabilities
         .write_operations_note
         .as_deref()

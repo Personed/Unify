@@ -1,0 +1,73 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796418127,
+    "effects_fingerprint": "f2c16b271baafd8a",
+    "plan_id": "plan-112292ca503dda72"
+  },
+  "idempotency_key": "uni027-cancel-queued-r9",
+  "plan": {
+    "action": "update",
+    "confidence": "provider_reported",
+    "created_at": 1796418127,
+    "effects": [
+      {
+        "description": "Baixar/copiar arquivo local /tmp/cancel-new.AppImage para staging e verificar SHA-256 f08901c19bee94939d2289514e496f042bca3747cf9e53cda15bd478a3be0548 sem executar o artifact",
+        "kind": "appimage_update_staged",
+        "reversible": false
+      },
+      {
+        "description": "Preservar o launcher estável da linhagem e trocar atomicamente seu alvo somente após verificação",
+        "kind": "appimage_update_preserve_launcher",
+        "reversible": false
+      },
+      {
+        "description": "Reter uma cópia byte a byte da versão 75443259bb634645499f0650e97177b0b123a23871ae2f112edd3fe290fc9abd dentro da instalação gerenciada",
+        "kind": "appimage_update_backup_retained",
+        "reversible": false
+      },
+      {
+        "description": "Preservar dados pessoais, fontes e arquivos não gerenciados",
+        "kind": "appimage_user_data_preserved",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "f2c16b271baafd8a",
+    "expires_at": 1796418427,
+    "from_version": "75443259bb634645499f0650e97177b0b123a23871ae2f112edd3fe290fc9abd",
+    "id": "plan-112292ca503dda72",
+    "preconditions": [
+      {
+        "description": "Artifact novo só pode substituir a versão ativa após SHA-256 f08901c19bee94939d2289514e496f042bca3747cf9e53cda15bd478a3be0548 e arquitetura confirmados",
+        "kind": "appimage_update_digest"
+      },
+      {
+        "description": "Nenhuma execução da AppImage ocorre no download, verificação ou troca",
+        "kind": "appimage_no_execute"
+      },
+      {
+        "description": "Interrupção deixa a versão antiga ativa antes da troca ou a nova ativa após a troca; backup retido não é rollback público automático",
+        "kind": "appimage_update_recovery"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "3adc1750ee168db3",
+    "target": {
+      "architecture": "x86_64",
+      "desktop_entry_id": "unify-appimage-75443259bb634645.desktop",
+      "locator": "managed/75443259bb634645499f0650e97177b0b123a23871ae2f112edd3fe290fc9abd",
+      "native_id": "75443259bb634645499f0650e97177b0b123a23871ae2f112edd3fe290fc9abd",
+      "origin": "filehex:2f746d702f63616e63656c2d6e65772e417070496d616765",
+      "owner_uid": 1000,
+      "path": null,
+      "revision": "75443259bb634645499f0650e97177b0b123a23871ae2f112edd3fe290fc9abd",
+      "source": {
+        "provider": "appimage",
+        "scope": "user"
+      },
+      "version": null
+    },
+    "to_version": "f08901c19bee94939d2289514e496f042bca3747cf9e53cda15bd478a3be0548"
+  },
+  "resource_key": "appimage/user/1000",
+  "schema_version": 1
+}

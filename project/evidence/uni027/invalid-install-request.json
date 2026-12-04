@@ -1,0 +1,63 @@
+{
+  "confirmation": {
+    "confirmed_at": 1796417662,
+    "effects_fingerprint": "291b64a365c07568",
+    "plan_id": "plan-4eeada9e241c2d21"
+  },
+  "idempotency_key": "uni027-invalid-install-r9",
+  "plan": {
+    "action": "install",
+    "confidence": "provider_reported",
+    "created_at": 1796417662,
+    "effects": [
+      {
+        "description": "Importar cópia byte a byte SHA-256 a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d sem executar o arquivo",
+        "kind": "appimage_import",
+        "reversible": false
+      },
+      {
+        "description": "Criar somente launcher marcado como pertencente à instalação gerenciada",
+        "kind": "appimage_owned_launcher",
+        "reversible": false
+      },
+      {
+        "description": "Preservar o arquivo de origem e todos os dados pessoais",
+        "kind": "appimage_source_preserved",
+        "reversible": false
+      }
+    ],
+    "effects_fingerprint": "291b64a365c07568",
+    "expires_at": 1796417962,
+    "from_version": null,
+    "id": "plan-4eeada9e241c2d21",
+    "preconditions": [
+      {
+        "description": "Origem revalidada com SHA-256 a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d antes e durante a importação",
+        "kind": "appimage_digest"
+      },
+      {
+        "description": "Nenhuma execução da AppImage ocorre na descoberta, importação ou verificação",
+        "kind": "appimage_no_execute"
+      }
+    ],
+    "schema_version": 1,
+    "state_fingerprint": "07f472e6ff133d5d",
+    "target": {
+      "architecture": "x86_64",
+      "desktop_entry_id": "unify-appimage-a0079cf1ff9d7f5f.desktop",
+      "locator": "managed/a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
+      "native_id": "a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d",
+      "origin": "filehex:2f746d702f696e76616c69642d6f6c642e417070496d616765",
+      "owner_uid": 1000,
+      "path": null,
+      "source": {
+        "provider": "appimage",
+        "scope": "user"
+      },
+      "version": null
+    },
+    "to_version": "a0079cf1ff9d7f5f22762def736c2cde0089637f5e741196e6a430fa9eb6628d"
+  },
+  "resource_key": "appimage/user/1000",
+  "schema_version": 1
+}
