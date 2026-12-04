@@ -286,6 +286,32 @@
         "https://github.com/Personed/Unify/actions/runs/47313517130",
         "https://github.com/Personed/Unify/actions/runs/47313517214"
       ]
+    },
+    "UNI-016": {
+      "status": "passed",
+      "commit": "531ff852e788997ad18f05b93af85907b86164b0",
+      "environment": "Ubuntu 24.04 do agente com system bus D-Bus e polkitd reais, sem sessões loginctl; testes positivos/negativos executados como root com clientes uid 1000 e política/configuração temporárias em ambiente descartável. GitHub Actions passou nas cinco distribuições. Nenhuma operação lifecycle ou transação nativa mutável executada.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "dbus-run-session -- cargo test --locked -p unify-ipc --test ipc real_session_bus",
+        "sudo -E env PATH=\"$PATH\" cargo test -p unify-ipc --test polkit real_polkit -- --nocapture",
+        "sudo -E env PATH=\"$PATH\" cargo test -p unify-ipc --test polkit_service real_system -- --nocapture",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render"
+      ],
+      "summary": "Serviço de sistema pode exigir Polkit antes de enfileirar operações system. A identidade vem do nome único D-Bus e é revalidada como unix-process via GetConnectionUnixProcessID, /proc/<pid>/stat e start-time; UID/usuário declarado e campos desconhecidos são rejeitados. Ações install/update/remove têm política candidata auth_admin. O fingerprint SHA-256 do plano/provider/escopo/ação/alvo/recurso é calculado no serviço e enviado com plano/alvo a CheckAuthorization; não há token/cache de aprovação, portanto plano ou alvo alterado exige nova verificação. Testes reais distinguiram autorizado, negado, desafio, agente ausente, aprovação e cancelamento; teste do serviço autorizou update de uid 1000, negou install, reportou agente ausente e rejeitou escopo user. A ausência de sessões loginctl exigiu agente de teste root para a prova interativa; agente gráfico em sessão Wayland real, executor lifecycle e systemd permanecem fora do aceite desta fatia.",
+      "validatedAt": "2026-12-04T10:56:36Z",
+      "reviewer": "Devin — revisão da fronteira de privilégios, vínculo de plano, testes Polkit/D-Bus reais e CI",
+      "reviewedAt": "2026-12-04T10:56:36Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/531ff852e788997ad18f05b93af85907b86164b0",
+        "https://github.com/Personed/Unify/pull/58",
+        "https://github.com/Personed/Unify/actions/runs/47319689585",
+        "https://github.com/Personed/Unify/actions/runs/47319689587"
+      ]
     }
   },
   "gateEvidence": {

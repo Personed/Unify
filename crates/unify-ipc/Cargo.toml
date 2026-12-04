@@ -9,9 +9,11 @@ publish.workspace = true
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 unify-core.workspace = true
 unify-operations.workspace = true
 zbus.workspace = true
+zvariant.workspace = true
 tokio.workspace = true
 
 [dev-dependencies]

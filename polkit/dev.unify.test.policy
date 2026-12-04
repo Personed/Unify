@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Unify test</vendor>
+  <vendor_url>https://github.com/Personed/Unify</vendor_url>
+  <action id="dev.unify.operation.update">
+    <description>Test Unify update authorization</description>
+    <message>Authentication is required for a Unify update test</message>
+    <defaults><allow_any>yes</allow_any><allow_inactive>yes</allow_inactive><allow_active>yes</allow_active></defaults>
+  </action>
+  <action id="dev.unify.operation.install">
+    <description>Test Unify install authorization</description>
+    <message>Authentication is required for a Unify install test</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>no</allow_active></defaults>
+  </action>
+  <action id="dev.unify.operation.remove">
+    <description>Test Unify remove authorization</description>
+    <message>Authentication is required for a Unify remove test</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+  </action>
+</policyconfig>

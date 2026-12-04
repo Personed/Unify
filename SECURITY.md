@@ -40,10 +40,10 @@ O encerramento da árvore limitada é exclusivo das consultas de inventário. Es
 
 - O plano vincula IDs de operação e ações ao alvo nativo completo, provider, escopo, instância/UID, origem, pré-condições e prazo de validade. Seleção baseada somente no nome ou ID do aplicativo é insuficiente.
 - A execução confirma o estado e a capacidade atuais. Mudança de alvo, versão, origem, dependências, permissões ou impacto invalida a confirmação do plano anterior. O executor deve rejeitar planos expirados ou incompatíveis.
-- O serviço determina o chamador pelas credenciais do barramento. UID, caminho e autorização alegados pelo payload não são autoridades. Operações entre usuários e alterações de sistema exigem políticas explícitas.
+- O serviço determina o chamador pelas credenciais do barramento e o revalida como processo nativo (`GetConnectionUnixProcessID`, `/proc/<pid>/stat`, `start-time`). UID, usuário alvo, caminho e autorização alegados pelo payload não são autoridades; campos desconhecidos são rejeitados. Operações entre usuários e alterações de sistema exigem políticas explícitas.
 - D-Bus usa tipos e versões definidos, limites de mensagens, erros estruturados e uma lista de operações permitidas. Não expõe shell, flags livres, templates de comandos, caminhos de executáveis ou ambiente arbitrário.
 - Nomes, refs e caminhos recebidos são dados. A implementação valida a gramática do provider e impede que se tornem opções extras, comandos ou destinos fora da instalação selecionada.
-- Polkit decide autorização da ação; a interface confirma consequências ao usuário. Um token de plano não substitui nenhum desses controles. Desconexão, expiração e cancelamento da autenticação precisam de resultados definidos.
+- Polkit decide autorização da ação; a interface confirma consequências ao usuário. Um token de plano não substitui nenhum desses controles. O serviço calcula o fingerprint do plano no lado confiável, não mantém cache/token de aprovação e trata negação, desafio, agente ausente, cancelamento e falha como resultados distintos. Desconexão, expiração e cancelamento da autenticação precisam de resultados definidos.
 - Scanner, CLI e GUI permanecem sem elevação. O usuário não deve precisar executar a interface como root para compensar uma falha de autorização ou de integração do serviço.
 
 ### Locks, journal e interrupção — UNI-014, UNI-017 e UNI-018

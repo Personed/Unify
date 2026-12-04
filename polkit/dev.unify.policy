@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Unify</vendor>
+  <vendor_url>https://github.com/Personed/Unify</vendor_url>
+  <action id="dev.unify.operation.install">
+    <description>Install applications with Unify</description>
+    <message>Authentication is required to install applications</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+  </action>
+  <action id="dev.unify.operation.update">
+    <description>Update applications with Unify</description>
+    <message>Authentication is required to update applications</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+  </action>
+  <action id="dev.unify.operation.remove">
+    <description>Remove applications with Unify</description>
+    <message>Authentication is required to remove applications</message>
+    <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+  </action>
+</policyconfig>
