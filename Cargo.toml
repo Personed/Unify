@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/unify-core", "crates/unify-providers", "crates/unify-inventory", "crates/unify-cli"]
+members = ["crates/unify-core", "crates/unify-providers", "crates/unify-inventory", "crates/unify-operations", "crates/unify-cli"]
 resolver = "2"
 
 [workspace.package]
@@ -23,6 +23,7 @@ toml = "0.8"
 unify-core = { path = "crates/unify-core" }
 unify-providers = { path = "crates/unify-providers" }
 unify-inventory = { path = "crates/unify-inventory" }
+unify-operations = { path = "crates/unify-operations" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -213,6 +213,30 @@
         "https://github.com/Personed/Unify/actions/runs/47309084308",
         "https://github.com/Personed/Unify/actions/runs/47309084427"
       ]
+    },
+    "UNI-014": {
+      "status": "passed",
+      "commit": "ae7bc71335f6489ed878736f2aff89ab9b7b66ef",
+      "environment": "Ubuntu 24.04 do agente e GitHub Actions nas cinco distribuições descartáveis. Testes SQLite controlados; nenhuma operação de pacote nem lock nativo real foi alterado.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 scripts/project.py render",
+        "GitHub Actions backend nas cinco distribuições"
+      ],
+      "summary": "Novo crate unify-operations persiste fila/journal SQLite com idempotency_key única, conflitos por alvo/recurso, observação não destrutiva de locks externos, estados unknown/success_reported/success_confirmed/partial_failure, reconciliação pós-crash e cancelamento por fase/capability. Testes cobrem quatro enqueues concorrentes, reenvio idempotente, conflitos, lock externo preservado, crash/reabertura e cancelamento. Nenhum lifecycle foi habilitado nem atomicidade global prometida.",
+      "validatedAt": "2026-12-04T09:56:19Z",
+      "reviewer": "Devin — revisão do journal, concorrência, recuperação e CI",
+      "reviewedAt": "2026-12-04T09:56:19Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/ae7bc71335f6489ed878736f2aff89ab9b7b66ef",
+        "https://github.com/Personed/Unify/pull/55",
+        "https://github.com/Personed/Unify/actions/runs/47310789771",
+        "https://github.com/Personed/Unify/actions/runs/47310789780"
+      ]
     }
   },
   "gateEvidence": {
