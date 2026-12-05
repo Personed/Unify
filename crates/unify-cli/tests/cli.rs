@@ -193,16 +193,33 @@ fn providers_command_reports_read_only_capabilities_as_structured_data() {
     ));
     assert_eq!(apt["backend"]["executable"], "/usr/bin/dpkg-query");
     assert_eq!(apt["capabilities"]["discovery"], true);
-    assert_eq!(apt["capabilities"]["search"], "unsupported");
+    let os_release = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
+    let apt_host = os_release.contains("ID=ubuntu") || os_release.contains("ID=debian");
+    let write = if apt_host {
+        "requires_authorization"
+    } else {
+        "unsupported"
+    };
+    let read = if apt_host {
+        "unprivileged"
+    } else {
+        "unsupported"
+    };
+    let semantics = if apt_host {
+        "transactional"
+    } else {
+        "unsupported"
+    };
+    assert_eq!(apt["capabilities"]["search"], read);
     assert_eq!(apt["capabilities"]["check_updates"], "unsupported");
-    assert_eq!(apt["capabilities"]["install"], "unsupported");
-    assert_eq!(apt["capabilities"]["update"], "unsupported");
-    assert_eq!(apt["capabilities"]["remove"], "unsupported");
-    assert_eq!(apt["capabilities"]["diagnose"], "unsupported");
+    assert_eq!(apt["capabilities"]["install"], write);
+    assert_eq!(apt["capabilities"]["update"], write);
+    assert_eq!(apt["capabilities"]["remove"], write);
+    assert_eq!(apt["capabilities"]["diagnose"], read);
     assert_eq!(apt["capabilities"]["repair"], "unsupported");
     assert_eq!(apt["capabilities"]["rollback"], "unsupported");
     assert_eq!(apt["capabilities"]["integrity"], "unsupported");
-    assert_eq!(apt["capabilities"]["update_semantics"], "unsupported");
+    assert_eq!(apt["capabilities"]["update_semantics"], semantics);
 }
 
 #[test]

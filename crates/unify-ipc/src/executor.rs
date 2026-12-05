@@ -12,6 +12,12 @@ use unify_providers::appimage_managed::{
     appimage_user_resource_key, execute_appimage_transaction, validate_appimage_plan,
     verify_appimage_plan_state, AppImageLifecycleConfig, AppImageStateVerification,
 };
+use unify_providers::apt::{
+    apt_locks_busy, execute_lifecycle_transaction as execute_apt_lifecycle_transaction,
+    validate_lifecycle_plan as validate_apt_lifecycle_plan,
+    verify_lifecycle_state as verify_apt_lifecycle_state, AptLifecycleConfig, AptStateVerification,
+    APT_LOCK_ARCHIVES, APT_LOCK_DPKG, APT_LOCK_FRONTEND, APT_LOCK_LISTS, APT_SYSTEM_RESOURCE_KEY,
+};
 use unify_providers::flatpak::{
     execute_lifecycle_transaction as execute_flatpak_lifecycle_transaction,
     validate_lifecycle_plan as validate_flatpak_lifecycle_plan,
@@ -809,6 +815,295 @@ fn dispatch_appimage_record(
                 let _ = journal.mark_failed(
                     &record.operation_id,
                     &format!("mutação não iniciada: {error}"),
+                    unix_now(),
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn spawn_apt_lifecycle_executor(journal_path: PathBuf) -> thread::JoinHandle<()> {
+    thread::spawn(move || loop {
+        if let Err(error) =
+            process_apt_executor_cycle(&journal_path, &AptLifecycleConfig::default(), unix_now())
+        {
+            eprintln!("executor APT: {error:#}");
+        }
+        thread::sleep(Duration::from_millis(500));
+    })
+}
+
+pub fn process_apt_executor_cycle(
+    journal_path: &std::path::Path,
+    config: &AptLifecycleConfig,
+    now: u64,
+) -> Result<bool> {
+    let mut worked = false;
+    let mut journal = OperationJournal::open(journal_path)?;
+    let pending = journal.operations_pending_verification_for_provider(ProviderId::Apt.as_str())?;
+    for record in pending {
+        worked = true;
+        reconcile_apt_pending_record(&mut journal, &record, config, now, true);
+    }
+
+    let Some(record) = journal.next_queued_for_provider(ProviderId::Apt.as_str())? else {
+        return Ok(worked);
+    };
+    worked = true;
+    dispatch_apt_record(&mut journal, journal_path, &record, config, now)?;
+    Ok(worked)
+}
+
+fn reconcile_apt_pending_record(
+    journal: &mut OperationJournal,
+    record: &OperationRecord,
+    config: &AptLifecycleConfig,
+    now: u64,
+    success_is_confirmed: bool,
+) {
+    if apt_locks_busy(&[
+        std::path::Path::new(APT_LOCK_FRONTEND),
+        std::path::Path::new(APT_LOCK_DPKG),
+        std::path::Path::new(APT_LOCK_LISTS),
+        std::path::Path::new(APT_LOCK_ARCHIVES),
+    ])
+    .is_some()
+    {
+        let _ = journal.reconcile(
+            record.operation_id.as_str(),
+            VerificationResult::Inconclusive,
+            now,
+        );
+        return;
+    }
+    let Some(plan) = parse_stored_plan(record) else {
+        let _ = journal.reconcile(
+            record.operation_id.as_str(),
+            VerificationResult::Inconclusive,
+            now,
+        );
+        return;
+    };
+    match verify_apt_lifecycle_state(&plan, config) {
+        AptStateVerification::DesiredState if success_is_confirmed => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::ConfirmedSuccess,
+                now,
+            );
+        }
+        AptStateVerification::DesiredState | AptStateVerification::UnexpectedState(_) => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::PartialFailure,
+                now,
+            );
+        }
+        AptStateVerification::Unchanged => {
+            let _ = journal.mark_failed(
+                &record.operation_id,
+                "nova consulta confirmou que o estado nativo não mudou",
+                now,
+            );
+        }
+        AptStateVerification::Inconclusive(_) => {
+            let _ = journal.reconcile(&record.operation_id, VerificationResult::Inconclusive, now);
+        }
+    }
+}
+
+fn apt_failure_class(log_path: &std::path::Path) -> &'static str {
+    let Ok(bytes) = std::fs::read(log_path) else {
+        return "provider_error";
+    };
+    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(1024 * 1024)]).to_ascii_lowercase();
+    if text.contains("could not get lock")
+        || text.contains("dpkg frontend is locked")
+        || text.contains("dpkg database is locked")
+        || text.contains("unable to acquire the dpkg frontend lock")
+    {
+        "external_lock"
+    } else if text.contains("no space left on device")
+        || text.contains("disk full")
+        || text.contains("write error")
+    {
+        "disk_full"
+    } else if text.contains("failed to fetch")
+        || text.contains("temporary failure resolving")
+        || text.contains("could not resolve")
+        || text.contains("connection failed")
+        || text.contains("network is unreachable")
+    {
+        "network_interruption"
+    } else if text.contains("unmet dependencies")
+        || text.contains("broken packages")
+        || text.contains("held broken packages")
+    {
+        "dependency_conflict"
+    } else if text.contains("conffile") || text.contains("debconf") {
+        "configuration"
+    } else {
+        "provider_error"
+    }
+}
+
+fn apt_transaction_reached_mutation(log_path: &std::path::Path) -> Option<bool> {
+    let bytes = std::fs::read(log_path).ok()?;
+    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(1024 * 1024)]).to_ascii_lowercase();
+    Some(text.contains("unpacking") || text.contains("setting up") || text.contains("removing"))
+}
+
+fn dispatch_apt_record(
+    journal: &mut OperationJournal,
+    journal_path: &std::path::Path,
+    record: &OperationRecord,
+    config: &AptLifecycleConfig,
+    now: u64,
+) -> Result<()> {
+    if record.provider != ProviderId::Apt.as_str()
+        || record.scope != Scope::System.as_str()
+        || record.resource_key != APT_SYSTEM_RESOURCE_KEY
+    {
+        fail_queued(
+            journal,
+            record,
+            "executor desta fatia suporta somente apt/system",
+            now,
+        );
+        return Ok(());
+    }
+    let Some(plan) = parse_stored_plan(record) else {
+        fail_queued(
+            journal,
+            record,
+            "plano completo ausente ou inválido; use SubmitPlannedOperation",
+            now,
+        );
+        return Ok(());
+    };
+    if plan.id != record.plan_id || plan.target.key() != record.target_key {
+        fail_queued(
+            journal,
+            record,
+            "plano persistido diverge do alvo enfileirado",
+            now,
+        );
+        return Ok(());
+    }
+    if let Err(error) = validate_apt_lifecycle_plan(&plan, now, config) {
+        fail_queued(
+            journal,
+            record,
+            &format!("plano rejeitado antes da transação: {error}"),
+            now,
+        );
+        return Ok(());
+    }
+    if apt_locks_busy(&[
+        std::path::Path::new(APT_LOCK_FRONTEND),
+        std::path::Path::new(APT_LOCK_DPKG),
+        std::path::Path::new(APT_LOCK_LISTS),
+        std::path::Path::new(APT_LOCK_ARCHIVES),
+    ])
+    .is_some()
+    {
+        return Ok(());
+    }
+
+    match journal.begin_dispatch(&record.operation_id, &[], now)? {
+        BeginOutcome::Dispatching => {}
+        BeginOutcome::ExternalLockBusy(_) => return Ok(()),
+        BeginOutcome::NotQueued(_) => return Ok(()),
+    }
+
+    let started = Arc::new(AtomicBool::new(false));
+    let started_callback = Arc::clone(&started);
+    let callback_journal_path = journal_path.to_path_buf();
+    let operation_id = record.operation_id.clone();
+    let outcome =
+        execute_apt_lifecycle_transaction(&plan, &record.operation_id, config, move || {
+            started_callback.store(true, Ordering::SeqCst);
+            if let Ok(mut callback_journal) = OperationJournal::open(&callback_journal_path) {
+                let _ = callback_journal.mark_provider_started(&operation_id, unix_now());
+            }
+        });
+
+    match outcome {
+        Ok(output) => {
+            if !started.load(Ordering::SeqCst) {
+                let _ = journal.mark_provider_started(&record.operation_id, unix_now());
+            }
+            if output.status.success() {
+                let reported = journal.mark_success_reported(&record.operation_id, unix_now());
+                if !reported.unwrap_or(false) {
+                    let _ = journal.mark_unknown(
+                        &record.operation_id,
+                        "journal não aceitou o resultado reportado pelo provider",
+                        unix_now(),
+                    );
+                    return Ok(());
+                }
+                reconcile_apt_pending_record(journal, record, config, unix_now(), true);
+            } else if apt_transaction_reached_mutation(&output.log_path) == Some(false) {
+                let _ = journal.mark_failed(
+                    &record.operation_id,
+                    &format!(
+                        "{}: apt-get saiu com {} antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log {})",
+                        apt_failure_class(&output.log_path),
+                        output.status,
+                        output.log_path.display()
+                    ),
+                    unix_now(),
+                );
+            } else {
+                match verify_apt_lifecycle_state(&plan, config) {
+                    AptStateVerification::Unchanged => {
+                        let _ = journal.mark_failed(
+                            &record.operation_id,
+                            &format!(
+                                "{}: apt-get saiu com {}; nova consulta confirmou ausência de efeito (log {})",
+                                apt_failure_class(&output.log_path),
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    AptStateVerification::DesiredState
+                    | AptStateVerification::UnexpectedState(_) => {
+                        let _ = journal.mark_partial_failure(
+                            &record.operation_id,
+                            &format!(
+                                "{}: apt-get saiu com {} e a nova consulta não confirmou falta de efeito (log {})",
+                                apt_failure_class(&output.log_path),
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    AptStateVerification::Inconclusive(detail) => {
+                        let _ = journal.mark_unknown(
+                            &record.operation_id,
+                            &format!("verificação inconclusiva após falha do apt-get: {detail}"),
+                            unix_now(),
+                        );
+                    }
+                }
+            }
+        }
+        Err(error) => {
+            if error.contains("aguardar") {
+                let _ = journal.mark_unknown(
+                    &record.operation_id,
+                    &format!("resultado da transação nativa perdido: {error}"),
+                    unix_now(),
+                );
+            } else {
+                let _ = journal.mark_failed(
+                    &record.operation_id,
+                    &format!("transação não iniciada: {error}"),
                     unix_now(),
                 );
             }

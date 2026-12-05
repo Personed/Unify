@@ -35,32 +35,83 @@
     "UNI-020": {
       "provider": "pacman",
       "environment": "Arch descartável com Pacman real",
-      "requiredScenarios": ["external_lock", "network_interruption", "disk_full", "stale_plan", "authorization_denied", "restart", "cancellation_phase"]
+      "requiredScenarios": [
+        "external_lock",
+        "network_interruption",
+        "disk_full",
+        "stale_plan",
+        "authorization_denied",
+        "restart",
+        "cancellation_phase"
+      ]
     },
     "UNI-021": {
       "provider": "flatpak",
       "environment": "VM descartável com Flatpak real nos escopos user/system",
-      "requiredScenarios": ["external_lock", "network_interruption", "disk_full", "stale_plan", "authorization_denied", "restart", "cancellation_phase"]
+      "requiredScenarios": [
+        "external_lock",
+        "network_interruption",
+        "disk_full",
+        "stale_plan",
+        "authorization_denied",
+        "restart",
+        "cancellation_phase"
+      ]
     },
     "UNI-023": {
       "provider": "registry",
       "environment": "VM/disco descartável com origens assinadas e revogação reais",
-      "requiredScenarios": ["network_interruption", "disk_full", "stale_plan", "restart"]
+      "requiredScenarios": [
+        "network_interruption",
+        "disk_full",
+        "stale_plan",
+        "restart"
+      ]
     },
     "UNI-025": {
       "provider": "external-packages",
       "environment": "VMs descartáveis com gerenciadores reais dos formatos suportados",
-      "requiredScenarios": ["external_lock", "disk_full", "stale_plan", "authorization_denied", "restart"]
+      "requiredScenarios": [
+        "external_lock",
+        "disk_full",
+        "stale_plan",
+        "authorization_denied",
+        "restart"
+      ]
     },
     "UNI-026": {
       "provider": "appimage-managed",
       "environment": "VM descartável com AppImages reais e fixture controlada",
-      "requiredScenarios": ["disk_full", "stale_plan", "authorization_denied", "restart"]
+      "requiredScenarios": [
+        "disk_full",
+        "stale_plan",
+        "authorization_denied",
+        "restart"
+      ]
     },
     "UNI-027": {
       "provider": "appimage-update",
       "environment": "VM descartável com pacote novo/anterior real e dados do usuário",
-      "requiredScenarios": ["network_interruption", "disk_full", "stale_plan", "restart", "cancellation_phase"]
+      "requiredScenarios": [
+        "network_interruption",
+        "disk_full",
+        "stale_plan",
+        "restart",
+        "cancellation_phase"
+      ]
+    },
+    "UNI-033": {
+      "provider": "apt",
+      "environment": "VMs Ubuntu/Debian descartáveis com APT/dpkg, systemd, D-Bus e Polkit reais",
+      "requiredScenarios": [
+        "external_lock",
+        "network_interruption",
+        "disk_full",
+        "stale_plan",
+        "authorization_denied",
+        "restart",
+        "cancellation_phase"
+      ]
     }
   },
   "completionRule": "Uma capability só pode ser marcada passed quando a tarefa do provider registrar execução real dos cenários exigidos, artefato/candidato, estado nativo antes/depois e preservação de dados do usuário."

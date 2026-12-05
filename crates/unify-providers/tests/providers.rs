@@ -317,22 +317,39 @@ fn detects_named_debian_arch_and_atomic_variants_without_aliasing_the_distributi
 }
 
 #[test]
-fn native_query_declares_each_unsupported_lifecycle_operation_explicitly() {
-    use unify_core::{Operation, Provider};
+fn apt_lifecycle_capabilities_are_explicit_by_compatibility_model() {
+    use unify_core::{Operation, UpdateSemantics};
 
-    let capabilities =
-        unify_providers::NativeQuery::new(ProviderId::Apt, Scope::System).capabilities();
+    let capabilities = unify_providers::native_capabilities_for_compatibility(
+        ProviderId::Apt,
+        unify_providers::NativeWriteCompatibility::Traditional,
+    );
     assert!(capabilities.discovery);
-    assert_eq!(capabilities.search, Operation::Unsupported);
-    assert_eq!(capabilities.information, Operation::Unsupported);
+    assert_eq!(capabilities.search, Operation::Unprivileged);
+    assert_eq!(capabilities.information, Operation::Unprivileged);
     assert_eq!(capabilities.check_updates, Operation::Unsupported);
-    assert_eq!(capabilities.install, Operation::Unsupported);
-    assert_eq!(capabilities.update, Operation::Unsupported);
-    assert_eq!(capabilities.remove, Operation::Unsupported);
-    assert_eq!(capabilities.diagnose, Operation::Unsupported);
+    assert_eq!(capabilities.install, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.update, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.remove, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.diagnose, Operation::Unprivileged);
     assert_eq!(capabilities.repair, Operation::Unsupported);
     assert_eq!(capabilities.rollback, Operation::Unsupported);
     assert_eq!(capabilities.integrity, Operation::Unsupported);
+    assert_eq!(
+        capabilities.update_semantics,
+        UpdateSemantics::Transactional
+    );
+
+    for compatibility in [
+        unify_providers::NativeWriteCompatibility::BlockedImmutable,
+        unify_providers::NativeWriteCompatibility::Unknown,
+    ] {
+        let capabilities =
+            unify_providers::native_capabilities_for_compatibility(ProviderId::Apt, compatibility);
+        assert_eq!(capabilities.install, Operation::Unsupported);
+        assert_eq!(capabilities.update, Operation::Unsupported);
+        assert_eq!(capabilities.remove, Operation::Unsupported);
+    }
 }
 
 #[test]

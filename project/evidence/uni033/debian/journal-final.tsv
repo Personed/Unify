@@ -1,0 +1,14 @@
+op-c71496b7d73f76c5|install|apt:system:sl:amd64|success_confirmed|completed|confirmado por nova consulta do provider
+op-c3f2831d980d43d4|update|apt:system:openssl:amd64|success_confirmed|completed|confirmado por nova consulta do provider
+op-a68ec4243968e029|remove|apt:system:sl:amd64|success_confirmed|completed|confirmado por nova consulta do provider
+op-ddad9a436d113f3b|install|apt:system:unify-configtest:all|success_confirmed|completed|confirmado por nova consulta do provider
+op-8f2e9105141e66eb|update|apt:system:unify-configtest:all|success_confirmed|completed|confirmado por nova consulta do provider
+op-0acaa5f161109128|remove|apt:system:unify-configtest:all|success_confirmed|completed|confirmado por nova consulta do provider
+op-193d12ad5ae74fbc|install|apt:system:unify-conflict-a:all|success_confirmed|completed|confirmado por nova consulta do provider
+op-a83519d649dcb86d|install|apt:system:unify-conflict-b:all|success_confirmed|completed|confirmado por nova consulta do provider
+op-cf6093c14d39579f|install|apt:system:sl:amd64|failed|completed|plano rejeitado antes da transação: plano obsoleto: simulação apt-get mudou após o planejamento
+op-984407995fad65ad|install|apt:system:sl:amd64|success_confirmed|completed|confirmado por nova consulta do provider
+op-19723f4ffa20c83b|install|apt:system:sl:amd64|cancelled|completed|
+op-55499fc9d4fdde67|install|apt:system:unify-diskfull:all|failed|completed|disk_full: apt-get saiu com exit status: 100; nova consulta confirmou ausência de efeito (log /var/lib/unify/transactions/op-55499fc9d4fdde67.apt.log)
+op-aa40c4f21ccebf50|install|apt:system:unify-restarttest:all|success_confirmed|completed|confirmado por nova consulta do provider
+op-ee8e3778b7bad426|install|apt:system:unify-nettest:all|failed|completed|network_interruption: apt-get saiu com exit status: 100 antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log /var/lib/unify/transactions/op-ee8e3778b7bad426.apt.log)

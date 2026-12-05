@@ -1,0 +1,146 @@
+Dec 04 23:43:20 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:43:20 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:43:20 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:43:20 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 30.166s CPU time.
+Dec 04 23:43:20 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:43:21 unify-ubuntu-flatpak-e2e unifyd[4489]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:43:21 unify-ubuntu-flatpak-e2e unifyd[4489]: unifyd pronto
+Dec 04 23:48:13 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:48:13 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:48:13 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:48:13 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 14.024s CPU time.
+Dec 04 23:48:13 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:48:13 unify-ubuntu-flatpak-e2e unifyd[6103]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:48:13 unify-ubuntu-flatpak-e2e unifyd[6103]: unifyd pronto
+Dec 04 23:49:47 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:49:47 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:49:47 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:49:47 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:49:47 unify-ubuntu-flatpak-e2e unifyd[6730]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:49:47 unify-ubuntu-flatpak-e2e unifyd[6730]: unifyd pronto
+Dec 04 23:53:01 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:53:01 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:53:01 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:53:01 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 20.061s CPU time.
+Dec 04 23:53:02 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:53:02 unify-ubuntu-flatpak-e2e unifyd[8719]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:53:02 unify-ubuntu-flatpak-e2e unifyd[8719]: unifyd pronto
+Dec 04 23:53:08 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:53:08 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:53:08 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:53:08 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:53:08 unify-ubuntu-flatpak-e2e unifyd[8958]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:53:08 unify-ubuntu-flatpak-e2e unifyd[8958]: unifyd pronto
+Dec 04 23:55:14 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:55:14 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:55:14 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:55:14 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 19.564s CPU time.
+Dec 04 23:55:15 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:55:15 unify-ubuntu-flatpak-e2e unifyd[11099]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:55:15 unify-ubuntu-flatpak-e2e unifyd[11099]: unifyd pronto
+Dec 04 23:55:21 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:55:21 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:55:21 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:55:21 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:55:21 unify-ubuntu-flatpak-e2e unifyd[11348]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:55:21 unify-ubuntu-flatpak-e2e unifyd[11348]: unifyd pronto
+Dec 04 23:57:56 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:57:56 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:57:56 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:57:56 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 30.810s CPU time.
+Dec 04 23:57:57 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:57:57 unify-ubuntu-flatpak-e2e unifyd[14429]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:57:57 unify-ubuntu-flatpak-e2e unifyd[14429]: unifyd pronto
+Dec 04 23:58:05 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:58:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:58:05 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:58:05 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:58:05 unify-ubuntu-flatpak-e2e unifyd[14677]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:58:05 unify-ubuntu-flatpak-e2e unifyd[14677]: unifyd pronto
+Dec 05 00:00:14 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:00:14 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:00:14 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:00:14 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 29.666s CPU time.
+Dec 05 00:00:14 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:00:15 unify-ubuntu-flatpak-e2e unifyd[17364]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:00:15 unify-ubuntu-flatpak-e2e unifyd[17364]: unifyd pronto
+Dec 05 00:00:21 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:00:21 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:00:21 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:00:21 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:00:21 unify-ubuntu-flatpak-e2e unifyd[17613]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:00:21 unify-ubuntu-flatpak-e2e unifyd[17613]: unifyd pronto
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sent signal SIGKILL to main process 17613 (unifyd) on client request.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sending signal SIGKILL to process 20006 (apt-get) on client request.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sending signal SIGKILL to process 20045 (dpkg) on client request.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sending signal SIGKILL to process 20046 (sh) on client request.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sending signal SIGKILL to process 20047 (sh) on client request.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sending signal SIGKILL to process 20048 (dpkg-status) on client request.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sending signal SIGKILL to process 20053 (unify-restartte) on client request.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sending signal SIGKILL to process 20054 (sleep) on client request.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Failed to send signal SIGKILL to auxiliary processes on client request: Invalid argument
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Main process exited, code=killed, status=9/KILL
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Failed with result 'signal'.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 20006 (apt-get) remains running after unit stopped.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 20045 (dpkg) remains running after unit stopped.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 20048 (dpkg-status) remains running after unit stopped.
+Dec 05 00:01:31 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 28.087s CPU time, 223.2M memory peak, 0B memory swap peak.
+Dec 05 00:01:33 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Scheduled restart job, restart counter is at 1.
+Dec 05 00:01:33 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:01:33 unify-ubuntu-flatpak-e2e unifyd[20064]: unifyd journal recuperado: operacoes_interrompidas=1
+Dec 05 00:01:33 unify-ubuntu-flatpak-e2e unifyd[20064]: unifyd pronto
+Dec 05 00:03:04 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:03:04 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:03:04 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:03:04 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 2.222s CPU time.
+Dec 05 00:03:04 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:03:04 unify-ubuntu-flatpak-e2e unifyd[20743]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:03:04 unify-ubuntu-flatpak-e2e unifyd[20743]: unifyd pronto
+Dec 05 00:03:07 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:03:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:03:07 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:03:07 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:03:07 unify-ubuntu-flatpak-e2e unifyd[20800]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:03:07 unify-ubuntu-flatpak-e2e unifyd[20800]: unifyd pronto
+Dec 05 00:04:46 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:04:46 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:04:46 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:04:46 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 1.360s CPU time.
+Dec 05 00:04:46 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:04:46 unify-ubuntu-flatpak-e2e unifyd[21401]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:04:46 unify-ubuntu-flatpak-e2e unifyd[21401]: unifyd pronto
+Dec 05 00:04:53 unify-ubuntu-flatpak-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:04:53 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:04:53 unify-ubuntu-flatpak-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:04:53 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:04:54 unify-ubuntu-flatpak-e2e unifyd[21672]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:04:54 unify-ubuntu-flatpak-e2e unifyd[21672]: unifyd pronto
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Sent signal SIGKILL to main process 21672 (unifyd) on client request.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Main process exited, code=killed, status=9/KILL
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Failed with result 'signal'.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 24065 (apt-get) remains running after unit stopped.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 24107 (dpkg) remains running after unit stopped.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 24108 (sh) remains running after unit stopped.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 24110 (sh) remains running after unit stopped.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 24111 (dpkg-status) remains running after unit stopped.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 24115 (unify-restartte) remains running after unit stopped.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Unit process 24116 (sleep) remains running after unit stopped.
+Dec 05 00:06:05 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Consumed 28.552s CPU time, 223.1M memory peak, 0B memory swap peak.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Scheduled restart job, restart counter is at 1.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 24065 (apt-get) in control group while starting unit. Ignoring.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 24107 (dpkg) in control group while starting unit. Ignoring.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 24108 (sh) in control group while starting unit. Ignoring.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 24110 (sh) in control group while starting unit. Ignoring.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 24111 (dpkg-status) in control group while starting unit. Ignoring.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 24115 (unify-restartte) in control group while starting unit. Ignoring.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: Found left-over process 24116 (sleep) in control group while starting unit. Ignoring.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e unifyd[24131]: unifyd journal recuperado: operacoes_interrompidas=1
+Dec 05 00:06:07 unify-ubuntu-flatpak-e2e unifyd[24131]: unifyd pronto

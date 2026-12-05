@@ -286,6 +286,16 @@ pub fn run_native_transaction(
     log_path: &Path,
     on_provider_started: impl FnOnce(),
 ) -> Result<TransactionOutput, QueryError> {
+    run_native_transaction_with_environment(executable, args, log_path, &[], on_provider_started)
+}
+
+pub fn run_native_transaction_with_environment(
+    executable: &str,
+    args: &[&str],
+    log_path: &Path,
+    extra_environment: &[(&str, &str)],
+    on_provider_started: impl FnOnce(),
+) -> Result<TransactionOutput, QueryError> {
     if executable.is_empty() || !Path::new(executable).is_absolute() {
         return Err(QueryError::InvalidExecutable {
             executable: executable.into(),
@@ -316,6 +326,9 @@ pub fn run_native_transaction(
         .stdout(stdout)
         .stderr(stderr);
     controlled_environment(&mut command);
+    for (key, value) in extra_environment {
+        command.env(key, value);
+    }
     let mut child = command.spawn().map_err(|source| QueryError::Spawn {
         executable: executable.into(),
         source,

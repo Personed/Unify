@@ -108,4 +108,4 @@ Dentro da versão 1, campos novos podem ser adicionados como extensão compatív
 
 - A disponibilidade de Snap/Flatpak ainda depende de consultas reais do scan; `providers` é uma inspeção deliberadamente barata.
 - A classificação de falhas de daemon por texto de saída é melhor esforço e permanece `provider_failed` quando a causa não é reconhecida.
-- Somente Pacman system, Flatpak user/system e AppImage gerenciada user têm comandos de gerenciamento CLI nesta revisão. Demais providers/escopos permanecem sem execução CLI validada, mesmo quando inventariados.
+- Somente APT system nas plataformas UNI-033, Pacman system, Flatpak user/system e AppImage gerenciada user têm comandos de gerenciamento CLI nesta revisão. Demais providers/escopos permanecem sem execução CLI validada, mesmo quando inventariados.

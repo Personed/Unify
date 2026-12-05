@@ -1,0 +1,2 @@
+unify-conflict-a|||not-installed
+unify-conflict-b|all|1.0-1|installed

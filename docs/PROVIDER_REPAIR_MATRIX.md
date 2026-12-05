@@ -8,7 +8,7 @@ Esta matriz é deliberadamente limitada. Um diagnóstico read-only não implica 
 | Flatpak user | `flatpak repair --user --dry-run` read-only e listagem de remotes | Indisponível | Sem rollback anunciado | Somente diagnóstico |
 | Flatpak system | `flatpak repair --system --dry-run` read-only e listagem de remotes quando permitido ao chamador | Indisponível | Sem rollback anunciado | Somente diagnóstico |
 | AppImage user gerenciada | Ownership, artefato e launcher gerenciados; origem é arquivo/URL byte-exato por instalação | Indisponível | Backup interno da atualização existe, mas não há rollback público nem automático | Somente diagnóstico |
-| APT system | Não inspecionado além da disponibilidade de inventário nesta revisão | Indisponível | Sem rollback anunciado | Sem reparo validado |
+| APT system | Executáveis APT/dpkg, presença de índices e locks fcntl nativos em leitura | Indisponível | Sem rollback anunciado | Lifecycle validado em plataformas UNI-033; sem reparo validado |
 | DNF system | Não inspecionado além da disponibilidade de inventário nesta revisão | Indisponível | Sem rollback anunciado | Sem reparo validado |
 | Zypper system | Não inspecionado além da disponibilidade de inventário nesta revisão | Indisponível | Sem rollback anunciado | Sem reparo validado |
 | Snap system | Não inspecionado além da disponibilidade de inventário nesta revisão | Indisponível | Sem rollback anunciado | Sem reparo validado |

@@ -1,0 +1,24 @@
+Ign:1 http://127.0.0.1:18080 ./ InRelease
+Get:2 file:/etc/apt/mirrors/debian.list Mirrorlist [30 B]
+Ign:3 http://127.0.0.1:18080 ./ Release
+Ign:4 http://127.0.0.1:18080 ./ Packages
+Get:5 file:/etc/apt/mirrors/debian-security.list Mirrorlist [39 B]
+Ign:10 http://127.0.0.1:18080 ./ Translation-en
+Ign:4 http://127.0.0.1:18080 ./ Packages
+Ign:10 http://127.0.0.1:18080 ./ Translation-en
+Ign:4 http://127.0.0.1:18080 ./ Packages
+Ign:10 http://127.0.0.1:18080 ./ Translation-en
+Get:4 http://127.0.0.1:18080 ./ Packages [1509 B]
+Err:10 http://127.0.0.1:18080 ./ Translation-en
+  404  File not found [IP: 127.0.0.1 18080]
+Err:10 http://127.0.0.1:18080 ./ Translation-en
+  404  File not found [IP: 127.0.0.1 18080]
+Err:10 http://127.0.0.1:18080 ./ Translation-en
+  404  File not found [IP: 127.0.0.1 18080]
+Ign:10 http://127.0.0.1:18080 ./ Translation-en
+Hit:6 https://deb.debian.org/debian trixie InRelease
+Hit:7 https://deb.debian.org/debian trixie-updates InRelease
+Hit:8 https://deb.debian.org/debian trixie-backports InRelease
+Hit:9 https://deb.debian.org/debian-security trixie-security InRelease
+Fetched 1509 B in 0s (14.0 kB/s)
+Reading package lists...

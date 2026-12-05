@@ -1,0 +1,134 @@
+== ambiente ==
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+x86_64
+amd64
+907523b199ba4cb23d02354ce9dcc18a9701c3c8b2449cf6b9b6e798eaba6cc3  /usr/bin/unify
+32f1ed13421c5d665d2e3e589d96385d81e307fb4991df2e88e748029947e2a8  /usr/bin/unifyd
+apt:
+  Installed: 2.8.3
+  Candidate: 2.8.4ubuntu0.1
+  Version table:
+     2.8.4ubuntu0.1 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+ *** 2.8.3 100
+        100 /var/lib/dpkg/status
+     2.7.14build2 500
+        500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+dpkg:
+  Installed: 1.22.6ubuntu6.6
+  Candidate: 1.22.6ubuntu6.6
+  Version table:
+ *** 1.22.6ubuntu6.6 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     1.22.6ubuntu6 500
+edfac4f33831d040da6bf1cf4ebdabb73e2c3b371260bbdd77a9f4608ff4464d  /home/ubuntu/unify-apt-user-data.txt
+active
+== fixture APT local: pacotes de configuração/conflito/rede ==
+== instalação real sl ==
+sl|amd64|5.02-1|installed
+== atualização real do pacote selecionado com dependência ==
+distro-info|amd64|1.7ubuntu0.1|installed
+python3-distro-info|all|1.7ubuntu0.1|installed
+dependências explícitas no plano: ['apt_target_update', 'apt_dependency_change', 'apt_configuration_preserved', 'rollback_not_guaranteed']
+== remoção real sl sem purge ==
+dpkg-query: no packages found matching sl
+== instalação/atualização com conffile preservado e remoção sem purge ==
+598bd343e34184046364f6e5d38f7b0d8a94b39b6464f9d79e2a44792ca81b40  /etc/unify-configtest.conf
+unify-configtest|all|2.0-1|installed
+598bd343e34184046364f6e5d38f7b0d8a94b39b6464f9d79e2a44792ca81b40  /etc/unify-configtest.conf
+unify-configtest|all|2.0-1|config-files
+== conflito explícito no plano e resultado ==
+[('apt_conflict_or_dependency_remove', 'remove unify-conflict-a [1.0-1]'), ('apt_target_install', 'install unify-conflict-b 1.0-1 [all]'), ('apt_configuration_preserved', 'execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão'), ('rollback_not_guaranteed', 'não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa')]
+unify-conflict-a|||not-installed
+unify-conflict-b|all|1.0-1|installed
+== plano obsoleto rejeitado antes da transação ==
+Failed
+plano rejeitado antes da transação: plano obsoleto: simulação apt-get mudou após o planejamento
+== autorização negada não enfileira nem escreve ==
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "provider_authorization_denied",
+      "message": "autorizacao_negada: o usuário/chamador não tem permissão Polkit para esta ação",
+      "retryable": false
+    }
+  ]
+}
+== lock nativo: operação espera/depois conclui, sem remover lock ==
+/var/lib/dpkg/lock-frontend 0 1796429071 640
+queued|queued
+/var/lib/dpkg/lock-frontend 0 1796429071 640
+== cancelamento antes do provider durante lock ==
+cancelled|completed|0
+== disco cheio real em tmpfs do payload; journal permanece íntegro ==
+Failed
+failed|disk_full: apt-get saiu com exit status: 100; nova consulta confirmou ausência de efeito (log /var/lib/unify/transactions/op-72670691e05d7b81.apt.log)
+unify-diskfull|all||not-installed
+== restart do serviço durante transação nativa; reconciliação espera lock ==
+activating
+unify-restarttest|all|1.0-1|installed
+op-89974c3049dba651|success_confirmed|completed|confirmado por nova consulta do provider
+== falha de rede/fonte durante download ==
+Failed None
+op-9b5fc5d381b0d0a8
+network_interruption: apt-get saiu com exit status: 100 antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log /var/lib/unify/transactions/op-9b5fc5d381b0d0a8.apt.log)
+== comparação final com dpkg/APT e preservação ==
+sl:
+  Installed: (none)
+  Candidate: 5.02-1
+  Version table:
+     5.02-1 500
+        500 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages
+distro-info:
+  Installed: 1.7ubuntu0.1
+  Candidate: 1.7ubuntu0.1
+  Version table:
+ *** 1.7ubuntu0.1 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        100 /var/lib/dpkg/status
+     1.7build1 500
+        500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+unify-conflict-b:
+  Installed: 1.0-1
+  Candidate: 1.0-1
+  Version table:
+ *** 1.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages
+        100 /var/lib/dpkg/status
+unify-configtest:
+  Installed: (none)
+  Candidate: 2.0-1
+  Version table:
+     2.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages
+        100 /var/lib/dpkg/status
+     1.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages
+edfac4f33831d040da6bf1cf4ebdabb73e2c3b371260bbdd77a9f4608ff4464d  /home/ubuntu/unify-apt-user-data.txt
+-rw-r----- 1 root root 0 Oct 17 12:57 /var/cache/apt/archives/lock
+-rw-r----- 1 root root 0 Oct 17 12:57 /var/lib/apt/lists/lock
+-rw-r----- 1 root root 0 Dec  5 00:06 /var/lib/dpkg/lock
+-rw-r----- 1 root root 0 Dec  5 00:04 /var/lib/dpkg/lock-frontend
+RESULTADO: PASSOU

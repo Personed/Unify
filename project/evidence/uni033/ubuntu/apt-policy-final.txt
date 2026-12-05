@@ -1,0 +1,31 @@
+sl:
+  Installed: (none)
+  Candidate: 5.02-1
+  Version table:
+     5.02-1 500
+        500 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages
+distro-info:
+  Installed: 1.7ubuntu0.1
+  Candidate: 1.7ubuntu0.1
+  Version table:
+ *** 1.7ubuntu0.1 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        100 /var/lib/dpkg/status
+     1.7build1 500
+        500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+unify-conflict-b:
+  Installed: 1.0-1
+  Candidate: 1.0-1
+  Version table:
+ *** 1.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages
+        100 /var/lib/dpkg/status
+unify-configtest:
+  Installed: (none)
+  Candidate: 2.0-1
+  Version table:
+     2.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages
+        100 /var/lib/dpkg/status
+     1.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages

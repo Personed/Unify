@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796429122,
+      "effects": [
+        {
+          "description": "install unify-conflict-a 1.0-1 [all]",
+          "kind": "apt_target_install",
+          "reversible": false
+        },
+        {
+          "description": "execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão",
+          "kind": "apt_configuration_preserved",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "8a2b471b47435b75",
+      "expires_at": 1796429722,
+      "from_version": null,
+      "id": "plan-1dd00ab09c44ff24",
+      "preconditions": [
+        {
+          "description": "a simulação apt-get com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "apt_simulation_fingerprint"
+        },
+        {
+          "description": "locks fcntl de apt/dpkg são respeitados e nunca removidos pelo Unify",
+          "kind": "native_locks_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "0959380e0be78417",
+      "target": {
+        "architecture": "all",
+        "locator": "unify-conflict-a:all",
+        "native_id": "unify-conflict-a",
+        "origin": null,
+        "path": null,
+        "revision": "feb92b944933b94e8f10da373806a72b92a648a055f28b9527f38f4c7445747b",
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": "1.0-1"
+    }
+  },
+  "errors": []
+}

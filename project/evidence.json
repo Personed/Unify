@@ -682,6 +682,32 @@
         "https://github.com/Personed/Unify/blob/devin/1796420308-uni028-provider-repair/docs/PROVIDER_REPAIR_MATRIX.md",
         "https://github.com/Personed/Unify/blob/devin/1796420308-uni028-provider-repair/project/evidence/uni028/README.md"
       ]
+    },
+    "UNI-033": {
+      "status": "passed",
+      "commit": "f8211e959abeb009f0619516090f89bd4932b5ac",
+      "environment": "VMs QEMU/KVM descartáveis Ubuntu 24.04.5 LTS x86_64 e Debian GNU/Linux 13 (trixie) x86_64 com systemd, D-Bus, Polkit, APT/dpkg reais. CLI uid 1000 sem elevação; mutações somente via dev.unify.Manager1. Binários debug candidatos idênticos nas duas VMs: unify SHA-256 907523b199ba4cb23d02354ce9dcc18a9701c3c8b2449cf6b9b6e798eaba6cc3, unifyd SHA-256 32f1ed13421c5d665d2e3e589d96385d81e307fb4991df2e88e748029947e2a8. Política Polkit descartável permitia yes fora do cenário de autorização negada; sem agente gráfico interativo.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "E2E Ubuntu: project/evidence/uni033/ubuntu-e2e.sh",
+        "E2E Debian: UPDATE_PACKAGE=openssl UPDATE_DEPENDENCY=libssl3t64 UPDATE_INSTALLED_VERSION=3.5.9-1~deb13u1 UPDATE_EXPECTED_VERSION=3.5.10-1~deb13u1 project/evidence/uni033/ubuntu-e2e.sh"
+      ],
+      "summary": "APT system em hosts tradicionais executa install/update/remove via apt-get com plano fingerprintado pela simulação, arquitetura nome:arch, efeitos de dependências/conflitos, preservação de conffiles sem purge, locks fcntl sem remoção, journal e reconciliação. Ubuntu validou sl, distro-info 1.7build1→1.7ubuntu0.1 e python3-distro-info; Debian validou sl, openssl 3.5.9-1~deb13u1→3.5.10-1~deb13u1 e libssl3t64. Em cada VM, 9 operações principais terminaram success_confirmed; plano obsoleto, autorização negada, cancelamento antes do provider, disk_full e network_interruption foram classificados sem efeito indevido; restart durante postinst reconciliou sucesso; conffile editado e dados do usuário permaneceram. Limites: somente essas duas células x86_64, sem reparo/rollback/atomicidade global/derivados/agente gráfico.",
+      "validatedAt": "2026-12-05T00:07:01Z",
+      "reviewer": "Devin — implementação, testes de contrato e evidência E2E em VMs descartáveis",
+      "reviewedAt": "2026-12-05T00:07:01Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/f8211e959abeb009f0619516090f89bd4932b5ac",
+        "https://github.com/Personed/Unify/pull/74",
+        "https://github.com/Personed/Unify/blob/devin/1796421947-uni033-apt-lifecycle/docs/APT_LIFECYCLE.md",
+        "https://github.com/Personed/Unify/blob/devin/1796421947-uni033-apt-lifecycle/project/evidence/uni033/README.md"
+      ]
     }
   },
   "gateEvidence": {

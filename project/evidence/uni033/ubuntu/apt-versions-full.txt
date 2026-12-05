@@ -1,0 +1,21 @@
+apt:
+  Installed: 2.8.3
+  Candidate: 2.8.4ubuntu0.1
+  Version table:
+     2.8.4ubuntu0.1 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+ *** 2.8.3 100
+        100 /var/lib/dpkg/status
+     2.7.14build2 500
+        500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+dpkg:
+  Installed: 1.22.6ubuntu6.6
+  Candidate: 1.22.6ubuntu6.6
+  Version table:
+ *** 1.22.6ubuntu6.6 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     1.22.6ubuntu6 500
+        500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages

@@ -1,0 +1,2 @@
+distro-info|amd64|1.7ubuntu0.1|installed
+python3-distro-info|all|1.7ubuntu0.1|installed

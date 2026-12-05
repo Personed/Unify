@@ -1,0 +1,217 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "catalog",
+  "status": "ok",
+  "data": {
+    "provider": "apt",
+    "remote": null,
+    "results": [
+      {
+        "name": "anacron",
+        "summary": "cron-like program that doesn't go by time"
+      },
+      {
+        "name": "apache2-bin",
+        "summary": "Apache HTTP Server (modules and other binary files)"
+      },
+      {
+        "name": "apache2-ssl-dev",
+        "summary": "Apache HTTP Server (mod_ssl development headers)"
+      },
+      {
+        "name": "backuppc",
+        "summary": "high-performance, enterprise-grade system for backing up PCs"
+      },
+      {
+        "name": "bolt",
+        "summary": "system daemon to manage thunderbolt 3 devices"
+      },
+      {
+        "name": "busybox-syslogd",
+        "summary": "Provides syslogd and klogd using busybox"
+      },
+      {
+        "name": "ca-certificates",
+        "summary": "Common CA certificates"
+      },
+      {
+        "name": "coreutils",
+        "summary": "GNU core utilities"
+      },
+      {
+        "name": "curl",
+        "summary": "command line tool for transferring data with URL syntax"
+      },
+      {
+        "name": "cyrus-sasl2-doc",
+        "summary": "Cyrus SASL - documentation"
+      },
+      {
+        "name": "debconf-i18n",
+        "summary": "full internationalization support for debconf"
+      },
+      {
+        "name": "dict-jargon",
+        "summary": "dict package for The Jargon Lexicon"
+      },
+      {
+        "name": "dmidecode",
+        "summary": "SMBIOS/DMI table decoder"
+      },
+      {
+        "name": "docbook-xml",
+        "summary": "standard XML documentation system for software and systems"
+      },
+      {
+        "name": "e2fsprogs-l10n",
+        "summary": "ext2/ext3/ext4 file system utilities - translations"
+      },
+      {
+        "name": "eatmydata",
+        "summary": "Library and utilities designed to disable fsync and friends"
+      },
+      {
+        "name": "erlang-crypto",
+        "summary": "Erlang/OTP cryptographic modules"
+      },
+      {
+        "name": "erlang-ssl",
+        "summary": "Erlang/OTP implementation of SSL"
+      },
+      {
+        "name": "exim4-daemon-heavy",
+        "summary": "Exim MTA (v4) daemon with extended features, including exiscan-acl"
+      },
+      {
+        "name": "fetchmail",
+        "summary": "SSL enabled POP3, APOP, IMAP mail gatherer/forwarder"
+      },
+      {
+        "name": "fonts-arphic-ukai",
+        "summary": "\"AR PL UKai\" Chinese Unicode TrueType font collection Kaiti style"
+      },
+      {
+        "name": "fonts-arphic-uming",
+        "summary": "\"AR PL UMing\" Chinese Unicode TrueType font collection Mingti style"
+      },
+      {
+        "name": "fonts-noto-core",
+        "summary": "\"No Tofu\" font families with large Unicode coverage (core)"
+      },
+      {
+        "name": "fprintd",
+        "summary": "D-Bus daemon for fingerprint reader access"
+      },
+      {
+        "name": "fprintd-doc",
+        "summary": "development documentation for fprintd"
+      },
+      {
+        "name": "gamemode",
+        "summary": "Optimise Linux system performance on demand"
+      },
+      {
+        "name": "gir1.2-fprint-2.0",
+        "summary": "async fingerprint library of fprint project, gir bindings"
+      },
+      {
+        "name": "gir1.2-polkit-1.0",
+        "summary": "GObject introspection data for polkit"
+      },
+      {
+        "name": "gir1.2-webkit-6.0",
+        "summary": "Web content engine library for GTK - GObject introspection data"
+      },
+      {
+        "name": "gir1.2-webkit2-4.1",
+        "summary": "Web content engine library for GTK - GObject introspection data"
+      },
+      {
+        "name": "glib-networking-common",
+        "summary": "network-related giomodules for GLib - data files"
+      },
+      {
+        "name": "gnome-session-common",
+        "summary": "GNOME Session Manager - common files"
+      },
+      {
+        "name": "gnome-shell-common",
+        "summary": "common files for the GNOME graphical shell"
+      },
+      {
+        "name": "gnome-user-docs-sl",
+        "summary": "GNOME Help (Slovenian)"
+      },
+      {
+        "name": "gnupg-l10n",
+        "summary": "GNU privacy guard - localization files"
+      },
+      {
+        "name": "google-compute-engine-oslogin",
+        "summary": "Google Compute Engine OS Login"
+      },
+      {
+        "name": "grep",
+        "summary": "GNU grep, egrep and fgrep"
+      },
+      {
+        "name": "gsasl-common",
+        "summary": "GNU SASL platform independent files"
+      },
+      {
+        "name": "gsasl-doc",
+        "summary": "GNU SASL documentation"
+      },
+      {
+        "name": "gvfs",
+        "summary": "userspace virtual filesystem - GIO module"
+      },
+      {
+        "name": "gvfs-backends",
+        "summary": "userspace virtual filesystem - backends"
+      },
+      {
+        "name": "gvfs-common",
+        "summary": "userspace virtual filesystem - common data files"
+      },
+      {
+        "name": "gvfs-daemons",
+        "summary": "userspace virtual filesystem - servers"
+      },
+      {
+        "name": "gvfs-fuse",
+        "summary": "userspace virtual filesystem - fuse server"
+      },
+      {
+        "name": "gvfs-libs",
+        "summary": "userspace virtual filesystem - private libraries"
+      },
+      {
+        "name": "hdparm",
+        "summary": "tune hard disk parameters for high performance"
+      },
+      {
+        "name": "hello",
+        "summary": "example package based on GNU hello"
+      },
+      {
+        "name": "hunspell-sk",
+        "summary": "Slovak dictionary for hunspell"
+      },
+      {
+        "name": "hunspell-sl",
+        "summary": "Slovene dictionary for hunspell"
+      },
+      {
+        "name": "hyphen-sk",
+        "summary": "Slovak hyphenation patterns"
+      }
+    ],
+    "scope": "system",
+    "term": "sl"
+  },
+  "errors": []
+}

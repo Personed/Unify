@@ -1,6 +1,6 @@
 # Unify
 
-O Unify reúne em um inventário local as instalações de aplicativos Linux que hoje ficam espalhadas entre gerenciadores de pacotes, Flatpak e AppImages. A CLI continua sem elevação e somente lê o sistema/aplicativos; seu estado persistente é o inventário SQLite do usuário. Um serviço separado executa backends de escrita validados para Pacman, Flatpak e AppImages gerenciadas. A CLI pública de gerenciamento planeja e submete operações por IPC com confirmação explícita, sem contornar serviço ou autorização.
+O Unify reúne em um inventário local as instalações de aplicativos Linux que hoje ficam espalhadas entre gerenciadores de pacotes, Flatpak e AppImages. A CLI continua sem elevação e somente lê o sistema/aplicativos; seu estado persistente é o inventário SQLite do usuário. Um serviço separado executa backends de escrita validados para APT, Pacman, Flatpak e AppImages gerenciadas. A CLI pública de gerenciamento planeja e submete operações por IPC com confirmação explícita, sem contornar serviço ou autorização.
 
 ## Executar
 
@@ -18,7 +18,7 @@ target/debug/unify info 'ID exibido em list'
 
 Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`. A saída JSON usa um envelope versionado (`unify.cli` versão 1), erros estruturados e códigos de saída documentados em [JSON_CONTRACT.md](docs/JSON_CONTRACT.md).
 
-`unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A CLI pública de lifecycle cobre somente Pacman system, Flatpak user/system e AppImage gerenciada user conforme [CLI_MANAGEMENT.md](docs/CLI_MANAGEMENT.md); capabilities de escrita fora desses contratos permanecem indisponíveis. Em Arch tradicional, Pacman declara install/update/remove como `requires_authorization` após UNI-020. Flatpak user/system e AppImage gerenciada user também declaram operações lifecycle validadas por suas fatias, incluindo atualização AppImage digest-fixada após UNI-027; rollback público de AppImage permanece indisponível.
+`unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A CLI pública de lifecycle cobre APT system nas plataformas validadas de UNI-033, Pacman system, Flatpak user/system e AppImage gerenciada user conforme [CLI_MANAGEMENT.md](docs/CLI_MANAGEMENT.md); capabilities de escrita fora desses contratos permanecem indisponíveis. Em Ubuntu/Debian tradicionais validados, APT declara install/update/remove como `requires_authorization` após UNI-033. Em Arch tradicional, Pacman declara install/update/remove como `requires_authorization` após UNI-020. Flatpak user/system e AppImage gerenciada user também declaram operações lifecycle validadas por suas fatias, incluindo atualização AppImage digest-fixada após UNI-027; rollback público de AppImage permanece indisponível.
 
 `unify doctor` executa `PRAGMA integrity_check` no inventário e informa versão do esquema, contagens e páginas SQLite. `unify diagnose` complementa esse diagnóstico sem elevação, separando instalação, fonte e serviço; reparos mutáveis são limitados à matriz documentada e exigem serviço/Polkit.
 
@@ -81,4 +81,4 @@ aprovados; as labels permitem filtrar prioridade, área, perfil e bloqueios.
 Há dois perfis de aceitação: **candidata de integração Link-OS** e **v1.0
 multidistribuição**. Tarefas fechadas não comprovam prontidão. Cada perfil exige
 gates aprovados com revisão, ambiente, commit e artefato identificados. O estado
-atual inclui inventário e um backend Pacman validado em VM Arch; a CLI/GUI pública de lifecycle, demais providers e o perfil Link-OS ainda não estão completos.
+atual inclui inventário e backends APT/Pacman/Flatpak/AppImage validados somente nas plataformas documentadas; GUI, lifecycle DNF/Zypper/Snap e os perfis Link-OS/v1 ainda não estão completos.

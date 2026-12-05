@@ -1,0 +1,1 @@
+plano rejeitado antes da transação: plano obsoleto: simulação apt-get mudou após o planejamento
