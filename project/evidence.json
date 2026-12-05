@@ -760,6 +760,31 @@
         "https://github.com/Personed/Unify/blob/devin/1796436189-uni035-zypper-lifecycle/project/evidence/uni035/README.md",
         "https://github.com/Personed/Unify/tree/devin/1796436189-uni035-zypper-lifecycle/project/evidence/uni035/artifacts"
       ]
+    },
+    "UNI-036": {
+      "status": "passed",
+      "commit": "2acda4ed8fd185a2ad0fc80653327d2a49fac244",
+      "environment": "VM QEMU/KVM descartável Ubuntu 24.04.5 LTS x86_64 com systemd, D-Bus, Polkit e snapd/snap 2.78 reais. CLI uid 1000 sem elevação; mutações somente via dev.unify.Manager1. Binários release candidatos exatos: unify SHA-256 77b6906b315e32414232e4ae5efbcb5bbd3fc345bfe7aa38712951043beb7aef, unifyd SHA-256 dd6ad701f5c3c6fb8a029d777883e2e57f9b8b70f89ee2a5e02d5a9d1b98b917. Política Polkit descartável permitia yes fora do cenário de autorização negada; sem agente gráfico interativo.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "E2E Ubuntu: project/evidence/uni036/ubuntu-e2e.sh"
+      ],
+      "summary": "Snap system em Ubuntu tradicional executa install/update/remove por API snapd no socket do sistema, com nome@trilha/risco explícito, apps strict, fingerprint de estado snapd/loja, changes assíncronas e confirmação por nova consulta. A VM validou catálogo, instalação com restart do serviço durante provider_started, atualização da revisão 27 para a revisão estável 29, remoção sem purge, preservação nativa de dados com snapshot automático, autorização negada, snapd indisponível, plano obsoleto, recusa de base/branch e change externa sem intercalação. Estados ativos expuseram resumos de changes/tarefas em outcome_detail/progress. Limites: somente Ubuntu 24.04 x86_64; sem classic/devmode/jailmode/base, branches, .snap local, reparo, rollback ou atomicidade entre providers; a amostra queued do daemon ocupado foi curta, mas o plano obsoleto final e histórico snapd demonstram não intercalação.",
+      "validatedAt": "2026-12-05T03:17:05Z",
+      "reviewer": "Devin — implementação, testes de contrato e evidência E2E em VM descartável",
+      "reviewedAt": "2026-12-05T03:17:05Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/2acda4ed8fd185a2ad0fc80653327d2a49fac244",
+        "https://github.com/Personed/Unify/blob/devin/1796438659-uni036-snap-lifecycle/docs/SNAP_LIFECYCLE.md",
+        "https://github.com/Personed/Unify/blob/devin/1796438659-uni036-snap-lifecycle/project/evidence/uni036/README.md",
+        "https://github.com/Personed/Unify/tree/devin/1796438659-uni036-snap-lifecycle/project/evidence/uni036/ubuntu-artifacts"
+      ]
     }
   },
   "gateEvidence": {
