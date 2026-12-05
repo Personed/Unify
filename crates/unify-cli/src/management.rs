@@ -263,6 +263,11 @@ pub(crate) struct SubmitArgs {
 
 #[derive(Subcommand)]
 pub(crate) enum OperationCommand {
+    /// Lista operações recentes do journal durável pelo serviço IPC.
+    List {
+        #[arg(long, default_value_t = 30)]
+        limit: u16,
+    },
     /// Consulta uma operação durável pelo identificador.
     Get { operation_id: String },
     /// Aguarda/reconecta uma operação até estado terminal ou timeout.
@@ -1589,6 +1594,29 @@ pub(crate) fn run_submit(args: &SubmitArgs) -> Result<CommandOutput> {
 pub(crate) fn run_operation(command: &OperationCommand) -> Result<CommandOutput> {
     let client = IpcClient::new()?;
     match command {
+        OperationCommand::List { limit } => {
+            let text = client.call("ListOperations", &limit.to_string())?;
+            let operations: serde_json::Value = serde_json::from_str(&text)?;
+            let mut human = String::new();
+            if let Some(rows) = operations.as_array() {
+                for operation in rows {
+                    human.push_str(&format!(
+                        "{}	{}	{}	{}	{}
+",
+                        operation["operation_id"].as_str().unwrap_or("?"),
+                        operation["action"].as_str().unwrap_or("?"),
+                        operation["target_key"].as_str().unwrap_or("?"),
+                        operation["status"].as_str().unwrap_or("?"),
+                        operation["outcome_detail"].as_str().unwrap_or("")
+                    ));
+                }
+            }
+            Ok(CommandOutput {
+                data: serde_json::json!({"operations": operations}),
+                human,
+                failed: false,
+            })
+        }
         OperationCommand::Get { operation_id } => {
             let text = client.call("GetOperation", operation_id)?;
             let operation: serde_json::Value = serde_json::from_str(&text)?;

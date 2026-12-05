@@ -68,6 +68,21 @@ pub struct OperationView {
     pub outcome_detail: Option<String>,
 }
 
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+pub struct OperationHistoryView {
+    pub schema_version: u16,
+    pub operation_id: String,
+    pub provider: String,
+    pub scope: String,
+    pub action: String,
+    pub target_key: String,
+    pub status: String,
+    pub phase: String,
+    pub cancel_requested: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outcome_detail: Option<String>,
+}
+
 pub fn validate_submit_json(input: &str) -> Result<SubmitOperationRequest> {
     ensure!(input.len() <= MAX_MESSAGE_BYTES, "mensagem excede 64 KiB");
     let request: SubmitOperationRequest =
@@ -529,6 +544,37 @@ impl Manager {
             outcome: outcome.into(),
         })
         .map_err(|e| fdo::Error::Failed(e.to_string()))
+    }
+
+    async fn list_operations(&self, limit: String) -> fdo::Result<String> {
+        let limit: usize = limit
+            .parse()
+            .ok()
+            .filter(|limit| (1..=100).contains(limit))
+            .ok_or_else(|| {
+                fdo::Error::InvalidArgs("limite de histórico deve estar entre 1 e 100".into())
+            })?;
+        let journal = OperationJournal::open(&self.journal_path)
+            .map_err(|e| fdo::Error::Failed(e.to_string()))?;
+        let records = journal
+            .list_recent(limit)
+            .map_err(|e| fdo::Error::Failed(e.to_string()))?;
+        let operations: Vec<_> = records
+            .into_iter()
+            .map(|record| OperationHistoryView {
+                schema_version: IPC_SCHEMA_VERSION,
+                operation_id: record.operation_id,
+                provider: record.provider,
+                scope: record.scope,
+                action: record.action,
+                target_key: record.target_key,
+                status: format!("{:?}", record.status),
+                phase: format!("{:?}", record.phase),
+                cancel_requested: record.cancel_requested,
+                outcome_detail: record.outcome_detail,
+            })
+            .collect();
+        serde_json::to_string(&operations).map_err(|e| fdo::Error::Failed(e.to_string()))
     }
 
     async fn get_operation(&self, operation_id: String) -> fdo::Result<String> {

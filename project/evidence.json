@@ -838,6 +838,32 @@
         "https://github.com/Personed/Unify/blob/devin/1796441988-uni025-external-packages/project/evidence/uni025/README.md",
         "https://github.com/Personed/Unify/tree/devin/1796441988-uni025-external-packages/project/evidence/uni025/arch-artifacts"
       ]
+    },
+    "UNI-030": {
+      "status": "passed",
+      "commit": "b81032c7cc22bfd351b0b01be89478401cbb00e5",
+      "environment": "VM QEMU/KVM descartável Arch Linux x86_64, Weston 15.0.1 backend DRM sobre seatd, GTK4 4.24.2, libadwaita 1.10.0, systemd 262.2, Pacman 7.1.0, D-Bus/Polkit reais. GUI executou como uid 1000 sem elevação; mutações passaram por dev.unify.Manager1. Hashes dos binários stripped usados: unify 9b8868fcdb0c2fc9dea058389799ab30328ba4dd1d4a55cbc3ebaf3aee75e95f, unifyd 6a6316462d571836827cf8856cf312c75c47124fe071692c01db3fede657e908, unify-gui 392653cb677b9216a8e1112562911043ff8526db8bd3c4c9beb0706a5623562e.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "E2E GUI Wayland manual/reproduzível: project/evidence/uni030/arch-wayland-e2e.sh"
+      ],
+      "summary": "GUI GTK4/libadwaita executou busca Pacman, detalhes de origem/escopo/versão, revisão explícita de plano com efeitos/precondições, submissão autorizada, acompanhamento/histórico IPC, inventário sem elevação, instalação op-ad1fb9a69e114ea0 e remoção op-84ce89706e50f271, ambas SuccessConfirmed e conferidas por pacman -Q. Erro de autorização foi induzido em política descartável e exibido sem operação simulada. Cancelamento limitado e reconexão são apresentados pelo histórico conforme fase; nenhum fluxo foi simulado. Limites: E2E GUI somente Arch/Pacman nesta revisão; sem agente gráfico Polkit; sucesso usou política permissiva da VM; AppImage update digest-fixada permanece na CLI.",
+      "validatedAt": "2026-12-05T04:45:00Z",
+      "reviewer": "Devin — implementação, evidência em VM e revisão automatizada/CI",
+      "reviewedAt": "2026-12-05T04:45:00Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/b81032c7cc22bfd351b0b01be89478401cbb00e5",
+        "https://github.com/Personed/Unify/blob/devin/1796443852-uni030-gui/project/evidence/uni030/README.md",
+        "https://github.com/Personed/Unify/blob/devin/1796443852-uni030-gui/project/evidence/uni030/gui-history-final.json",
+        "https://github.com/Personed/Unify/blob/devin/1796443852-uni030-gui/project/evidence/uni030/06-history.png",
+        "https://github.com/Personed/Unify/blob/devin/1796443852-uni030-gui/project/evidence/uni030/08-auth-error.png"
+      ]
     }
   },
   "gateEvidence": {

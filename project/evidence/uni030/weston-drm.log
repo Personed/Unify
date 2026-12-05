@@ -1,0 +1,140 @@
+Date: 2026-12-05 UTC
+[04:33:48.433] weston 15.0.1
+               https://wayland.freedesktop.org
+               Bug reports to: https://gitlab.freedesktop.org/wayland/weston/issues/
+               Build: 15.0.1
+[04:33:48.433] Command line: weston --backend=drm --socket=wayland-drm
+[04:33:48.433] OS: Linux, 7.3.6-arch1-2, #1 SMP PREEMPT_DYNAMIC Sat, 28 Nov 2026 21:15:57 +0000, x86_64
+[04:33:48.433] Flight recorder: enabled, scopes subscribed: log
+[04:33:48.433] Starting with no config file.
+[04:33:48.433] Output repaint window is 7 ms maximum.
+[04:33:48.433] Loading module '/usr/lib/libweston-15/drm-backend.so'
+[04:33:48.435] initializing drm backend
+[04:33:48.436] Trying libseat launcher...
+[04:33:48.436] [libseat/libseat.c:62] Seat opened with backend 'seatd'
+[04:33:48.436] [libseat/backend/seatd.c:218] Enabling seat
+[04:33:48.436] libseat: session control granted
+[04:33:48.437] using /dev/dri/card0
+[04:33:48.437] DRM: supports atomic modesetting
+[04:33:48.437] DRM: supports GBM modifiers
+[04:33:48.437] DRM: does not support Atomic async page flip
+[04:33:48.437] DRM: supports picture aspect ratio
+pci id for fd 14: 1234:1111, driver (null)
+pci id for fd 15: 1234:1111, driver (null)
+pci id for fd 16: 1234:1111, driver (null)
+pci id for fd 15: 1234:1111, driver (null)
+pci id for fd 16: 1234:1111, driver (null)
+[04:33:48.472] Loading module '/usr/lib/libweston-15/gl-renderer.so'
+[04:33:48.475] warning: failed to query rendering device from EGL
+[04:33:48.475] EGL version: 1.5
+[04:33:48.475] EGL vendor: Mesa Project
+[04:33:48.475] EGL client APIs: OpenGL OpenGL_ES 
+[04:33:48.475] EGL features:
+               EGL Wayland extension: no
+               context priority: no
+               buffer age: yes
+               partial update: no
+               swap buffers with damage: no
+               configless context: yes
+               surfaceless context: yes
+               dmabuf support: modifiers
+               fence sync: yes (wait)
+[04:33:48.501] GL version: OpenGL ES 3.2 Mesa 26.3.1-arch1.3
+[04:33:48.501] GLSL version: OpenGL ES GLSL ES 3.20
+[04:33:48.501] GL vendor: Mesa
+[04:33:48.501] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits)
+[04:33:48.511] GL ES 3.2 - renderer features:
+               read-back format: ARGB8888
+               glReadPixels supports y-flip: yes
+               glReadPixels supports PBO: yes
+               wl_shm 10 bpc formats: yes
+               wl_shm 16 bpc formats: yes
+               wl_shm half-float formats: yes
+               internal R and RG formats: yes
+               OES_EGL_image_external: yes
+               GPU timeline: no
+               Texture immutability: yes
+               Required precision: yes
+[04:33:48.512] Using GL renderer
+[04:33:48.518] event0  - Power Button: is tagged by udev as: Keyboard
+[04:33:48.518] event0  - Power Button: device is a keyboard
+[04:33:48.519] event1  - AT Translated Set 2 keyboard: is tagged by udev as: Keyboard
+[04:33:48.519] event1  - AT Translated Set 2 keyboard: device is a keyboard
+[04:33:48.520] event4  - VirtualPS/2 VMware VMMouse: is tagged by udev as: Mouse
+[04:33:48.520] event4  - VirtualPS/2 VMware VMMouse: emulating high-resolution scroll wheel events.
+[04:33:48.520] event4  - VirtualPS/2 VMware VMMouse: device is a pointer
+[04:33:48.521] event3  - VirtualPS/2 VMware VMMouse: is tagged by udev as: Mouse
+[04:33:48.521] event3  - VirtualPS/2 VMware VMMouse: device is a pointer
+[04:33:48.522] event2  - PC Speaker: not tagged as supported input device
+[04:33:48.534] event2  - not using input device '/dev/input/event2'
+[04:33:48.534] event5  - ydotoold virtual device: is tagged by udev as: Keyboard
+[04:33:48.534] event5  - ydotoold virtual device: emulating high-resolution scroll wheel events.
+[04:33:48.534] event5  - ydotoold virtual device: device is a keyboard
+[04:33:48.538] libinput: configuring device "Power Button".
+[04:33:48.538] libinput: configuring device "AT Translated Set 2 keyboard".
+[04:33:48.538] libinput: configuring device "VirtualPS/2 VMware VMMouse".
+[04:33:48.538] libinput: configuring device "VirtualPS/2 VMware VMMouse".
+[04:33:48.538] input device event3 has no enabled output associated (none named), skipping calibration for now.
+[04:33:48.538] libinput: configuring device "ydotoold virtual device".
+[04:33:48.542] DRM: EDID for the following head fails conformity:
+Block 1, CTA-861 Extension Block:
+  Padding: Contains non-zero bytes.
+
+[04:33:48.542] DRM: head 'Virtual-1' found, connector 39 is connected, EDID make 'Red Hat, Inc.', model 'QEMU Monitor', serial ''
+               Supported EOTF modes: SDR
+               Supported colorimetry modes: default
+               Supported VRR modes: (none), 
+[04:33:48.542] Registered plugin API 'weston_drm_output_api_v1' of size 40
+[04:33:48.542] Registered plugin API 'weston_drm_virtual_output_api_v2' of size 48
+[04:33:48.542] Color manager: no-op
+                 protocol support: no
+[04:33:48.542] Setting output 'Virtual-1' to color AUTO format
+[04:33:48.542] Output 'Virtual-1' attempts EOTF mode SDR and colorimetry mode default.
+[04:33:48.542] Output 'Virtual-1' using color profile: stock sRGB color profile
+[04:33:48.543] Chosen EGL config details: id:  46 rgba: 8 8 8 0 buf: 24 dep:  0 stcl: 0 int: 1-1 type: win val: fix vis_id: XRGB8888 (0x34325258)
+[04:33:48.543] Output Virtual-1 (crtc 37) video modes:
+               1024x768@75.0, preferred, current, 82.3 MHz
+               1920x1440@60.0, 234.0 MHz
+               2560x1080@50.0 64:27, 185.6 MHz
+               1856x1392@60.0, 218.2 MHz
+               1792x1344@60.0, 204.8 MHz
+               2048x1152@60.0, 162.0 MHz
+               1920x1200@59.9, 193.2 MHz
+               1920x1080@60.0, 148.5 MHz
+               1920x1080@50.0 16:9, 148.5 MHz
+               1600x1200@60.0, 162.0 MHz
+               1680x1050@60.0, 146.2 MHz
+               1400x1050@60.0, 121.8 MHz
+               1280x1024@60.0, 108.0 MHz
+               1440x900@59.9, 106.5 MHz
+               1280x960@60.0, 108.0 MHz
+               1360x768@60.0, 85.5 MHz
+               1280x768@59.9, 79.5 MHz
+               1024x768@60.0, 65.0 MHz
+               800x600@60.3, 40.0 MHz
+               640x480@60.0 4:3, 25.2 MHz
+               640x480@59.9, 25.2 MHz
+[04:33:48.543] associating input device event0 with output Virtual-1 (none by udev)
+[04:33:48.543] associating input device event1 with output Virtual-1 (none by udev)
+[04:33:48.543] associating input device event4 with output Virtual-1 (none by udev)
+[04:33:48.543] associating input device event3 with output Virtual-1 (none by udev)
+[04:33:48.543] associating input device event5 with output Virtual-1 (none by udev)
+[04:33:48.543] Output 'Virtual-1' enabled with head(s) Virtual-1
+[04:33:48.543] Compositor capabilities:
+               arbitrary surface rotation: yes
+               screen capture uses y-flip: yes
+               cursor planes: yes
+               arbitrary resolutions: no
+               view mask clipping: yes
+               explicit sync: no
+               color operations: yes
+               color representation: yes
+               presentation clock: CLOCK_MONOTONIC, id 1
+               presentation clock resolution: 0.000000001 s
+[04:33:48.543] Loading module '/usr/lib/weston/desktop-shell.so'
+[04:33:48.543] launching '/usr/lib/weston/weston-keyboard'
+[04:33:48.544] launching '/usr/lib/weston/weston-desktop-shell'
+could not load cursor 'dnd-copy'
+could not load cursor 'dnd-none'
+could not load cursor 'dnd-copy'
+could not load cursor 'dnd-none'

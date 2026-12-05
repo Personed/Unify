@@ -6,21 +6,21 @@ case "$distro" in
     ubuntu)
         apt-get update
         DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates curl dbus-daemon flatpak python3
+            build-essential ca-certificates curl dbus-daemon flatpak libadwaita-1-dev libgtk-4-dev pkg-config python3
         ;;
     debian)
         apt-get update
         DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates curl passwd python3 util-linux
+            build-essential ca-certificates curl libadwaita-1-dev libgtk-4-dev passwd pkg-config python3 util-linux
         ;;
     fedora)
-        dnf -y install gcc make curl-minimal ca-certificates dbus-daemon flatpak python3 shadow-utils util-linux tar
+        dnf -y install gcc make curl-minimal ca-certificates dbus-daemon flatpak gtk4-devel libadwaita-devel pkg-config python3 shadow-utils util-linux tar
         ;;
     arch)
-        pacman -Syu --noconfirm --needed base-devel ca-certificates curl dbus flatpak python
+        pacman -Syu --noconfirm --needed base-devel ca-certificates curl dbus flatpak gtk4 libadwaita python
         ;;
     opensuse)
-        zypper --non-interactive --gpg-auto-import-keys install -y gcc make curl ca-certificates dbus-1 flatpak python3 shadow util-linux
+        zypper --non-interactive --gpg-auto-import-keys install -y gcc make curl ca-certificates dbus-1 flatpak gtk4-devel libadwaita-devel pkg-config python3 shadow util-linux
         ;;
     *)
         exit 2
