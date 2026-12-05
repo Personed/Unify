@@ -1,0 +1,12 @@
+[package]
+name = "unify-gui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+gtk4 = "0.10"
+libadwaita = "0.8"
+serde_json.workspace = true
+tempfile.workspace = true

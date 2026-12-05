@@ -118,3 +118,7 @@ Com `--json`, todas as respostas usam o envelope `unify.cli` v1. Falhas antes da
 - A CLI não executa AppImages nem comandos `Exec` descobertos.
 - A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-025, UNI-026, UNI-027, UNI-033, UNI-034, UNI-035 e UNI-036. As garantias APT estão em `docs/APT_LIFECYCLE.md`, as DNF em `docs/DNF_LIFECYCLE.md` e a importação Pacman externa em `docs/PACMAN_EXTERNAL_IMPORT.md`.
 - Rollback público, operações compostas entre providers e atomicidade global continuam indisponíveis. O reparo Pacman é limitado à base sync e não é rollback de aplicações.
+
+## Histórico e reconexão
+
+`unify operation list --limit N` consulta até 100 operações recentes pelo serviço IPC, sem ler o journal diretamente como usuário. `get`, `wait` e `cancel` continuam disponíveis para reconexão, acompanhamento e cancelamento limitado.

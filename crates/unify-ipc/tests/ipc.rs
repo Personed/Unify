@@ -136,11 +136,16 @@ async fn real_session_bus_submits_idempotently_and_exposes_bus_caller_identity()
     assert!(second.duplicate);
     assert_eq!(first.operation_id, second.operation_id);
     let view: String = proxy
-        .call("GetOperation", &(first.operation_id,))
+        .call("GetOperation", &(first.operation_id.clone(),))
         .await
         .unwrap();
     let view: OperationView = serde_json::from_str(&view).unwrap();
     assert_eq!(view.status, "Queued");
+    let history: String = proxy.call("ListOperations", &("10",)).await.unwrap();
+    let history: Vec<OperationHistoryView> = serde_json::from_str(&history).unwrap();
+    assert!(history
+        .iter()
+        .any(|operation| operation.operation_id == first.operation_id));
 }
 
 #[tokio::test]

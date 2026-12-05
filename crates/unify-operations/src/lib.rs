@@ -330,6 +330,16 @@ impl OperationJournal {
         Ok(self.conn.changes() == 1)
     }
 
+    pub fn list_recent(&self, limit: usize) -> Result<Vec<OperationRecord>> {
+        let limit = limit.clamp(1, 100) as i64;
+        let mut stmt = self.conn.prepare(
+            "SELECT operation_id,idempotency_key,plan_id,provider,scope,action,target_key,resource_key,status,phase,cancel_requested,outcome_detail,plan_json FROM operation_journal ORDER BY updated_at DESC, operation_id DESC LIMIT ?1",
+        )?;
+        let rows = stmt.query_map([limit], record)?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(Into::into)
+    }
+
     pub fn next_queued_for_provider(&self, provider: &str) -> Result<Option<OperationRecord>> {
         self.conn
             .query_row(

@@ -27,3 +27,7 @@ UNI-020 conecta operações planejadas de `pacman/system` ao executor Pacman des
 ## Limites
 
 O IPC não prova disponibilidade de um agente gráfico Polkit e não substitui a revalidação nativa. O modo de sessão usado em testes continua sem elevação e não é evidência de lifecycle privilegiado. Cancelamento durante `provider_transaction` é recusado nesta fatia; a transação pertence ao provider nativo e seu resultado é reconciliado por nova consulta.
+
+## Histórico limitado
+
+`ListOperations(limit)` retorna JSON versionado com no máximo 100 operações recentes do journal, incluindo provider, escopo, ação, alvo, status, fase, cancelamento e detalhe. O método é de leitura e usa o serviço como fronteira de acesso; clientes não precisam abrir o SQLite diretamente. UNI-030 consome esse contrato na GUI.

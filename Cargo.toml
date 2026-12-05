@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/unify-core", "crates/unify-providers", "crates/unify-inventory", "crates/unify-operations", "crates/unify-ipc", "crates/unify-cli"]
+members = ["crates/unify-core", "crates/unify-providers", "crates/unify-inventory", "crates/unify-operations", "crates/unify-ipc", "crates/unify-cli", "crates/unify-gui"]
 resolver = "2"
 
 [workspace.package]
