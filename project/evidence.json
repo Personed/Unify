@@ -785,6 +785,34 @@
         "https://github.com/Personed/Unify/blob/devin/1796438659-uni036-snap-lifecycle/project/evidence/uni036/README.md",
         "https://github.com/Personed/Unify/tree/devin/1796438659-uni036-snap-lifecycle/project/evidence/uni036/ubuntu-artifacts"
       ]
+    },
+    "UNI-024": {
+      "status": "passed",
+      "commit": "32738db7c8786bc8b5af7363a45c5851c5de0ba7",
+      "environment": "VM do agente Ubuntu com acesso HTTPS somente de leitura à API pública Flathub e ao repositório dl.flathub.org; nenhuma aplicação instalada ou executada. Curadoria registrada em 2026-12-05T03:30:00Z, responsável/revisor Devin.",
+      "commands": [
+        "python3 scripts/curate_official_apps.py --generated-at 2026-12-05T03:30:00Z --responsible Devin",
+        "python3 scripts/validate_official_apps.py --online",
+        "python3 scripts/review_official_apps_sample.py",
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render"
+      ],
+      "summary": "Catálogo inicial com 50 aplicações desktop únicas selecionadas da coleção popular do Flathub somente quando verification_verified=true, licença declarada, arquiteturas x86_64/aarch64, homepage upstream HTTPS e .flatpakref oficial íntegro. Cada entrada tem identidade reverse-DNS, uma fonte flatpak stable, formato/arquiteturas, compatibilidade conservadora archlinux/ubuntu, licença declarada, digest SHA-256 do flatpakref e fontes primárias. Dez fontes populares sem comprovação ficaram pendentes com motivo. Validação offline/online passou; teste Rust valida JSON Schema e parser semântico; amostra de 8 aplicações cobrindo métodos manual/website/login_provider foi revisada contra fontes primárias com HTTP 200. Limites: Flathub verified não prova que todo empacotamento seja mantido diretamente pelo upstream; compatibilidade não é validação funcional dos apps; licença é declaração de metadados; assinatura destacada do registro permanece pendente até existir chave operacional oficial do mantenedor, então o digest não é raiz de confiança isolada.",
+      "validatedAt": "2026-12-05T03:45:00Z",
+      "reviewer": "Devin — curadoria automatizada, validação online/offline e amostra de fontes primárias",
+      "reviewedAt": "2026-12-05T03:45:00Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/32738db7c8786bc8b5af7363a45c5851c5de0ba7",
+        "https://github.com/Personed/Unify/blob/devin/1796441091-uni024-official-catalog/docs/OFFICIAL_CATALOG.md",
+        "https://github.com/Personed/Unify/blob/devin/1796441091-uni024-official-catalog/registry/official-apps.json",
+        "https://github.com/Personed/Unify/blob/devin/1796441091-uni024-official-catalog/registry/official-apps-report.json",
+        "https://github.com/Personed/Unify/blob/devin/1796441091-uni024-official-catalog/registry/official-apps-review.json"
+      ]
     }
   },
   "gateEvidence": {

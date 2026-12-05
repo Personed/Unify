@@ -1,0 +1,2429 @@
+{
+  "schema_version": 1,
+  "catalog": {
+    "id": "org.unify.official.curated",
+    "revision": 1,
+    "generated_at": "2026-12-05T03:30:00Z",
+    "responsible": "Devin",
+    "method": "Selecionar as primeiras aplicações desktop da coleção popular do Flathub que estejam marcadas como verificadas, tenham licença declarada, arquiteturas suportadas, homepage HTTPS e .flatpakref íntegro; baixar somente metadados/ref, sem instalar aplicações.",
+    "minimum_unique_applications": 50
+  },
+  "applications": [
+    {
+      "rank": 1,
+      "id": "org.mozilla.firefox",
+      "name": "Firefox",
+      "license_declared": "MPL-2.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.mozilla.firefox.flatpakref",
+        "upstream_url": "https://www.mozilla.org/firefox/",
+        "flathub_verified": true,
+        "verification_method": "manual",
+        "verification_timestamp": "2023-02-09T13:13:48Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "eca63de0907cf41faa12d279c7f09aac20fc2262167c41e6cc354343c6b3f809",
+        "artifact_bytes": 4028,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.mozilla.firefox",
+        "https://dl.flathub.org/repo/appstream/org.mozilla.firefox.flatpakref"
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "org.vinegarhq.Sober",
+      "name": "Sober",
+      "license_declared": "LicenseRef-proprietary=https://sober.vinegarhq.org/notice.txt",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.vinegarhq.Sober.flatpakref",
+        "upstream_url": "https://sober.vinegarhq.org",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2025-03-30T06:57:29Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "vinegarhq.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "d16c4f1ae3e87a9278bd87d5e531579fb5f81c668256cc755d9c98694b145395",
+        "artifact_bytes": 4028,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.vinegarhq.Sober",
+        "https://dl.flathub.org/repo/appstream/org.vinegarhq.Sober.flatpakref"
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "com.brave.Browser",
+      "name": "Brave",
+      "license_declared": "MPL-2.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.brave.Browser.flatpakref",
+        "upstream_url": "https://brave.com",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-03-28T15:29:57Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "brave.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "8d736593c974e10170dbe32285820224675dd38320b15f1fc80a31bc24d0cfbb",
+        "artifact_bytes": 4024,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.brave.Browser",
+        "https://dl.flathub.org/repo/appstream/com.brave.Browser.flatpakref"
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "com.discordapp.Discord",
+      "name": "Discord",
+      "license_declared": "LicenseRef-proprietary=https://discord.com/terms",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.discordapp.Discord.flatpakref",
+        "upstream_url": "https://discord.com",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-10-27T23:13:47Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "discordapp.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "5ddfae07806bed65380574efb21f10564cfdfe61e4c5a76a3d9a75fb99b5c25a",
+        "artifact_bytes": 4034,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.discordapp.Discord",
+        "https://dl.flathub.org/repo/appstream/com.discordapp.Discord.flatpakref"
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "com.usebottles.bottles",
+      "name": "Bottles",
+      "license_declared": "GPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.usebottles.bottles.flatpakref",
+        "upstream_url": "https://usebottles.com",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-02-07T00:54:12Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "usebottles.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "2228c531429e8a0ef9f8bb5ffb3ae013f0ac6c3aa6f44e9ea8828f096b292c16",
+        "artifact_bytes": 4034,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.usebottles.bottles",
+        "https://dl.flathub.org/repo/appstream/com.usebottles.bottles.flatpakref"
+      ]
+    },
+    {
+      "rank": 6,
+      "id": "io.github.kolunmi.Bazaar",
+      "name": "Bazaar",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/io.github.kolunmi.Bazaar.flatpakref",
+        "upstream_url": "https://usebazaar.org/",
+        "flathub_verified": true,
+        "verification_method": "login_provider",
+        "verification_timestamp": "2025-08-26T03:48:57Z",
+        "login_name": "kolunmi",
+        "login_provider": "github",
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "acd36a6396c1bb6aa15e668cd5bb8186ba8e873f027de2c5a6037218e7def070",
+        "artifact_bytes": 4038,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/io.github.kolunmi.Bazaar",
+        "https://dl.flathub.org/repo/appstream/io.github.kolunmi.Bazaar.flatpakref"
+      ]
+    },
+    {
+      "rank": 7,
+      "id": "io.github.phase1geo.minder",
+      "name": "Minder",
+      "license_declared": "GPL-3.0+",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/io.github.phase1geo.minder.flatpakref",
+        "upstream_url": "https://github.com/phase1geo/minder/",
+        "flathub_verified": true,
+        "verification_method": "login_provider",
+        "verification_timestamp": "2026-11-13T12:05:27Z",
+        "login_name": "phase1geo",
+        "login_provider": "github",
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "3a62401609e22dd0245efe4749c58edf8781a3337bfaf92d1ca166f1ea1ddd83",
+        "artifact_bytes": 4042,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/io.github.phase1geo.minder",
+        "https://dl.flathub.org/repo/appstream/io.github.phase1geo.minder.flatpakref"
+      ]
+    },
+    {
+      "rank": 8,
+      "id": "org.telegram.desktop",
+      "name": "Telegram",
+      "license_declared": "GPL-3.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.telegram.desktop.flatpakref",
+        "upstream_url": "https://desktop.telegram.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-02-20T11:05:18Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "telegram.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "8a1b1c350f6943de02e73bb6b3d7d5249a25fee697c3a90b289f44c90c76e58a",
+        "artifact_bytes": 4030,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.telegram.desktop",
+        "https://dl.flathub.org/repo/appstream/org.telegram.desktop.flatpakref"
+      ]
+    },
+    {
+      "rank": 9,
+      "id": "com.github.tchx84.Flatseal",
+      "name": "Flatseal",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.github.tchx84.Flatseal.flatpakref",
+        "upstream_url": "https://github.com/tchx84/flatseal",
+        "flathub_verified": true,
+        "verification_method": "login_provider",
+        "verification_timestamp": "2023-02-07T10:17:13Z",
+        "login_name": "tchx84",
+        "login_provider": "github",
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "71ad45d0ed7d069d1d64fbe110e5a7e7309406007a93f1a1f730b72706897b02",
+        "artifact_bytes": 4042,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.github.tchx84.Flatseal",
+        "https://dl.flathub.org/repo/appstream/com.github.tchx84.Flatseal.flatpakref"
+      ]
+    },
+    {
+      "rank": 10,
+      "id": "com.obsproject.Studio",
+      "name": "OBS Studio",
+      "license_declared": "GPL-2.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.obsproject.Studio.flatpakref",
+        "upstream_url": "https://obsproject.com",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-02-06T12:45:24Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "obsproject.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "90e6ac7862a5fb017d05d38714fed338f844830abd04119ac3517a588e0e0969",
+        "artifact_bytes": 4032,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.obsproject.Studio",
+        "https://dl.flathub.org/repo/appstream/com.obsproject.Studio.flatpakref"
+      ]
+    },
+    {
+      "rank": 11,
+      "id": "com.heroicgameslauncher.hgl",
+      "name": "Heroic",
+      "license_declared": "GPL-3.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.heroicgameslauncher.hgl.flatpakref",
+        "upstream_url": "https://heroicgameslauncher.com",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-02-07T10:56:58Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "heroicgameslauncher.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "e781b00a520073a44c326a8e5e956e9685f276521305bad8a49f5d4e6cac2fc8",
+        "artifact_bytes": 4044,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.heroicgameslauncher.hgl",
+        "https://dl.flathub.org/repo/appstream/com.heroicgameslauncher.hgl.flatpakref"
+      ]
+    },
+    {
+      "rank": 12,
+      "id": "org.onlyoffice.desktopeditors",
+      "name": "ONLYOFFICE Desktop Editors",
+      "license_declared": "AGPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.onlyoffice.desktopeditors.flatpakref",
+        "upstream_url": "https://onlyoffice.com",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-05-28T11:48:42Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "onlyoffice.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "9725857909c0a6d716554cb429e732548d8371821035e8d32ec5c7ce7a717dd6",
+        "artifact_bytes": 4048,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.onlyoffice.desktopeditors",
+        "https://dl.flathub.org/repo/appstream/org.onlyoffice.desktopeditors.flatpakref"
+      ]
+    },
+    {
+      "rank": 13,
+      "id": "it.mijorus.gearlever",
+      "name": "Gear Lever",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/it.mijorus.gearlever.flatpakref",
+        "upstream_url": "https://gearlever.mijorus.it",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-06-14T05:48:06Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "mijorus.it"
+      },
+      "verification_available": {
+        "artifact_sha256": "a7e73860993d81753451903e9e86a99664e4edaa4ea52e711cb703644a64fc23",
+        "artifact_bytes": 4030,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/it.mijorus.gearlever",
+        "https://dl.flathub.org/repo/appstream/it.mijorus.gearlever.flatpakref"
+      ]
+    },
+    {
+      "rank": 14,
+      "id": "org.localsend.localsend_app",
+      "name": "LocalSend",
+      "license_declared": "Apache-2.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.localsend.localsend_app.flatpakref",
+        "upstream_url": "https://localsend.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-01-15T14:49:35Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "localsend.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "be71e3d26a9de738267a158d7abcbcf21d910a29c74a1c48978915f3b45b7e58",
+        "artifact_bytes": 4044,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.localsend.localsend_app",
+        "https://dl.flathub.org/repo/appstream/org.localsend.localsend_app.flatpakref"
+      ]
+    },
+    {
+      "rank": 15,
+      "id": "org.kicad.KiCad",
+      "name": "KiCad",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.kicad.KiCad.flatpakref",
+        "upstream_url": "https://www.kicad.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-02-25T14:31:46Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "kicad.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "cfdb63f7380e27fb3814e10363eff72943c97390e5eca2a7f2bcfeba275d9c27",
+        "artifact_bytes": 4020,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.kicad.KiCad",
+        "https://dl.flathub.org/repo/appstream/org.kicad.KiCad.flatpakref"
+      ]
+    },
+    {
+      "rank": 16,
+      "id": "com.mattjakeman.ExtensionManager",
+      "name": "Extension Manager",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.mattjakeman.ExtensionManager.flatpakref",
+        "upstream_url": "https://mattjakeman.com/apps/extension-manager",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-03-26T00:08:21Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "mattjakeman.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "dcf43126734c00a40dd6f3902539ba2c2c029b74244d46f59fb883e1a88c7981",
+        "artifact_bytes": 4054,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.mattjakeman.ExtensionManager",
+        "https://dl.flathub.org/repo/appstream/com.mattjakeman.ExtensionManager.flatpakref"
+      ]
+    },
+    {
+      "rank": 17,
+      "id": "org.prismlauncher.PrismLauncher",
+      "name": "Prism Launcher",
+      "license_declared": "GPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.prismlauncher.PrismLauncher.flatpakref",
+        "upstream_url": "https://prismlauncher.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-03-09T10:43:12Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "prismlauncher.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "7d509c6b37249dd1cb49052a0678993158810e9975fc3a243e50c9ec49c7e903",
+        "artifact_bytes": 4052,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.prismlauncher.PrismLauncher",
+        "https://dl.flathub.org/repo/appstream/org.prismlauncher.PrismLauncher.flatpakref"
+      ]
+    },
+    {
+      "rank": 18,
+      "id": "md.obsidian.Obsidian",
+      "name": "Obsidian",
+      "license_declared": "LicenseRef-proprietary=https://obsidian.md/eula",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/md.obsidian.Obsidian.flatpakref",
+        "upstream_url": "https://obsidian.md/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-06-09T23:57:33Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "obsidian.md"
+      },
+      "verification_available": {
+        "artifact_sha256": "7a9417e616cc05d6521abb29e224cbaf7629b039640eee7c4d63eaec0acc23bb",
+        "artifact_bytes": 4030,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/md.obsidian.Obsidian",
+        "https://dl.flathub.org/repo/appstream/md.obsidian.Obsidian.flatpakref"
+      ]
+    },
+    {
+      "rank": 19,
+      "id": "org.ppsspp.PPSSPP",
+      "name": "PPSSPP",
+      "license_declared": "GPL-2.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.ppsspp.PPSSPP.flatpakref",
+        "upstream_url": "https://www.ppsspp.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-03-30T08:44:31Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "ppsspp.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "cd180773226f9de20795c6231e8567bc94e469eb80e29041286ae6bd74bb121d",
+        "artifact_bytes": 4024,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.ppsspp.PPSSPP",
+        "https://dl.flathub.org/repo/appstream/org.ppsspp.PPSSPP.flatpakref"
+      ]
+    },
+    {
+      "rank": 20,
+      "id": "org.libretro.RetroArch",
+      "name": "RetroArch",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.libretro.RetroArch.flatpakref",
+        "upstream_url": "https://www.retroarch.com",
+        "flathub_verified": true,
+        "verification_method": "manual",
+        "verification_timestamp": "2023-03-29T12:33:00Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "cc94f4ea187d4b4e8164a38d310946288629265ebfe4c40566df58dd89e0b7b7",
+        "artifact_bytes": 4034,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.libretro.RetroArch",
+        "https://dl.flathub.org/repo/appstream/org.libretro.RetroArch.flatpakref"
+      ]
+    },
+    {
+      "rank": 21,
+      "id": "org.qbittorrent.qBittorrent",
+      "name": "qBittorrent",
+      "license_declared": "GPL-3.0-or-later and OpenSSL",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.qbittorrent.qBittorrent.flatpakref",
+        "upstream_url": "https://www.qbittorrent.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-12-04T19:00:38Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "qbittorrent.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "0182a1a6a84f3e3165e2a8e62db643e8bf23cf923f86da0d8c89020c0636e75f",
+        "artifact_bytes": 4044,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.qbittorrent.qBittorrent",
+        "https://dl.flathub.org/repo/appstream/org.qbittorrent.qBittorrent.flatpakref"
+      ]
+    },
+    {
+      "rank": 22,
+      "id": "net.davidotek.pupgui2",
+      "name": "ProtonUp-Qt",
+      "license_declared": "GPL-3.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/net.davidotek.pupgui2.flatpakref",
+        "upstream_url": "https://davidotek.github.io/protonup-qt",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-03-26T13:56:36Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "davidotek.net"
+      },
+      "verification_available": {
+        "artifact_sha256": "59b387b12c2724218417dd637a845cef1fbc562ec46eb87fd7153b7edc0e0f59",
+        "artifact_bytes": 4032,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/net.davidotek.pupgui2",
+        "https://dl.flathub.org/repo/appstream/net.davidotek.pupgui2.flatpakref"
+      ]
+    },
+    {
+      "rank": 23,
+      "id": "net.lutris.Lutris",
+      "name": "Lutris",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/net.lutris.Lutris.flatpakref",
+        "upstream_url": "https://lutris.net",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-03-26T20:37:14Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "lutris.net"
+      },
+      "verification_available": {
+        "artifact_sha256": "a676017855d3e18e19fe45f1b0c121200d6429efe48d9faf28ede11f80ab1c2c",
+        "artifact_bytes": 4024,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/net.lutris.Lutris",
+        "https://dl.flathub.org/repo/appstream/net.lutris.Lutris.flatpakref"
+      ]
+    },
+    {
+      "rank": 24,
+      "id": "org.gimp.GIMP",
+      "name": "GNU Image Manipulation Program",
+      "license_declared": "GPL-3.0+ AND LGPL-3.0+",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.gimp.GIMP.flatpakref",
+        "upstream_url": "https://www.gimp.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-04-24T16:10:04Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "gimp.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "720d7661f36777d1e91bb439ed6f201d297e9dc32f8000612f4efafa2edf88f7",
+        "artifact_bytes": 4016,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.gimp.GIMP",
+        "https://dl.flathub.org/repo/appstream/org.gimp.GIMP.flatpakref"
+      ]
+    },
+    {
+      "rank": 25,
+      "id": "io.gitlab.librewolf-community",
+      "name": "LibreWolf",
+      "license_declared": "MPL-2.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/io.gitlab.librewolf-community.flatpakref",
+        "upstream_url": "https://librewolf.net/",
+        "flathub_verified": true,
+        "verification_method": "login_provider",
+        "verification_timestamp": "2023-07-10T08:59:40Z",
+        "login_name": "librewolf-community",
+        "login_provider": "gitlab",
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "4d7a7a26a24f7bea564b2aab1b2c44b278392b58e5898ea9754a4f4f698ac4ac",
+        "artifact_bytes": 4048,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/io.gitlab.librewolf-community",
+        "https://dl.flathub.org/repo/appstream/io.gitlab.librewolf-community.flatpakref"
+      ]
+    },
+    {
+      "rank": 26,
+      "id": "app.zen_browser.zen",
+      "name": "Zen",
+      "license_declared": "MPL-2.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/app.zen_browser.zen.flatpakref",
+        "upstream_url": "https://zen-browser.app",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2025-01-14T18:11:05Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "zen-browser.app"
+      },
+      "verification_available": {
+        "artifact_sha256": "afb1e6bb353c3686437b1aa81a8d6096118474c0fc5a4574714df1dfbfed279c",
+        "artifact_bytes": 4028,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/app.zen_browser.zen",
+        "https://dl.flathub.org/repo/appstream/app.zen_browser.zen.flatpakref"
+      ]
+    },
+    {
+      "rank": 27,
+      "id": "com.vysp3r.ProtonPlus",
+      "name": "ProtonPlus",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.vysp3r.ProtonPlus.flatpakref",
+        "upstream_url": "https://protonplus.vysp3r.com/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-03-13T13:21:45Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "vysp3r.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "5c81156d470fdce856cb50c1250774771ce8add000f10f12982fe80f964c4297",
+        "artifact_bytes": 4032,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.vysp3r.ProtonPlus",
+        "https://dl.flathub.org/repo/appstream/com.vysp3r.ProtonPlus.flatpakref"
+      ]
+    },
+    {
+      "rank": 28,
+      "id": "io.missioncenter.MissionCenter",
+      "name": "Mission Center",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/io.missioncenter.MissionCenter.flatpakref",
+        "upstream_url": "https://missioncenter.io",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-07-12T15:04:30Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "missioncenter.io"
+      },
+      "verification_available": {
+        "artifact_sha256": "aaf0e70185e5372dfbcfb8fe2e4868839f02f2d2959176dde9353128484ba149",
+        "artifact_bytes": 4050,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/io.missioncenter.MissionCenter",
+        "https://dl.flathub.org/repo/appstream/io.missioncenter.MissionCenter.flatpakref"
+      ]
+    },
+    {
+      "rank": 29,
+      "id": "com.bitwarden.desktop",
+      "name": "Bitwarden Password Manager",
+      "license_declared": "LicenseRef-proprietary=https://raw.githubusercontent.com/bitwarden/clients/refs/heads/main/LICENSE_BITWARDEN.txt",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.bitwarden.desktop.flatpakref",
+        "upstream_url": "https://www.bitwarden.com/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-10-31T12:47:01Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "bitwarden.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "7a89a6f752e7f18e9c9af22380e97cd61a79cac171126a1eb77405b86355791d",
+        "artifact_bytes": 4032,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.bitwarden.desktop",
+        "https://dl.flathub.org/repo/appstream/com.bitwarden.desktop.flatpakref"
+      ]
+    },
+    {
+      "rank": 30,
+      "id": "org.fcitx.Fcitx5",
+      "name": "Fcitx 5",
+      "license_declared": "LGPL-2.1+",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.fcitx.Fcitx5.flatpakref",
+        "upstream_url": "https://fcitx-im.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2025-07-01T08:33:08Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "fcitx.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "9150f6da08460aeb1c54d13c98ebd209a7acc258a488117264519acd9f151cc3",
+        "artifact_bytes": 4022,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.fcitx.Fcitx5",
+        "https://dl.flathub.org/repo/appstream/org.fcitx.Fcitx5.flatpakref"
+      ]
+    },
+    {
+      "rank": 31,
+      "id": "com.stremio.Stremio",
+      "name": "Stremio",
+      "license_declared": "GPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.stremio.Stremio.flatpakref",
+        "upstream_url": "https://github.com/Stremio/stremio-linux-shell",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-03-29T11:47:11Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "stremio.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "0a849f874439aad851c35a727b80f2973b8a484500d629de122053a5ae1a797a",
+        "artifact_bytes": 4028,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.stremio.Stremio",
+        "https://dl.flathub.org/repo/appstream/com.stremio.Stremio.flatpakref"
+      ]
+    },
+    {
+      "rank": 32,
+      "id": "com.github.Matoking.protontricks",
+      "name": "Protontricks",
+      "license_declared": "GPL-3.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.github.Matoking.protontricks.flatpakref",
+        "upstream_url": "https://github.com/Matoking/protontricks",
+        "flathub_verified": true,
+        "verification_method": "login_provider",
+        "verification_timestamp": "2023-02-10T20:01:08Z",
+        "login_name": "Matoking",
+        "login_provider": "github",
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "3300c25a04aa8592fc1ee04bc533554857210ce4355b5b3e726890615ea7b9ed",
+        "artifact_bytes": 4054,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.github.Matoking.protontricks",
+        "https://dl.flathub.org/repo/appstream/com.github.Matoking.protontricks.flatpakref"
+      ]
+    },
+    {
+      "rank": 33,
+      "id": "net.kuribo64.melonDS",
+      "name": "melonDS",
+      "license_declared": "GPL-3.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/net.kuribo64.melonDS.flatpakref",
+        "upstream_url": "https://melonds.kuribo64.net/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-02-09T20:01:00Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "kuribo64.net"
+      },
+      "verification_available": {
+        "artifact_sha256": "71bfbd1f1ed3cdaae4ecb59fbd0c5311ce8eb85adb9636f0c1cb4bbf1c02c9cd",
+        "artifact_bytes": 4030,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/net.kuribo64.melonDS",
+        "https://dl.flathub.org/repo/appstream/net.kuribo64.melonDS.flatpakref"
+      ]
+    },
+    {
+      "rank": 34,
+      "id": "org.kde.kdenlive",
+      "name": "Kdenlive",
+      "license_declared": "GPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.kde.kdenlive.flatpakref",
+        "upstream_url": "https://kdenlive.org/?mtm_campaign=appstream_data&mtm_kwd=homepage",
+        "flathub_verified": true,
+        "verification_method": "login_provider",
+        "verification_timestamp": "2023-04-14T11:33:37Z",
+        "login_name": "teams/flathub",
+        "login_provider": "kde",
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "f8d103d15b08c999bfb3f4d7974cefc16d472136ee6aeb4f3e53d73188f31284",
+        "artifact_bytes": 4022,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.kde.kdenlive",
+        "https://dl.flathub.org/repo/appstream/org.kde.kdenlive.flatpakref"
+      ]
+    },
+    {
+      "rank": 35,
+      "id": "io.freetubeapp.FreeTube",
+      "name": "FreeTube",
+      "license_declared": "AGPL-3.0+",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/io.freetubeapp.FreeTube.flatpakref",
+        "upstream_url": "https://freetubeapp.io/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-01-29T17:03:48Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "freetubeapp.io"
+      },
+      "verification_available": {
+        "artifact_sha256": "0704c334298876d9bddd4ada9f06526fb010b47e43e609412b2add51b20313cc",
+        "artifact_bytes": 4036,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/io.freetubeapp.FreeTube",
+        "https://dl.flathub.org/repo/appstream/io.freetubeapp.FreeTube.flatpakref"
+      ]
+    },
+    {
+      "rank": 36,
+      "id": "dev.vencord.Vesktop",
+      "name": "Vesktop",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/dev.vencord.Vesktop.flatpakref",
+        "upstream_url": "https://vesktop.dev/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-12-04T09:35:25Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "vencord.dev"
+      },
+      "verification_available": {
+        "artifact_sha256": "eaf251db4ac2675d153fa1bfc1c4a17a6782120bb8b0da5448dc79cc8cdb705d",
+        "artifact_bytes": 4028,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/dev.vencord.Vesktop",
+        "https://dl.flathub.org/repo/appstream/dev.vencord.Vesktop.flatpakref"
+      ]
+    },
+    {
+      "rank": 37,
+      "id": "app.xemu.xemu",
+      "name": "xemu",
+      "license_declared": "GPL-2.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/app.xemu.xemu.flatpakref",
+        "upstream_url": "https://xemu.app",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2025-01-02T08:42:40Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "xemu.app"
+      },
+      "verification_available": {
+        "artifact_sha256": "6696aa312ac97ed79e3fc51a3374bb1cbebee93c1884a3e9688c10a9f76440f1",
+        "artifact_bytes": 4016,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/app.xemu.xemu",
+        "https://dl.flathub.org/repo/appstream/app.xemu.xemu.flatpakref"
+      ]
+    },
+    {
+      "rank": 38,
+      "id": "org.fedoraproject.MediaWriter",
+      "name": "Fedora Media Writer",
+      "license_declared": "GPL-2.0+",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.fedoraproject.MediaWriter.flatpakref",
+        "upstream_url": "https://github.com/FedoraQt/MediaWriter",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-04-22T13:06:29Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "fedoraproject.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "92ccb5876995fe9eee618f645fc60563e6e40ba91eeb82118ed4daefd09540b4",
+        "artifact_bytes": 4048,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.fedoraproject.MediaWriter",
+        "https://dl.flathub.org/repo/appstream/org.fedoraproject.MediaWriter.flatpakref"
+      ]
+    },
+    {
+      "rank": 39,
+      "id": "com.ktechpit.whatsie",
+      "name": "Whatsie",
+      "license_declared": "MIT",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.ktechpit.whatsie.flatpakref",
+        "upstream_url": "https://github.com/keshavbhatt/whatsie",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-05-06T15:00:02Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "ktechpit.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "976a1a87b0efa16fc046cce73457a6a9e151010da9d2b823928fa8cef8928ab2",
+        "artifact_bytes": 4030,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.ktechpit.whatsie",
+        "https://dl.flathub.org/repo/appstream/com.ktechpit.whatsie.flatpakref"
+      ]
+    },
+    {
+      "rank": 40,
+      "id": "com.bambulab.BambuStudio",
+      "name": "Bambu Studio",
+      "license_declared": "AGPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.bambulab.BambuStudio.flatpakref",
+        "upstream_url": "https://bambulab.com/en/download/studio",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-10-11T05:05:05Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "bambulab.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "c2e44a3d754be8fe1e4a4fc2c7ef998e3ca620c4b2e2e28b30eeeae5fa92f328",
+        "artifact_bytes": 4038,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.bambulab.BambuStudio",
+        "https://dl.flathub.org/repo/appstream/com.bambulab.BambuStudio.flatpakref"
+      ]
+    },
+    {
+      "rank": 41,
+      "id": "com.rustdesk.RustDesk",
+      "name": "RustDesk",
+      "license_declared": "AGPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.rustdesk.RustDesk.flatpakref",
+        "upstream_url": "https://rustdesk.com",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-10-07T13:55:48Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "rustdesk.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "aca92322fed714505cf82cfc5fca84eaefd67dedd2b07c5aa953bb226e485541",
+        "artifact_bytes": 4032,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.rustdesk.RustDesk",
+        "https://dl.flathub.org/repo/appstream/com.rustdesk.RustDesk.flatpakref"
+      ]
+    },
+    {
+      "rank": 42,
+      "id": "org.mozilla.thunderbird",
+      "name": "Thunderbird",
+      "license_declared": "MPL-2.0",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.mozilla.thunderbird.flatpakref",
+        "upstream_url": "https://www.thunderbird.net/",
+        "flathub_verified": true,
+        "verification_method": "manual",
+        "verification_timestamp": "2026-05-20T07:29:43Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "b512299471e43ab48e31b8e6fa4815fadf3442b172dd1d5df1bb35252eacd3b3",
+        "artifact_bytes": 4036,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.mozilla.thunderbird",
+        "https://dl.flathub.org/repo/appstream/org.mozilla.thunderbird.flatpakref"
+      ]
+    },
+    {
+      "rank": 43,
+      "id": "org.kde.krita",
+      "name": "Krita",
+      "license_declared": "GPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.kde.krita.flatpakref",
+        "upstream_url": "https://www.krita.org/",
+        "flathub_verified": true,
+        "verification_method": "login_provider",
+        "verification_timestamp": "2023-12-20T10:37:13Z",
+        "login_name": "teams/flathub",
+        "login_provider": "kde",
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "e2bb19c5d0b90441d32e97bde80b420711018abaee5cb240575d8b91bddbf5b3",
+        "artifact_bytes": 4016,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.kde.krita",
+        "https://dl.flathub.org/repo/appstream/org.kde.krita.flatpakref"
+      ]
+    },
+    {
+      "rank": 44,
+      "id": "org.torproject.torbrowser-launcher",
+      "name": "Tor Browser Launcher",
+      "license_declared": "MIT",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.torproject.torbrowser-launcher.flatpakref",
+        "upstream_url": "https://gitlab.torproject.org/tpo/applications/torbrowser-launcher",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-10-12T10:33:31Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "torproject.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "025c01cd25c6c8479534e89e80ec75d68ec7ac2b9aa4ee320acd3b4b8d627b5a",
+        "artifact_bytes": 4058,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.torproject.torbrowser-launcher",
+        "https://dl.flathub.org/repo/appstream/org.torproject.torbrowser-launcher.flatpakref"
+      ]
+    },
+    {
+      "rank": 45,
+      "id": "io.github.peazip.PeaZip",
+      "name": "PeaZip",
+      "license_declared": "LGPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/io.github.peazip.PeaZip.flatpakref",
+        "upstream_url": "https://peazip.github.io/",
+        "flathub_verified": true,
+        "verification_method": "login_provider",
+        "verification_timestamp": "2024-03-29T05:39:05Z",
+        "login_name": "peazip",
+        "login_provider": "github",
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "9cb7598be74195a06b7026628d60e2ddf95cb57453b6c31bfaa80d70708225cf",
+        "artifact_bytes": 4036,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/io.github.peazip.PeaZip",
+        "https://dl.flathub.org/repo/appstream/io.github.peazip.PeaZip.flatpakref"
+      ]
+    },
+    {
+      "rank": 46,
+      "id": "org.freecad.FreeCAD",
+      "name": "FreeCAD",
+      "license_declared": "LGPL-2.1",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.freecad.FreeCAD.flatpakref",
+        "upstream_url": "https://www.freecad.org/",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2024-11-19T16:29:55Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "freecad.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "5479854052da86fb6d33dd451c4b65b7e9d144adb11b337746f5fbb4c1763d94",
+        "artifact_bytes": 4028,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.freecad.FreeCAD",
+        "https://dl.flathub.org/repo/appstream/org.freecad.FreeCAD.flatpakref"
+      ]
+    },
+    {
+      "rank": 47,
+      "id": "io.github.shiiion.primehack",
+      "name": "PrimeHack",
+      "license_declared": "GPL-2.0+",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/io.github.shiiion.primehack.flatpakref",
+        "upstream_url": "https://github.com/shiiion/dolphin",
+        "flathub_verified": true,
+        "verification_method": "manual",
+        "verification_timestamp": "2023-03-14T13:28:26Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": null
+      },
+      "verification_available": {
+        "artifact_sha256": "34acaae79bdff4f72a6b0e72df3cc15ed8e9ef7a7756353752f49abedab5fa32",
+        "artifact_bytes": 4044,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/io.github.shiiion.primehack",
+        "https://dl.flathub.org/repo/appstream/io.github.shiiion.primehack.flatpakref"
+      ]
+    },
+    {
+      "rank": 48,
+      "id": "org.scummvm.ScummVM",
+      "name": "ScummVM",
+      "license_declared": "GPL-3.0-or-later",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/org.scummvm.ScummVM.flatpakref",
+        "upstream_url": "https://www.scummvm.org",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-03-13T13:09:48Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "scummvm.org"
+      },
+      "verification_available": {
+        "artifact_sha256": "4274bb22c41c98333830cd7e04082b39f70ac8fdc9f0c63a0b3529a2f891c2cf",
+        "artifact_bytes": 4028,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/org.scummvm.ScummVM",
+        "https://dl.flathub.org/repo/appstream/org.scummvm.ScummVM.flatpakref"
+      ]
+    },
+    {
+      "rank": 49,
+      "id": "com.moonlight_stream.Moonlight",
+      "name": "Moonlight",
+      "license_declared": "GPL-3.0+",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.moonlight_stream.Moonlight.flatpakref",
+        "upstream_url": "https://moonlight-stream.org",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2023-03-19T00:45:27Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "moonlight-stream.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "e0f928c754700f54b339249bf505430e8b6f707f3b72c49b413d404e339dba35",
+        "artifact_bytes": 4050,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.moonlight_stream.Moonlight",
+        "https://dl.flathub.org/repo/appstream/com.moonlight_stream.Moonlight.flatpakref"
+      ]
+    },
+    {
+      "rank": 50,
+      "id": "com.orcaslicer.OrcaSlicer",
+      "name": "OrcaSlicer",
+      "license_declared": "AGPL-3.0-only",
+      "formats": [
+        "flatpak_ref"
+      ],
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "compatibility": {
+        "distributions": [
+          "archlinux",
+          "ubuntu"
+        ],
+        "scope": "formato/fonte Flatpak; aplicativo não instalado na curadoria"
+      },
+      "official_source": {
+        "kind": "flathub_verified_flatpakref",
+        "artifact_url": "https://dl.flathub.org/repo/appstream/com.orcaslicer.OrcaSlicer.flatpakref",
+        "upstream_url": "https://www.orcaslicer.com",
+        "flathub_verified": true,
+        "verification_method": "website",
+        "verification_timestamp": "2026-03-31T05:55:08Z",
+        "login_name": null,
+        "login_provider": null,
+        "website": "orcaslicer.com"
+      },
+      "verification_available": {
+        "artifact_sha256": "64572d311119051fa30f1325d5c4c1e4923686df06f256796963eedff03f3c07",
+        "artifact_bytes": 4040,
+        "registry_signature": "pendente: sem chave operacional oficial do mantenedor nesta fatia; digest do artifact e verificação Flathub são a verificação disponível",
+        "flatpakref_checks": [
+          "HTTP 200 HTTPS",
+          "Name==id",
+          "Branch=stable",
+          "RuntimeRepo HTTPS"
+        ]
+      },
+      "primary_sources": [
+        "https://flathub.org/api/v2/collection/popular",
+        "https://flathub.org/api/v2/appstream/com.orcaslicer.OrcaSlicer",
+        "https://dl.flathub.org/repo/appstream/com.orcaslicer.OrcaSlicer.flatpakref"
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "id": "com.google.Chrome",
+      "name": "Google Chrome",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/com.google.Chrome"
+    },
+    {
+      "id": "com.spotify.Client",
+      "name": "Spotify",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/com.spotify.Client"
+    },
+    {
+      "id": "org.videolan.VLC",
+      "name": "VLC",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/org.videolan.VLC"
+    },
+    {
+      "id": "com.valvesoftware.Steam",
+      "name": "Steam",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/com.valvesoftware.Steam"
+    },
+    {
+      "id": "org.libreoffice.LibreOffice",
+      "name": "LibreOffice",
+      "reason": "homepage upstream HTTPS ausente",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/org.libreoffice.LibreOffice"
+    },
+    {
+      "id": "com.visualstudio.code",
+      "name": "Visual Studio Code",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/com.visualstudio.code"
+    },
+    {
+      "id": "org.DolphinEmu.dolphin-emu",
+      "name": "Dolphin Emulator",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/org.DolphinEmu.dolphin-emu"
+    },
+    {
+      "id": "org.chromium.Chromium",
+      "name": "Chromium Web Browser",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/org.chromium.Chromium"
+    },
+    {
+      "id": "com.protonvpn.www",
+      "name": "Proton VPN",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/com.protonvpn.www"
+    },
+    {
+      "id": "com.microsoft.Edge",
+      "name": "Microsoft Edge",
+      "reason": "fonte upstream não verificada pelo Flathub",
+      "popular_url": "https://flathub.org/api/v2/collection/popular",
+      "appstream_url": "https://flathub.org/api/v2/appstream/com.microsoft.Edge"
+    }
+  ]
+}
