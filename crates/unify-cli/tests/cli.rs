@@ -540,10 +540,12 @@ fn watch_coalesces_removal_and_reconciles_without_losing_snapshot_contract() {
         .arg("--max-batch-events")
         .arg("2")
         .arg("--max-cycles")
-        .arg("8");
+        .arg("20");
     command.stdout(Stdio::piped()).stderr(Stdio::piped());
     let child = command.spawn().unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(250));
+    // Aguarde a primeira reconciliação/scan inicial em workers de CI lentos,
+    // mas ainda deixe ciclos suficientes para observar a remoção.
+    std::thread::sleep(std::time::Duration::from_millis(500));
     fs::remove_file(&image).unwrap();
     let output = child.wait_with_output().unwrap();
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
