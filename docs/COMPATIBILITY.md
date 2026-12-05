@@ -13,7 +13,7 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 | Ubuntu 24.04 | APT/dpkg | Contêiner CI: pacotes instalados, versão de Bash e vínculo AppStream exato. | `install`/`update`/`remove` validados na seção APT/UNI-033; rollback/reparo permanecem indisponíveis. | Instalação de fixture pelo comando Flatpak, seguida de inventário Unify de usuário; leitura do escopo de sistema sem fixture instalada nesse escopo. |
 | Debian 13 | APT/dpkg | Contêiner CI; registro local anterior de 169 pacotes em `debian:13-slim` e 1.441 entradas APT no host Debian. | `install`/`update`/`remove` validados na seção APT/UNI-033; rollback/reparo permanecem indisponíveis. | Operações não verificadas. |
 | Fedora 44 | DNF/RPM | Contêiner CI: consulta RPM nativa, versão de Bash e vínculo AppStream. | `install`/`update`/`remove` validados na seção DNF/UNI-034 somente para Fedora tradicional x86_64; rollback/reparo permanecem indisponíveis. | Fedora Atomic/bootc/rpm-ostree e outras arquiteturas não verificados. |
-| Arch Linux base | Pacman | Contêiner CI: consulta Pacman nativa; VM Arch descartável UNI-020: instalação, atualização completa, remoção, lock, falhas e restart. | `install`/`update`/`remove` exigem autorização no host tradicional; atualização usa alcance completo `pacman -Syu`; rollback permanece indisponível. | Somente Arch x86_64 tradicional validado; derivados e Link-OS ainda não qualificados. |
+| Arch Linux base | Pacman | Contêiner CI: consulta Pacman nativa; VM Arch descartável UNI-020: instalação, atualização completa, remoção, lock, falhas e restart; VM Arch descartável UNI-025: importação `.pkg.tar.zst` assinada, dependência, upgrade, formato/arquitetura/assinatura inválidos e substituição. | `install`/`update`/`remove` e importação externa exigem autorização no host tradicional; atualização sync usa alcance completo `pacman -Syu`; importação exige digest, origem HTTPS declarada e assinatura aceita pelo chaveiro nativo; rollback permanece indisponível. | Somente Arch x86_64 tradicional validado; derivados e Link-OS ainda não qualificados. |
 | openSUSE Leap 16.0 | Zypper | Contêiner CI; registro local anterior de 115 pacotes, consulta Bash e vínculo AppStream. | VM QEMU openSUSE Leap 16.0 em UNI-035. | Install/update/remove validados somente nessa célula. |
 | Linux Mint, Zorin OS | APT selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |
 | CachyOS, Manjaro | Pacman selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |
@@ -22,6 +22,10 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 
 O job verde qualifica somente o que o script executou. Uma distribuição identificada por fixture não está automaticamente validada como sistema instalado, e um pacote DEB/RPM construído não aprova todos os providers desse sistema.
 
+
+## Importação externa Pacman validada em UNI-025
+
+A validação usa a mesma classe de VM QEMU/KVM descartável Arch Linux x86_64 com systemd, D-Bus, Polkit, Pacman, bsdtar, zstd e pacman-key reais. Somente arquivos `.pkg.tar.zst` regulares e não symlink com assinatura destacada `<arquivo>.sig` são elegíveis. O plano revela caminho, SHA-256, origem HTTPS declarada, nível/limites de confiança, dependências diretas, resolução nativa fingerprintada e scriptlets `.INSTALL` que o Pacman executará. O executor revalida tudo, copia pacote e assinatura para staging root-owned digest-conferido e só então chama `pacman -U`; sucesso exige nova consulta `pacman -Q`. Detalhes e limites estão em [PACMAN_EXTERNAL_IMPORT.md](PACMAN_EXTERNAL_IMPORT.md); artefatos ficam em `project/evidence/uni025/`.
 
 ## Lifecycle APT validado em UNI-033
 

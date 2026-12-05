@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "bsdtar não extraiu .PKGINFO: bsdtar: Missing type keyword in mtree specification\nbsdtar: .PKGINFO: Not found in archive\nbsdtar: Error exit delayed from previous errors",
+      "retryable": false
+    }
+  ]
+}

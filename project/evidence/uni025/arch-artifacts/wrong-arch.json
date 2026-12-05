@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "pacote incompatível com a arquitetura do host: pacote aarch64, host x86_64",
+      "retryable": false
+    }
+  ]
+}

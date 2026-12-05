@@ -7,6 +7,7 @@ pub mod dnf;
 pub mod flatpak;
 mod packages;
 pub mod pacman;
+pub mod pacman_external;
 mod process;
 pub mod snap;
 pub mod snap_lifecycle;

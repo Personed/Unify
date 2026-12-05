@@ -1,0 +1,106 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796443187,
+      "effects": [
+        {
+          "description": "importar pacote local unify-external-test 1.0-1 SHA-256 e82a37193cf918811b89cc4eb8328442476a3e122e298e317c40647de1ea203a a partir da origem externa declarada https://example.org/unify-external-test/unify-external-test-1.0-1-x86_64.pkg.tar.zst",
+          "kind": "pacman_external_package",
+          "reversible": false
+        },
+        {
+          "description": "assinatura destacada SHA-256 a75bdfab3ed987499823c6925aa3f8e1b527385cd6752770a1f6865e806f64bd validada por `pacman-key --verify` contra o chaveiro nativo antes da transação",
+          "kind": "pacman_external_signature",
+          "reversible": false
+        },
+        {
+          "description": "confiança vem da assinatura aceita pelo chaveiro nativo Pacman, do SHA-256 revisado pelo usuário e da origem HTTPS declarada; o Unify não comprova que a URL seja mantida pelo upstream",
+          "kind": "pacman_external_trust",
+          "reversible": false
+        },
+        {
+          "description": "antes da mutação o serviço copia o arquivo verificado para staging root-owned e executa somente essa cópia, detectando substituição do arquivo original",
+          "kind": "pacman_external_staged_copy",
+          "reversible": false
+        },
+        {
+          "description": "resolução nativa `pacman -U --print` fingerprint c85e0a78a0bebdce208a30f8c4a2f406a691eff53ca76952b5c338c1c4957421 com alvos: uni025-dep|1.0-1|347; unify-external-test|1.0-1|469",
+          "kind": "pacman_external_resolution",
+          "reversible": false
+        },
+        {
+          "description": "uni025-dep",
+          "kind": "pacman_external_direct_dependency",
+          "reversible": false
+        },
+        {
+          "description": "o gerenciador nativo executará a função de scriptlet `post_install` contida no pacote; o Unify apenas leu metadados e não executou esse conteúdo na inspeção",
+          "kind": "pacman_package_scriptlet",
+          "reversible": false
+        },
+        {
+          "description": "o gerenciador nativo executará a função de scriptlet `post_upgrade` contida no pacote; o Unify apenas leu metadados e não executou esse conteúdo na inspeção",
+          "kind": "pacman_package_scriptlet",
+          "reversible": false
+        },
+        {
+          "description": "o gerenciador nativo executará a função de scriptlet `pre_remove` contida no pacote; o Unify apenas leu metadados e não executou esse conteúdo na inspeção",
+          "kind": "pacman_package_scriptlet",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "d6929ea7000ffe61",
+      "expires_at": 1796443787,
+      "from_version": "e82a37193cf918811b89cc4eb8328442476a3e122e298e317c40647de1ea203a",
+      "id": "plan-9649cf6fc7567709",
+      "preconditions": [
+        {
+          "description": "arquivo local deve continuar com SHA-256 e82a37193cf918811b89cc4eb8328442476a3e122e298e317c40647de1ea203a",
+          "kind": "external_file_sha256"
+        },
+        {
+          "description": "assinatura destacada deve continuar com SHA-256 a75bdfab3ed987499823c6925aa3f8e1b527385cd6752770a1f6865e806f64bd",
+          "kind": "external_signature_sha256"
+        },
+        {
+          "description": "origem externa explícita revisada pelo usuário: https://example.org/unify-external-test/unify-external-test-1.0-1-x86_64.pkg.tar.zst",
+          "kind": "external_origin_user_confirmed"
+        },
+        {
+          "description": "resolução nativa deve continuar c85e0a78a0bebdce208a30f8c4a2f406a691eff53ca76952b5c338c1c4957421",
+          "kind": "native_resolution_fingerprint"
+        },
+        {
+          "description": "locks nativos do Pacman são respeitados e nunca removidos pelo Unify",
+          "kind": "native_lock_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "e6d83210f3669240",
+      "target": {
+        "architecture": "x86_64",
+        "display_name": "Unify external import validation fixture",
+        "locator": "unify-external-test",
+        "native_id": "unify-external-test",
+        "origin": "https://example.org/unify-external-test/unify-external-test-1.0-1-x86_64.pkg.tar.zst",
+        "path": "/home/arch/uni025-work/unify-external-test-1.0-1-x86_64.pkg.tar.zst",
+        "revision": "e82a37193cf918811b89cc4eb8328442476a3e122e298e317c40647de1ea203a",
+        "source": {
+          "provider": "pacman",
+          "scope": "system"
+        },
+        "version": "1.0-1"
+      },
+      "to_version": "1.0-1"
+    }
+  },
+  "errors": []
+}

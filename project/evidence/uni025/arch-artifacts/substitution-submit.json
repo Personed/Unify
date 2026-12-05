@@ -1,0 +1,30 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-9649cf6fc7567709-29ffd527bfcd1bd2",
+      "operation_id": "op-7c775e12c563ce3f",
+      "outcome_detail": "plano rejeitado antes da transação: digest do pacote não corresponde ao SHA-256 declarado pelo usuário",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "Failed"
+    },
+    "progress": [
+      "Queued/Queued",
+      "Failed/Completed [plano rejeitado antes da transação: digest do pacote não corresponde ao SHA-256 declarado pelo usuário]"
+    ],
+    "submission": {
+      "caller": ":1.2527",
+      "duplicate": false,
+      "operation_id": "op-7c775e12c563ce3f",
+      "schema_version": 1
+    }
+  },
+  "errors": []
+}

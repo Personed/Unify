@@ -120,6 +120,16 @@ pub(crate) enum PacmanPlanCommand {
     Remove { package: String },
     /// Planeja reparo limitado da base sync ausente/obsoleta; não altera pacotes instalados.
     RepairSyncDatabase,
+    /// Planeja importação de pacote Pacman local .pkg.tar.zst com digest e origem explícitos.
+    ImportExternal {
+        file: PathBuf,
+        /// URL HTTPS externa de onde o usuário obteve o pacote.
+        #[arg(long)]
+        origin_url: String,
+        /// SHA-256 hexadecimal esperado e revisado pelo usuário.
+        #[arg(long)]
+        sha256: String,
+    },
 }
 
 #[derive(Subcommand)]
@@ -354,6 +364,18 @@ fn pacman_plan(action: &PacmanPlanCommand) -> Result<OperationPlan> {
         PacmanPlanCommand::RepairSyncDatabase => {
             build_sync_database_repair_plan(now()).map_err(anyhow::Error::msg)
         }
+        PacmanPlanCommand::ImportExternal {
+            file,
+            origin_url,
+            sha256,
+        } => unify_providers::pacman_external::build_external_package_plan(
+            file,
+            origin_url,
+            sha256,
+            now(),
+            &unify_providers::pacman::PacmanLifecycleConfig::default(),
+        )
+        .map_err(anyhow::Error::msg),
         PacmanPlanCommand::Remove { package } => {
             let local = query_local_package_with_executable(PACMAN, package)
                 .map_err(anyhow::Error::msg)?

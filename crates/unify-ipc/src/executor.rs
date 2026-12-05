@@ -99,7 +99,15 @@ fn reconcile_pending_record(
         );
         return;
     };
-    match verify_lifecycle_state(&plan, config) {
+    let verification = if unify_providers::pacman_external::is_external_package_plan(&plan) {
+        match unify_providers::pacman_external::verify_external_package_state(&plan, config) {
+            Ok(value) => value,
+            Err(error) => PacmanStateVerification::Inconclusive(error),
+        }
+    } else {
+        verify_lifecycle_state(&plan, config)
+    };
+    match verification {
         PacmanStateVerification::DesiredState if success_is_confirmed => {
             let _ = journal.reconcile(
                 &record.operation_id,
@@ -205,7 +213,12 @@ fn dispatch_record(
         );
         return Ok(());
     }
-    if let Err(error) = validate_lifecycle_plan(&plan, now, config) {
+    let validation = if unify_providers::pacman_external::is_external_package_plan(&plan) {
+        unify_providers::pacman_external::validate_external_package_plan(&plan, now, config)
+    } else {
+        validate_lifecycle_plan(&plan, now, config)
+    };
+    if let Err(error) = validation {
         fail_queued(
             journal,
             record,
@@ -260,7 +273,18 @@ fn dispatch_record(
                     unix_now(),
                 );
             } else {
-                match verify_lifecycle_state(&plan, config) {
+                let verification =
+                    if unify_providers::pacman_external::is_external_package_plan(&plan) {
+                        match unify_providers::pacman_external::verify_external_package_state(
+                            &plan, config,
+                        ) {
+                            Ok(value) => value,
+                            Err(error) => PacmanStateVerification::Inconclusive(error),
+                        }
+                    } else {
+                        verify_lifecycle_state(&plan, config)
+                    };
+                match verification {
                     PacmanStateVerification::Unchanged => {
                         let _ = journal.mark_failed(
                             &record.operation_id,

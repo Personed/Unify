@@ -92,7 +92,7 @@ pub fn native_capabilities_for_compatibility(
         capabilities.diagnose = unify_core::Operation::Unprivileged;
         capabilities.repair = unify_core::Operation::RequiresAuthorization;
         return capabilities.with_write_operations_note(
-            "transações pertencem ao Pacman; reparo validado cobre somente refresh da base sync, não altera pacotes instalados e não há rollback automático nem atomicidade com outros providers",
+            "transações pertencem ao Pacman; importação externa cobre somente .pkg.tar.zst assinado por chaveiro nativo com staging digest-fixado; reparo validado cobre somente refresh da base sync, não altera pacotes instalados e não há rollback automático nem atomicidade com outros providers",
         );
     }
     if provider == ProviderId::Apt && compatibility == crate::NativeWriteCompatibility::Traditional

@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "assinatura não validada pelo chaveiro nativo pacman: gpg: [don't know]: invalid packet (ctb=78)\ngpg: Signature made Sat Dec  5 03:59:46 2026 UTC\ngpg:                using EDDSA key 52F7F4E808B6907B88F417408BF14ABB892F401A\ngpg: Note: trustdb not writable\ngpg: Good signature from \"Unify External Test <unify-external-test@example.org>\" [full]\n==> ERROR: The signature verification for /home/arch/uni025-work/unify-external-test-1.0-1-x86_64.pkg.tar.zst.sig failed.",
+      "retryable": false
+    }
+  ]
+}
