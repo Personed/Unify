@@ -3,6 +3,7 @@ pub mod appimage_managed;
 pub mod apt;
 mod desktop_entries;
 mod distro;
+pub mod dnf;
 pub mod flatpak;
 mod packages;
 pub mod pacman;

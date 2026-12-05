@@ -89,7 +89,7 @@ pub fn native_write_compatibility(data: &str, ostree_booted: bool) -> NativeWrit
 
     match distribution {
         Distribution::Fedora => {
-            if matches!(variant, "workstation" | "server") {
+            if matches!(variant, "workstation" | "server" | "cloud") {
                 NativeWriteCompatibility::Traditional
             } else {
                 NativeWriteCompatibility::Unknown

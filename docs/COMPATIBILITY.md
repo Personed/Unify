@@ -12,7 +12,7 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 | --- | --- | --- | --- | --- |
 | Ubuntu 24.04 | APT/dpkg | Contêiner CI: pacotes instalados, versão de Bash e vínculo AppStream exato. | `install`/`update`/`remove` validados na seção APT/UNI-033; rollback/reparo permanecem indisponíveis. | Instalação de fixture pelo comando Flatpak, seguida de inventário Unify de usuário; leitura do escopo de sistema sem fixture instalada nesse escopo. |
 | Debian 13 | APT/dpkg | Contêiner CI; registro local anterior de 169 pacotes em `debian:13-slim` e 1.441 entradas APT no host Debian. | `install`/`update`/`remove` validados na seção APT/UNI-033; rollback/reparo permanecem indisponíveis. | Operações não verificadas. |
-| Fedora 44 | DNF/RPM | Contêiner CI: consulta RPM nativa, versão de Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
+| Fedora 44 | DNF/RPM | Contêiner CI: consulta RPM nativa, versão de Bash e vínculo AppStream. | `install`/`update`/`remove` validados na seção DNF/UNI-034 somente para Fedora tradicional x86_64; rollback/reparo permanecem indisponíveis. | Fedora Atomic/bootc/rpm-ostree e outras arquiteturas não verificados. |
 | Arch Linux base | Pacman | Contêiner CI: consulta Pacman nativa; VM Arch descartável UNI-020: instalação, atualização completa, remoção, lock, falhas e restart. | `install`/`update`/`remove` exigem autorização no host tradicional; atualização usa alcance completo `pacman -Syu`; rollback permanece indisponível. | Somente Arch x86_64 tradicional validado; derivados e Link-OS ainda não qualificados. |
 | openSUSE Leap 16.0 | Zypper | Contêiner CI; registro local anterior de 115 pacotes, consulta Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
 | Linux Mint, Zorin OS | APT selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |
@@ -32,7 +32,17 @@ A validação desta fatia usa VMs QEMU/KVM descartáveis Ubuntu 24.04.5 x86_64 e
 | Ubuntu 24.04.5 x86_64 | APT 2.8.3, dpkg 1.22.6ubuntu6.6 | Instalação real de `sl`, atualização real de `distro-info` com dependência `python3-distro-info` e remoção sem purge. | Conflito explícito entre fixtures, conffile editado preservado em atualização/remoção, plano obsoleto, autorização negada, lock fcntl externo, cancelamento antes do provider, disco cheio controlado, restart com reconciliação e rede interrompida. | Uma VM x86_64; não qualifica derivados Ubuntu nem outras arquiteturas. |
 | Debian 13 x86_64 | APT 3.0.4, dpkg 1.22.22 | Instalação real de `sl`, atualização real de `openssl` com `libssl3t64` e remoção sem purge. | Mesma matriz de falhas da VM Ubuntu, adaptada aos pacotes Debian. | Uma VM x86_64; não qualifica Debian 12/14, derivados nem outras arquiteturas. |
 
-Não há rollback automático, atomicidade com outros providers, reparo APT validado, suporte a RPM/DNF/Zypper/Snap ou uso de lock por existência de arquivo. Locks são detectados por tentativa fcntl e nunca removidos. A capability de escrita é publicada somente em host APT tradicional compatível; sistemas imutáveis ou desconhecidos permanecem conservadoramente sem escrita nativa.
+Não há rollback automático, atomicidade com outros providers, reparo APT validado, suporte a Zypper/Snap ou uso de lock por existência de arquivo. Locks são detectados por tentativa fcntl e nunca removidos. A capability de escrita é publicada somente em host APT tradicional compatível; sistemas imutáveis ou desconhecidos permanecem conservadoramente sem escrita nativa.
+
+## Lifecycle DNF/RPM validado em UNI-034
+
+A validação usa uma VM QEMU/KVM descartável Fedora Linux 44 Cloud Edition x86_64 com systemd, D-Bus, Polkit, dnf5 e RPM reais. O alvo suportado é somente `dnf/system` em Fedora tradicional; pacotes são endereçados por nome exato e opcionalmente `nome:arquitetura`, com NEVRA canônico e fingerprint da resolução `dnf --assumeno` persistidos no plano. Artefatos ficam em `project/evidence/uni034/`; garantias completas estão em [DNF_LIFECYCLE.md](DNF_LIFECYCLE.md).
+
+| Sistema | DNF/RPM observados | Fluxos confirmados | Falhas e preservação | Limite |
+| --- | --- | --- | --- | --- |
+| Fedora Linux 44 Cloud Edition x86_64 | dnf5 5.4.1.0, RPM 6.0.2 | Instalação de fixture RPM com dependência, atualização 1.0→2.0 com dependência e remoção confirmados por nova consulta RPM. | Lock fcntl do repositório de sistema DNF coordenado sem remoção, plano obsoleto, autorização negada, restart do serviço durante transação, dados do usuário preservados e journal/log por operação. | Uma VM Cloud x86_64; não qualifica Workstation/Server, outras arquiteturas, derivados nem Fedora Atomic/bootc/rpm-ostree. |
+
+Não há rollback automático, atomicidade com outros providers, reparo DNF validado nem instalação de `.rpm` solto nesta CLI. Fedora Atomic/bootc/rpm-ostree continua fora do caminho de escrita DNF na base; a recusa conservadora é exercida por testes do modelo de compatibilidade e pela validação bootc registrada em UNI-012.
 
 
 ## Lifecycle Flatpak validado em UNI-021

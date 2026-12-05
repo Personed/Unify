@@ -109,6 +109,15 @@ VARIANT_ID=workstation
     );
     assert_eq!(
         native_write_compatibility(
+            "ID=fedora
+VARIANT_ID=cloud
+",
+            false
+        ),
+        NativeWriteCompatibility::Traditional
+    );
+    assert_eq!(
+        native_write_compatibility(
             "ID=linuxmint
 ID_LIKE=ubuntu
 ",
@@ -148,7 +157,11 @@ fn capabilities_explain_blocked_or_unknown_native_write_models() {
         ProviderId::Dnf,
         NativeWriteCompatibility::Traditional,
     );
-    assert_eq!(traditional.write_operations_note, None);
+    assert!(traditional
+        .write_operations_note
+        .as_deref()
+        .unwrap()
+        .contains("DNF/RPM"));
     assert_eq!(blocked.install, unify_core::Operation::Unsupported);
 }
 
@@ -612,4 +625,38 @@ fn old_serialized_installations_deserialize_without_a_display_name() {
     serialized.as_object_mut().unwrap().remove("display_name");
     let deserialized: Installation = serde_json::from_value(serialized).unwrap();
     assert_eq!(deserialized.display_name, None);
+}
+
+#[test]
+fn dnf_lifecycle_capabilities_are_explicit_by_compatibility_model() {
+    use unify_core::{Operation, UpdateSemantics};
+
+    let capabilities = unify_providers::native_capabilities_for_compatibility(
+        ProviderId::Dnf,
+        unify_providers::NativeWriteCompatibility::Traditional,
+    );
+    assert!(capabilities.discovery);
+    assert_eq!(capabilities.search, Operation::Unprivileged);
+    assert_eq!(capabilities.information, Operation::Unprivileged);
+    assert_eq!(capabilities.install, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.update, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.remove, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.diagnose, Operation::Unprivileged);
+    assert_eq!(capabilities.repair, Operation::Unsupported);
+    assert_eq!(capabilities.rollback, Operation::Unsupported);
+    assert_eq!(
+        capabilities.update_semantics,
+        UpdateSemantics::Transactional
+    );
+
+    for compatibility in [
+        unify_providers::NativeWriteCompatibility::BlockedImmutable,
+        unify_providers::NativeWriteCompatibility::Unknown,
+    ] {
+        let capabilities =
+            unify_providers::native_capabilities_for_compatibility(ProviderId::Dnf, compatibility);
+        assert_eq!(capabilities.install, Operation::Unsupported);
+        assert_eq!(capabilities.update, Operation::Unsupported);
+        assert_eq!(capabilities.remove, Operation::Unsupported);
+    }
 }
