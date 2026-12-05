@@ -21,7 +21,7 @@ Este documento delimita o lifecycle DNF/RPM. Somente linhas `lifecycle_validated
 
 Em remoção, dnf5 apresenta pacotes já instalados com um identificador interno opaco na coluna Repository. O Unify canonicaliza essa origem como `@System`, que representa o banco RPM local, em vez de persistir o token interno.
 
-O plano expira em 600 segundos. Antes do despacho o serviço repete estado, candidato e simulação; qualquer divergência rejeita a operação como plano obsoleto. Isso não elimina corridas iniciadas depois da revalidação.
+O plano expira em 600 segundos. Antes do despacho o serviço repete estado, candidato e simulação; qualquer divergência rejeita a operação como plano obsoleto. Isso não elimina corridas iniciadas depois da revalidação. A simulação é consulta de leitura limitada a 90 segundos, com saída limitada e árvore encerrada em timeout; transações mutáveis não usam esse cancelamento automático.
 
 ## Execução nativa
 
@@ -51,5 +51,6 @@ O classificador distingue lock externo, falha de rede/download, ENOSPC, conflito
 - Sem reparo DNF mutável nesta revisão.
 - Sem instalação de arquivo `.rpm` solto por caminho nesta CLI; a seleção é de pacote em repositório DNF configurado.
 - Sem suporte a Fedora Atomic/bootc/rpm-ostree neste caminho.
+- Conflitos duros recusados pelo resolvedor DNF falham no planejamento; o Unify não adiciona `--allowerasing` nem força remoção de pacotes fora da solução nativa confirmável.
 - Fedora Cloud Edition é tratado como Fedora tradicional mutável; a validação concreta permanece limitada à linha da matriz.
 - A autorização usa as ações Polkit system existentes; uma política `yes` em VM descartável não é evidência de agente gráfico interativo.

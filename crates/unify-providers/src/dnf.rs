@@ -1,8 +1,10 @@
 use crate::process::{
-    run_inventory_query, run_native_transaction_with_environment, TransactionOutput,
+    run_inventory_query, run_native_transaction_with_environment, run_read_query, QueryLimits,
+    TransactionOutput,
 };
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 use unify_core::{
     build_plan, Installation, OperationAction, OperationPlan, PlanConfidence, PlanInput,
     PlanPrecondition, PlannedEffect, ProviderId, Scope,
@@ -136,6 +138,13 @@ fn run_query(executable: &str, args: &[&str], what: &str) -> Result<Vec<u8>, Str
 fn query_output_text(executable: &str, args: &[&str], what: &str) -> Result<String, String> {
     let stdout = run_query(executable, args, what)?;
     String::from_utf8(stdout).map_err(|_| format!("saída {what} não UTF-8"))
+}
+
+fn resolution_query_limits() -> QueryLimits {
+    QueryLimits {
+        timeout: Duration::from_secs(90),
+        ..QueryLimits::INVENTORY
+    }
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, serde::Serialize)]
@@ -319,7 +328,7 @@ pub fn query_dnf_candidate_with_executables(
         format,
         &selector,
     ];
-    let output = run_inventory_query(dnf, &args)
+    let output = run_read_query(dnf, &args, resolution_query_limits())
         .map_err(|error| format!("consulta dnf repoquery falhou: {error}"))?;
     let stdout = String::from_utf8(output.stdout).map_err(|_| "repoquery não UTF-8".to_string())?;
     let mut candidate = None;
@@ -507,7 +516,7 @@ pub fn simulate_transaction_with_executable(
 ) -> Result<(Vec<DnfSolutionStep>, String, String), String> {
     let args = transaction_args_for_parts(action, selector, true)?;
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    let output = run_inventory_query(executable, &refs)
+    let output = run_read_query(executable, &refs, resolution_query_limits())
         .map_err(|error| format!("simulação dnf falhou: {error}"))?;
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
