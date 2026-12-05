@@ -698,7 +698,24 @@ pub fn execute_lifecycle_transaction(
         return Err("operation_id inválido para log de transação".into());
     }
     let executable = executable_string(config)?;
-    let args = lifecycle_transaction_args(plan)?;
+    let mut args = lifecycle_transaction_args(plan)?;
+    if crate::pacman_external::is_external_package_plan(plan) {
+        let staged = crate::pacman_external::stage_external_package(plan, operation_id, config)?;
+        let staged = staged
+            .to_str()
+            .ok_or_else(|| "caminho staged não é UTF-8".to_string())?;
+        args = [
+            "--upgrade",
+            "--noconfirm",
+            "--noprogressbar",
+            "--color",
+            "never",
+            staged,
+        ]
+        .into_iter()
+        .map(str::to_string)
+        .collect();
+    }
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
     let log_path = config
         .transaction_log_dir

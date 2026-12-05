@@ -67,6 +67,7 @@ unify --json plan pacman update PACOTE > pacman-update.json
 unify --json plan pacman update-system > pacman-update-system.json
 unify --json plan pacman remove PACOTE > pacman-remove.json
 unify --json plan pacman repair-sync-database > pacman-repair-sync.json
+unify --json plan pacman import-external /caminho/abs/pacote.pkg.tar.zst --origin-url https://ORIGEM/pacote.pkg.tar.zst --sha256 DIGEST > pacman-external.json
 
 # Flatpak exige escopo, remote e ref completa app/id/arquitetura/branch
 unify --json plan flatpak --scope user install REMOTE app/ID/ARCH/BRANCH > flatpak-install.json
@@ -81,13 +82,14 @@ unify --json plan appimage update DIGEST_ATUAL DIGEST_NOVO --url https://HOST/NO
 unify --json plan appimage remove DIGEST > appimage-remove.json
 ```
 
-A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: Snap usa nome/canal explícitos, revisão/confinement/publisher reportados pelo snapd/loja e fingerprint do estado consultado; Zypper usa pacote/arquitetura exatos, edição/repositório nativos e fingerprint da solução `zypper --dry-run`; DNF usa pacote/arquitetura exatos, NEVRA canônico e fingerprint da solução `dnf --assumeno`; APT usa pacote/arquitetura exatos e fingerprint da solução `apt-get --simulate`; Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
+A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: Snap usa nome/canal explícitos, revisão/confinement/publisher reportados pelo snapd/loja e fingerprint do estado consultado; Zypper usa pacote/arquitetura exatos, edição/repositório nativos e fingerprint da solução `zypper --dry-run`; DNF usa pacote/arquitetura exatos, NEVRA canônico e fingerprint da solução `dnf --assumeno`; APT usa pacote/arquitetura exatos e fingerprint da solução `apt-get --simulate`; Pacman usa pacote exato; importação externa Pacman usa caminho absoluto `.pkg.tar.zst`, digest SHA-256, assinatura destacada validada pelo chaveiro nativo, origem HTTPS explícita e fingerprint da resolução `pacman -U --print`; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
 
 ## Diagnóstico e reparo limitado
 
 ```sh
 unify --json diagnose
 unify --json plan pacman repair-sync-database > pacman-repair-sync.json
+unify --json plan pacman import-external /caminho/abs/pacote.pkg.tar.zst --origin-url https://ORIGEM/pacote.pkg.tar.zst --sha256 DIGEST > pacman-external.json
 unify --json submit pacman-repair-sync.json --yes --wait
 ```
 
@@ -114,5 +116,5 @@ Com `--json`, todas as respostas usam o envelope `unify.cli` v1. Falhas antes da
 
 - Providers implementados nesta CLI: Snap system na plataforma validada de UNI-036, Zypper system na plataforma validada de UNI-035, DNF system na plataforma validada de UNI-034, APT system nas plataformas validadas de UNI-033, Pacman system, Flatpak user/system e AppImage gerenciada user. Demais providers/escopos não listados permanecem sem execução CLI validada nesta revisão.
 - A CLI não executa AppImages nem comandos `Exec` descobertos.
-- A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-026, UNI-027, UNI-033, UNI-034, UNI-035 e UNI-036. As garantias APT estão em `docs/APT_LIFECYCLE.md` e as DNF em `docs/DNF_LIFECYCLE.md`.
+- A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-025, UNI-026, UNI-027, UNI-033, UNI-034, UNI-035 e UNI-036. As garantias APT estão em `docs/APT_LIFECYCLE.md`, as DNF em `docs/DNF_LIFECYCLE.md` e a importação Pacman externa em `docs/PACMAN_EXTERNAL_IMPORT.md`.
 - Rollback público, operações compostas entre providers e atomicidade global continuam indisponíveis. O reparo Pacman é limitado à base sync e não é rollback de aplicações.
