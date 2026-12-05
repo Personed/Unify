@@ -263,6 +263,19 @@
       "scope": "v1,foundation",
       "operation": "dnf_system_install_update_remove",
       "evidenceCommit": "bc56b3fed240b5c0b139c2c94c68e750efc082e1"
+    },
+    {
+      "system": "opensuse-leap",
+      "version": "16.0",
+      "arch": "x86_64",
+      "provider": "zypper",
+      "evidenceClass": "qemu_opensuse_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "unverified",
+      "scope": "v1,foundation",
+      "operation": "zypper_system_install_update_remove",
+      "evidenceCommit": "9e12ebdd624e857d303b4dae6da1f5d41ecc7a4b"
     }
   ],
   "requirementTaskGateLinks": [

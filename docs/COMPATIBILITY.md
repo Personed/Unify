@@ -93,7 +93,7 @@ Os artefatos e o limite de recuperação manual em hard crash ficam em `project/
 
 ## Lifecycle Zypper/RPM validado em UNI-035
 
-A referência operacional desta atualização está em `project/evidence/uni035/` e será vinculada ao commit da candidata no PR. A validação usa uma VM QEMU/KVM descartável openSUSE Leap 16.0 Minimal x86_64 com systemd, D-Bus, Polkit, Zypper 1.14.101, libzypp 17.38.16 e RPM 4.20.1 reais.
+A referência operacional desta atualização é o commit `9e12ebdd624e857d303b4dae6da1f5d41ecc7a4b`; artefatos estão em `project/evidence/uni035/`. A validação usa uma VM QEMU/KVM descartável openSUSE Leap 16.0 Minimal x86_64 com systemd, D-Bus, Polkit, Zypper 1.14.101, libzypp 17.38.16 e RPM 4.20.1 reais.
 
 | Fluxo | Resultado observado |
 | --- | --- |
