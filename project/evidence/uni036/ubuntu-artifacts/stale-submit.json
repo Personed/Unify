@@ -1,0 +1,30 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-54f5db6e1f99ae93-525752448c4b5c6f",
+      "operation_id": "op-78248ca4dc5c8464",
+      "outcome_detail": "plano rejeitado antes da transação: plano obsoleto: estado snapd/loja mudou após o planejamento",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "Failed"
+    },
+    "progress": [
+      "Queued/Queued",
+      "Failed/Completed [plano rejeitado antes da transação: plano obsoleto: estado snapd/loja mudou após o planejamento]"
+    ],
+    "submission": {
+      "caller": ":1.106",
+      "duplicate": false,
+      "operation_id": "op-78248ca4dc5c8464",
+      "schema_version": 1
+    }
+  },
+  "errors": []
+}

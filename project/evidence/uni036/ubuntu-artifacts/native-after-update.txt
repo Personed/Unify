@@ -1,0 +1,2 @@
+Name         Version  Rev  Tracking       Publisher    Notes
+hello-world  6.4      29   latest/stable  canonical**  -

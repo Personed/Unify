@@ -1,0 +1,15 @@
+3    Done    today at 02:59 UTC  today at 02:59 UTC  Initialize device
+4    Done    today at 03:00 UTC  today at 03:00 UTC  Remove "hello-world" snap
+5    Done    today at 03:00 UTC  today at 03:00 UTC  Install "hello-world" snap from "latest/stable" channel
+6    Done    today at 03:02 UTC  today at 03:02 UTC  Refresh "hello-world" snap from "latest/stable" channel
+7    Error   today at 03:06 UTC  today at 03:06 UTC  Remove "hello-world" snap
+8    Done    today at 03:13 UTC  today at 03:13 UTC  Remove "hello-world" snap
+9    Done    today at 03:14 UTC  today at 03:14 UTC  Install "hello-world" snap from "latest/stable" channel
+10   Done    today at 03:15 UTC  today at 03:15 UTC  Remove "hello-world" snap
+11   Done    today at 03:15 UTC  today at 03:15 UTC  Install "hello-world" snap from "latest/stable" channel
+12   Error   today at 03:15 UTC  today at 03:15 UTC  Remove "hello-world" snap
+13   Done    today at 03:15 UTC  today at 03:15 UTC  Remove "hello-world" snap
+14   Done    today at 03:15 UTC  today at 03:15 UTC  Install "hello-world" snap
+15   Done    today at 03:15 UTC  today at 03:15 UTC  Refresh "hello-world" snap from "latest/stable" channel
+16   Done    today at 03:15 UTC  today at 03:15 UTC  Remove "hello-world" snap
+

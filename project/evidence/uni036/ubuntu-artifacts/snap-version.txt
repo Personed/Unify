@@ -1,0 +1,6 @@
+snap          2.78
+snapd         2.78
+series        16
+ubuntu        24.04
+kernel        6.8.0-147-generic
+architecture  amd64

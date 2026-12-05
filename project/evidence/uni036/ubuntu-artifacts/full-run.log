@@ -1,0 +1,184 @@
+== ambiente ==
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+x86_64
+snap          2.78
+snapd         2.78
+series        16
+ubuntu        24.04
+kernel        6.8.0-147-generic
+architecture  amd64
+77b6906b315e32414232e4ae5efbcb5bbd3fc345bfe7aa38712951043beb7aef  /usr/bin/unify
+dd6ad701f5c3c6fb8a029d777883e2e57f9b8b70f89ee2a5e02d5a9d1b98b917  /usr/bin/unifyd
+== estado inicial limpo ==
+active
+== indisponibilidade controlada do snapd ==
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "snapd indisponível: socket snapd /run/snapd.socket",
+      "retryable": false
+    }
+  ]
+}
+active
+== autorização negada antes do provider ==
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "provider_authorization_denied",
+      "message": "autorizacao_negada: o usuário/chamador não tem permissão Polkit para esta ação",
+      "retryable": false
+    }
+  ]
+}
+== instalação real assíncrona com restart do serviço ==
+op-ec175500913161d3
+1796440539 restart durante provider_started
+Name         Version  Rev  Tracking       Publisher    Notes
+hello-world  6.4      29   latest/stable  canonical**  -
+restart reconciliou sem progresso intermediário; change/tarefas são provadas pelo log e pela atualização posterior
+== preservação nativa de dados na remoção ==
+23bbacfb5ff06672cc762dc58328f8de7b5645957d113e1bdaf61b471b7f4945  /home/ubuntu/snap/hello-world/current/unify-user-data.txt
+23bbacfb5ff06672cc762dc58328f8de7b5645957d113e1bdaf61b471b7f4945  /home/ubuntu/snap/hello-world/current/unify-user-data.txt
+Set  Snap         Age    Version  Rev  Size  Notes
+1    hello-world  15.7m  6.4      29   124B  auto
+3    hello-world  2m19s  6.4      29   0B    auto, broken: invalid snapshot
+4    hello-world  12.9s  6.4      29   123B  auto
+== remoção real sem purge após limpeza do arquivo artificial de teste ==
+Warning: The unit file, source configuration file or drop-ins of unifyd.service changed on disk. Run 'systemctl daemon-reload' to reload units.
+Warning: The unit file, source configuration file or drop-ins of unifyd.service changed on disk. Run 'systemctl daemon-reload' to reload units.
+Set  Snap         Age    Version  Rev  Size  Notes
+1    hello-world  15.7m  6.4      29   124B  auto
+3    hello-world  2m21s  6.4      29   0B    auto, broken: invalid snapshot
+4    hello-world  14.7s  6.4      29   123B  auto
+6    hello-world  701ms  6.4      29   0B    auto, broken: invalid snapshot
+== atualização real de revisão antiga para canal explícito ==
+Name         Version  Rev  Tracking       Publisher    Notes
+hello-world  6.3      27   latest/stable  canonical**  -
+Name         Version  Rev  Tracking       Publisher    Notes
+hello-world  6.4      29   latest/stable  canonical**  -
+== plano obsoleto rejeitado ==
+== restrições de capability/canal ==
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "snap tipo os não é suportado; somente apps strict são gerenciados",
+      "retryable": false
+    }
+  ]
+}
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "canal Snap inválido; use risco ou trilha/risco, sem branch",
+      "retryable": false
+    }
+  ]
+}
+== daemon ocupado por change externa: operação não intercala mutação ==
+op-6561c3df28ebd237
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "operation",
+  "status": "ok",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-dfa57ce48c71da57-be192ef929b81bc5",
+      "operation_id": "op-6561c3df28ebd237",
+      "outcome_detail": "plano rejeitado antes da transação: plano obsoleto: estado snapd/loja mudou após o planejamento",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "Failed"
+    },
+    "progress": []
+  },
+  "errors": []
+}
+operação deixou queued antes da amostra; ver log/journal
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "operation",
+  "status": "failed",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-dfa57ce48c71da57-be192ef929b81bc5",
+      "operation_id": "op-6561c3df28ebd237",
+      "outcome_detail": "plano rejeitado antes da transação: plano obsoleto: estado snapd/loja mudou após o planejamento",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "Failed"
+    },
+    "progress": [
+      "Failed/Completed [plano rejeitado antes da transação: plano obsoleto: estado snapd/loja mudou após o planejamento]"
+    ]
+  },
+  "errors": []
+}
+3    Done    today at 02:59 UTC  today at 02:59 UTC  Initialize device
+4    Done    today at 03:00 UTC  today at 03:00 UTC  Remove "hello-world" snap
+5    Done    today at 03:00 UTC  today at 03:00 UTC  Install "hello-world" snap from "latest/stable" channel
+6    Done    today at 03:02 UTC  today at 03:02 UTC  Refresh "hello-world" snap from "latest/stable" channel
+7    Error   today at 03:06 UTC  today at 03:06 UTC  Remove "hello-world" snap
+8    Done    today at 03:13 UTC  today at 03:13 UTC  Remove "hello-world" snap
+9    Done    today at 03:14 UTC  today at 03:14 UTC  Install "hello-world" snap from "latest/stable" channel
+10   Done    today at 03:15 UTC  today at 03:15 UTC  Remove "hello-world" snap
+11   Done    today at 03:15 UTC  today at 03:15 UTC  Install "hello-world" snap from "latest/stable" channel
+12   Error   today at 03:15 UTC  today at 03:15 UTC  Remove "hello-world" snap
+13   Done    today at 03:15 UTC  today at 03:15 UTC  Remove "hello-world" snap
+14   Done    today at 03:15 UTC  today at 03:15 UTC  Install "hello-world" snap
+15   Done    today at 03:15 UTC  today at 03:15 UTC  Refresh "hello-world" snap from "latest/stable" channel
+16   Done    today at 03:15 UTC  today at 03:15 UTC  Remove "hello-world" snap
+
+== journal final ==
+EVIDENCIA_CONCLUIDA

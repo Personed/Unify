@@ -1,0 +1,143 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "catalog",
+  "status": "ok",
+  "data": {
+    "provider": "snap",
+    "remote": null,
+    "results": [
+      {
+        "channel": "stable",
+        "name": "hello-world",
+        "publisher": "canonical",
+        "summary": "The 'hello-world' of snaps",
+        "version": "6.4"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-world-gui",
+        "publisher": "mastermind57369",
+        "summary": "A simple Hello World GUI application",
+        "version": "1.0"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-world-anurag",
+        "publisher": "kvanurag02",
+        "summary": "Hello world program for amd64",
+        "version": "0.1"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-world2jerryattheedge",
+        "publisher": "jmackenb",
+        "summary": "super early stage snap example",
+        "version": "0.3"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-world-cli-karimodm",
+        "publisher": "karimodm",
+        "summary": "Hello World",
+        "version": "0.1"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-world-moaaz",
+        "publisher": "moaazassali",
+        "summary": "Single-line elevator pitch for your amazing snap",
+        "version": "0.3"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-world-electron",
+        "publisher": "jhudielb",
+        "summary": "ElectronReact",
+        "version": "0.1.0"
+      },
+      {
+        "channel": "stable",
+        "name": "rfid-app",
+        "publisher": "pt789",
+        "summary": "hello-world",
+        "version": "0.1.0"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-lhc",
+        "publisher": "cprov",
+        "summary": "Hello world application for LHC☂",
+        "version": "1.0"
+      },
+      {
+        "channel": "stable",
+        "name": "qml-hello-world",
+        "publisher": "3v1n0",
+        "summary": "Get started in the fantastic QML world",
+        "version": "0.1-awesome-version"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-hare",
+        "publisher": "zygoon",
+        "summary": "Hello World written in Hare",
+        "version": "1.0"
+      },
+      {
+        "channel": "stable",
+        "name": "boondocks-hello-world",
+        "publisher": "boondocks",
+        "summary": "Boondocks Hello World Application",
+        "version": "0.3"
+      },
+      {
+        "channel": "stable",
+        "name": "my-hello-world-app",
+        "publisher": "anasnew99",
+        "summary": "Hello World APP.",
+        "version": "1.0.0"
+      },
+      {
+        "channel": "stable",
+        "name": "javi-first-hello-world",
+        "publisher": "fjbanezares",
+        "summary": "Snapcraft hello world",
+        "version": "3.0"
+      },
+      {
+        "channel": "stable",
+        "name": "pyside2-hello-world",
+        "publisher": "om26er",
+        "summary": "Simple hello world program using PySide2",
+        "version": "0.1"
+      },
+      {
+        "channel": "stable",
+        "name": "kraken-hello-world-hollowsaibot",
+        "publisher": "hollowsaibot",
+        "summary": "Single-line elevator pitch for your amazing snap",
+        "version": "0.2"
+      },
+      {
+        "channel": "stable",
+        "name": "amueller213-hello-world-snap",
+        "publisher": "amueller213",
+        "summary": "Hello World from a Java Snap",
+        "version": "0.1"
+      },
+      {
+        "channel": "stable",
+        "name": "hello-fedora",
+        "publisher": "zygoon",
+        "summary": "A hello-world program using the Fedora base snap",
+        "version": "0.1"
+      }
+    ],
+    "scope": "system",
+    "term": "hello-world"
+  },
+  "errors": []
+}

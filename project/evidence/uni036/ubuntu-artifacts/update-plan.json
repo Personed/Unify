@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "update",
+      "confidence": "provider_reported",
+      "created_at": 1796440547,
+      "effects": [
+        {
+          "description": "refresh de hello-world para revisão 29 versão 6.4 no canal latest/stable via snapd",
+          "kind": "snap_target_refresh",
+          "reversible": false
+        },
+        {
+          "description": "snapd pode baixar/instalar ou acionar bases e pré-requisitos exigidos pela revisão; essas tarefas aparecem na change assíncrona",
+          "kind": "snapd_prerequisites",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; snapd executa uma change assíncrona nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "f0dedc9002f61c95",
+      "expires_at": 1796441147,
+      "from_version": "6.3",
+      "id": "plan-c574fe4f44dc886d",
+      "preconditions": [
+        {
+          "description": "revisão, versão, canal, confinement e estado instalado permanecem idênticos antes do despacho",
+          "kind": "snapd_resolution_fingerprint"
+        },
+        {
+          "description": "não há outra change snapd em progresso no momento do despacho",
+          "kind": "snapd_change_queue_available"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "1345e4de4ebcb3f5",
+      "target": {
+        "architecture": "amd64",
+        "locator": "hello-world@29/latest/stable",
+        "native_id": "hello-world",
+        "origin": "latest/stable",
+        "path": null,
+        "revision": "edac3eca19ccd24b17ff2f86edeada83c5dfbaa02d39609e75b015ed1279c35b",
+        "source": {
+          "provider": "snap",
+          "scope": "system"
+        },
+        "version": "6.3"
+      },
+      "to_version": "6.4"
+    }
+  },
+  "errors": []
+}

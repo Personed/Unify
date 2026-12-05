@@ -1,0 +1,32 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-dfa57ce48c71da57-698a807891bf695b",
+      "operation_id": "op-17da44abb23f35f1",
+      "outcome_detail": "provider_error: snapd change 12 terminou Error e a nova consulta não confirmou falta de efeito: snapd change 12 remove-snap: Error — Stop snap \"hello-world\" services [Undone 1/1]; Run remove hook of \"hello-world\" snap if present [Undone 1/1]; Disconnect interfaces of snap \"hello-world\" [Done 1/1]; erro: cannot perform the following tasks: - Remove data for snap \"hello-world\" (29) (failed to remove snap \"hello-world\" base directory: remove /home/ubuntu/snap/hello-world/current: directory not empty) (log /var/lib/unify/transactions/op-17da44abb23f35f1.snap.log)",
+      "phase": "Verifying",
+      "schema_version": 1,
+      "status": "PartialFailure"
+    },
+    "progress": [
+      "Queued/Queued",
+      "ProviderStarted/ProviderTransaction [snapd change 12 remove-snap: Doing — Stop snap \"hello-world\" services [Done 1/1]; Run remove hook of \"hello-world\" snap if present [Doing 1/1]; Disconnect interfaces of snap \"hello-world\" [Do 0/1]]",
+      "ProviderStarted/ProviderTransaction [snapd change 12 remove-snap: Undoing — Stop snap \"hello-world\" services [Undo 1/1]; Run remove hook of \"hello-world\" snap if present [Undo 1/1]; Disconnect interfaces of snap \"hello-world\" [Undo 1/1]]",
+      "PartialFailure/Verifying [provider_error: snapd change 12 terminou Error e a nova consulta não confirmou falta de efeito: snapd change 12 remove-snap: Error — Stop snap \"hello-world\" services [Undone 1/1]; Run remove hook of \"hello-world\" snap if present [Undone 1/1]; Disconnect interfaces of snap \"hello-world\" [Done 1/1]; erro: cannot perform the following tasks: - Remove data for snap \"hello-world\" (29) (failed to remove snap \"hello-world\" base directory: remove /home/ubuntu/snap/hello-world/current: directory not empty) (log /var/lib/unify/transactions/op-17da44abb23f35f1.snap.log)]"
+    ],
+    "submission": {
+      "caller": ":1.102",
+      "duplicate": false,
+      "operation_id": "op-17da44abb23f35f1",
+      "schema_version": 1
+    }
+  },
+  "errors": []
+}

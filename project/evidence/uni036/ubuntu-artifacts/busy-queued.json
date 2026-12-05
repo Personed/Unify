@@ -1,0 +1,21 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "operation",
+  "status": "ok",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-dfa57ce48c71da57-be192ef929b81bc5",
+      "operation_id": "op-6561c3df28ebd237",
+      "outcome_detail": "plano rejeitado antes da transação: plano obsoleto: estado snapd/loja mudou após o planejamento",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "Failed"
+    },
+    "progress": []
+  },
+  "errors": []
+}

@@ -1,0 +1,1 @@
+restart reconciliou sem progresso intermediário; change/tarefas são provadas pelo log e pela atualização posterior

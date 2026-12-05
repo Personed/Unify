@@ -1247,6 +1247,9 @@
         },
         "idempotency_key": {
           "type": "string"
+        },
+        "outcome_detail": {
+          "type": "string"
         }
       }
     },

@@ -1,0 +1,1 @@
+operação deixou queued antes da amostra; ver log/journal

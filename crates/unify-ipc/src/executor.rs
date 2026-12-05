@@ -34,6 +34,13 @@ use unify_providers::pacman::{
     execute_lifecycle_transaction, validate_lifecycle_plan, verify_lifecycle_state,
     PacmanLifecycleConfig, PacmanStateVerification, PACMAN_SYSTEM_RESOURCE_KEY,
 };
+use unify_providers::snap_lifecycle::{
+    execute_lifecycle_transaction as execute_snap_lifecycle_transaction,
+    extract_change_id_from_log, query_change_with_socket, snap_changes_busy_with_socket,
+    snap_log_path, validate_lifecycle_plan as validate_snap_lifecycle_plan,
+    verify_lifecycle_state as verify_snap_lifecycle_state, SnapLifecycleConfig,
+    SnapStateVerification, SNAP_SYSTEM_RESOURCE_KEY,
+};
 use unify_providers::zypper_lifecycle::{
     execute_lifecycle_transaction as execute_zypper_lifecycle_transaction,
     validate_lifecycle_plan as validate_zypper_lifecycle_plan,
@@ -1689,6 +1696,303 @@ fn dispatch_zypper_record(
                 let _ = journal.mark_failed(
                     &record.operation_id,
                     &format!("transação não iniciada: {error}"),
+                    unix_now(),
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn spawn_snap_lifecycle_executor(journal_path: PathBuf) -> thread::JoinHandle<()> {
+    thread::spawn(move || loop {
+        if let Err(error) =
+            process_snap_executor_cycle(&journal_path, &SnapLifecycleConfig::default(), unix_now())
+        {
+            eprintln!("executor SNAP: {error:#}");
+        }
+        thread::sleep(Duration::from_millis(500));
+    })
+}
+
+pub fn process_snap_executor_cycle(
+    journal_path: &std::path::Path,
+    config: &SnapLifecycleConfig,
+    now: u64,
+) -> Result<bool> {
+    let mut worked = false;
+    let mut journal = OperationJournal::open(journal_path)?;
+    let pending =
+        journal.operations_pending_verification_for_provider(ProviderId::Snap.as_str())?;
+    for record in pending {
+        worked = true;
+        reconcile_snap_pending_record(&mut journal, &record, config, now, true);
+    }
+
+    let Some(record) = journal.next_queued_for_provider(ProviderId::Snap.as_str())? else {
+        return Ok(worked);
+    };
+    worked = true;
+    dispatch_snap_record(&mut journal, journal_path, &record, config, now)?;
+    Ok(worked)
+}
+
+fn snap_change_in_progress(config: &SnapLifecycleConfig, record: &OperationRecord) -> bool {
+    let log_path = snap_log_path(config, &record.operation_id);
+    let Some(change_id) = extract_change_id_from_log(&log_path) else {
+        return false;
+    };
+    let Ok(change) = query_change_with_socket(&config.socket, &change_id) else {
+        return false;
+    };
+    change
+        .get("result")
+        .and_then(|result| result.get("ready"))
+        .and_then(serde_json::Value::as_bool)
+        == Some(false)
+}
+
+fn reconcile_snap_pending_record(
+    journal: &mut OperationJournal,
+    record: &OperationRecord,
+    config: &SnapLifecycleConfig,
+    now: u64,
+    success_is_confirmed: bool,
+) {
+    if snap_change_in_progress(config, record) {
+        let _ = journal.reconcile(
+            record.operation_id.as_str(),
+            VerificationResult::Inconclusive,
+            now,
+        );
+        return;
+    }
+    if snap_changes_busy_with_socket(&config.socket).unwrap_or(true) {
+        let _ = journal.reconcile(
+            record.operation_id.as_str(),
+            VerificationResult::Inconclusive,
+            now,
+        );
+        return;
+    }
+    let Some(plan) = parse_stored_plan(record) else {
+        let _ = journal.reconcile(
+            record.operation_id.as_str(),
+            VerificationResult::Inconclusive,
+            now,
+        );
+        return;
+    };
+    match verify_snap_lifecycle_state(&plan, config) {
+        SnapStateVerification::DesiredState if success_is_confirmed => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::ConfirmedSuccess,
+                now,
+            );
+        }
+        SnapStateVerification::DesiredState | SnapStateVerification::UnexpectedState(_) => {
+            let _ = journal.reconcile(
+                &record.operation_id,
+                VerificationResult::PartialFailure,
+                now,
+            );
+        }
+        SnapStateVerification::Unchanged => {
+            let _ = journal.mark_failed(
+                &record.operation_id,
+                "nova consulta confirmou que o estado snapd não mudou",
+                now,
+            );
+        }
+        SnapStateVerification::Inconclusive(_) => {
+            let _ = journal.reconcile(&record.operation_id, VerificationResult::Inconclusive, now);
+        }
+    }
+}
+
+fn snap_failure_class(log_path: &std::path::Path) -> &'static str {
+    let Ok(bytes) = std::fs::read(log_path) else {
+        return "provider_error";
+    };
+    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(1024 * 1024)]).to_ascii_lowercase();
+    if text.contains("access denied")
+        || text.contains("not authorized")
+        || text.contains("permission denied")
+    {
+        "authorization_denied"
+    } else if text.contains("snap not found") || text.contains("snap-not-found") {
+        "missing_target"
+    } else if text.contains("channel")
+        && (text.contains("not found") || text.contains("unavailable"))
+    {
+        "channel_unavailable"
+    } else if text.contains("no space left") || text.contains("disk full") {
+        "disk_full"
+    } else if text.contains("network")
+        || text.contains("download")
+        || text.contains("temporary failure")
+        || text.contains("could not resolve")
+        || text.contains("timeout")
+    {
+        "network_interruption"
+    } else if text.contains("snapd indisponível") || text.contains("socket snapd") {
+        "service_unavailable"
+    } else {
+        "provider_error"
+    }
+}
+
+fn dispatch_snap_record(
+    journal: &mut OperationJournal,
+    journal_path: &std::path::Path,
+    record: &OperationRecord,
+    config: &SnapLifecycleConfig,
+    now: u64,
+) -> Result<()> {
+    if record.provider != ProviderId::Snap.as_str()
+        || record.scope != Scope::System.as_str()
+        || record.resource_key != SNAP_SYSTEM_RESOURCE_KEY
+    {
+        fail_queued(
+            journal,
+            record,
+            "executor desta fatia suporta somente snap/system",
+            now,
+        );
+        return Ok(());
+    }
+    let Some(plan) = parse_stored_plan(record) else {
+        fail_queued(
+            journal,
+            record,
+            "plano completo ausente ou inválido; use SubmitPlannedOperation",
+            now,
+        );
+        return Ok(());
+    };
+    if plan.id != record.plan_id || plan.target.key() != record.target_key {
+        fail_queued(
+            journal,
+            record,
+            "plano persistido diverge do alvo enfileirado",
+            now,
+        );
+        return Ok(());
+    }
+    if snap_changes_busy_with_socket(&config.socket).unwrap_or(true) {
+        return Ok(());
+    }
+    if let Err(error) = validate_snap_lifecycle_plan(&plan, now, config) {
+        fail_queued(
+            journal,
+            record,
+            &format!("plano rejeitado antes da transação: {error}"),
+            now,
+        );
+        return Ok(());
+    }
+
+    match journal.begin_dispatch(&record.operation_id, &[], now)? {
+        BeginOutcome::Dispatching => {}
+        BeginOutcome::ExternalLockBusy(_) => return Ok(()),
+        BeginOutcome::NotQueued(_) => return Ok(()),
+    }
+
+    let started = Arc::new(AtomicBool::new(false));
+    let started_callback = Arc::clone(&started);
+    let callback_journal_path = journal_path.to_path_buf();
+    let progress_journal_path = journal_path.to_path_buf();
+    let operation_id = record.operation_id.clone();
+    let progress_operation_id = record.operation_id.clone();
+    let outcome = execute_snap_lifecycle_transaction(
+        &plan,
+        &record.operation_id,
+        config,
+        move || {
+            started_callback.store(true, Ordering::SeqCst);
+            if let Ok(mut callback_journal) = OperationJournal::open(&callback_journal_path) {
+                let _ = callback_journal.mark_provider_started(&operation_id, unix_now());
+            }
+        },
+        move |detail| {
+            if let Ok(mut progress_journal) = OperationJournal::open(&progress_journal_path) {
+                let _ = progress_journal.update_active_detail(
+                    &progress_operation_id,
+                    detail,
+                    unix_now(),
+                );
+            }
+        },
+    );
+
+    match outcome {
+        Ok(output) => {
+            if !started.load(Ordering::SeqCst) {
+                let _ = journal.mark_provider_started(&record.operation_id, unix_now());
+            }
+            if output.success {
+                let reported = journal.mark_success_reported(&record.operation_id, unix_now());
+                if !reported.unwrap_or(false) {
+                    let _ = journal.mark_unknown(
+                        &record.operation_id,
+                        "journal não aceitou o resultado reportado pelo provider",
+                        unix_now(),
+                    );
+                    return Ok(());
+                }
+                reconcile_snap_pending_record(journal, record, config, unix_now(), true);
+            } else {
+                match verify_snap_lifecycle_state(&plan, config) {
+                    SnapStateVerification::Unchanged => {
+                        let _ = journal.mark_failed(
+                            &record.operation_id,
+                            &format!(
+                                "{}: snapd change {} terminou {}; nova consulta confirmou ausência de efeito (log {})",
+                                snap_failure_class(&output.log_path),
+                                output.change_id,
+                                output.status,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    SnapStateVerification::DesiredState
+                    | SnapStateVerification::UnexpectedState(_) => {
+                        let _ = journal.mark_partial_failure(
+                            &record.operation_id,
+                            &format!(
+                                "{}: snapd change {} terminou {} e a nova consulta não confirmou falta de efeito: {} (log {})",
+                                snap_failure_class(&output.log_path),
+                                output.change_id,
+                                output.status,
+                                output.detail,
+                                output.log_path.display()
+                            ),
+                            unix_now(),
+                        );
+                    }
+                    SnapStateVerification::Inconclusive(detail) => {
+                        let _ = journal.mark_unknown(
+                            &record.operation_id,
+                            &format!("verificação inconclusiva após falha snapd: {detail}"),
+                            unix_now(),
+                        );
+                    }
+                }
+            }
+        }
+        Err(error) => {
+            if error.contains("aguardar") {
+                let _ = journal.mark_unknown(
+                    &record.operation_id,
+                    &format!("resultado da change snapd perdido: {error}"),
+                    unix_now(),
+                );
+            } else {
+                let _ = journal.mark_failed(
+                    &record.operation_id,
+                    &format!("transação snapd não iniciada: {error}"),
                     unix_now(),
                 );
             }

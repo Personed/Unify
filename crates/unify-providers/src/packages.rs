@@ -135,7 +135,23 @@ pub fn native_capabilities_for_compatibility(
             "transações pertencem ao Zypper/RPM; edição/arquitetura/repositório e efeitos do resolvedor são registrados, não há rollback automático nem atomicidade com outros providers",
         );
     }
-    if !matches!(provider, ProviderId::Dnf | ProviderId::Zypper) {
+    if provider == ProviderId::Snap && compatibility == crate::NativeWriteCompatibility::Traditional
+    {
+        capabilities.install = unify_core::Operation::RequiresAuthorization;
+        capabilities.update = unify_core::Operation::RequiresAuthorization;
+        capabilities.remove = unify_core::Operation::RequiresAuthorization;
+        capabilities.search = unify_core::Operation::Unprivileged;
+        capabilities.information = unify_core::Operation::Unprivileged;
+        capabilities.update_semantics = unify_core::UpdateSemantics::Transactional;
+        capabilities.diagnose = unify_core::Operation::Unprivileged;
+        return capabilities.with_write_operations_note(
+            "transações pertencem ao snapd como changes assíncronas; somente apps strict com canal explícito, remoção não usa purge e não há rollback automático nem atomicidade com outros providers",
+        );
+    }
+    if !matches!(
+        provider,
+        ProviderId::Dnf | ProviderId::Zypper | ProviderId::Snap
+    ) {
         return capabilities;
     }
     match compatibility.write_note() {
@@ -149,9 +165,17 @@ pub fn native_capabilities(provider: ProviderId) -> Capabilities {
         .ok()
         .and_then(crate::Distribution::provider);
     if host_provider != Some(provider)
-        && !matches!(provider, ProviderId::Flatpak | ProviderId::AppImage)
+        && !matches!(
+            provider,
+            ProviderId::Flatpak | ProviderId::AppImage | ProviderId::Snap
+        )
     {
         return Capabilities::READ_ONLY;
+    }
+    if provider == ProviderId::Snap && !crate::snap_lifecycle::host_supports_snap_lifecycle() {
+        return Capabilities::READ_ONLY.with_write_operations_note(
+            "snapd lifecycle está validado somente em Ubuntu tradicional com socket snapd disponível",
+        );
     }
     native_capabilities_for_compatibility(provider, detect_native_write_compatibility())
 }

@@ -281,6 +281,14 @@ impl OperationJournal {
         )
     }
 
+    pub fn update_active_detail(&mut self, id: &str, detail: &str, now: u64) -> Result<bool> {
+        self.conn.execute(
+            "UPDATE operation_journal SET outcome_detail=?2,updated_at=?3 WHERE operation_id=?1 AND status IN ('dispatching','provider_started')",
+            params![id, detail, now],
+        )?;
+        Ok(self.conn.changes() == 1)
+    }
+
     pub fn mark_unknown(&mut self, id: &str, detail: &str, now: u64) -> Result<bool> {
         self.conn.execute("UPDATE operation_journal SET status='unknown',phase='verifying',outcome_detail=?2,updated_at=?3 WHERE operation_id=?1 AND status IN ('dispatching','provider_started')", params![id, detail, now])?;
         Ok(self.conn.changes() == 1)

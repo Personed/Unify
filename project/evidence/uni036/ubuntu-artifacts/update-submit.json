@@ -1,0 +1,33 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "ok",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-c574fe4f44dc886d-4b421fb787234303",
+      "operation_id": "op-b5d7deb9d2cce138",
+      "outcome_detail": "confirmado por nova consulta do provider",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "SuccessConfirmed"
+    },
+    "progress": [
+      "Queued/Queued",
+      "Dispatching/Dispatching",
+      "ProviderStarted/ProviderTransaction [snapd change 15 refresh-snap: Doing — Ensure prerequisites for \"hello-world\" are available [Done 1/1]; Download snap \"hello-world\" (29) from channel \"latest/stable\" [Do 0/1]; Fetch and check assertions for snap \"hello-world\" (29) [Do 0/1]]",
+      "ProviderStarted/ProviderTransaction [snapd change 15 refresh-snap: Doing — Ensure prerequisites for \"hello-world\" are available [Done 1/1]; Download snap \"hello-world\" (29) from channel \"latest/stable\" [Done 1/1]; Fetch and check assertions for snap \"hello-world\" (29) [Done 1/1]]",
+      "SuccessConfirmed/Completed [confirmado por nova consulta do provider]"
+    ],
+    "submission": {
+      "caller": ":1.105",
+      "duplicate": false,
+      "operation_id": "op-b5d7deb9d2cce138",
+      "schema_version": 1
+    }
+  },
+  "errors": []
+}
