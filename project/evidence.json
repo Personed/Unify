@@ -708,6 +708,31 @@
         "https://github.com/Personed/Unify/blob/devin/1796421947-uni033-apt-lifecycle/docs/APT_LIFECYCLE.md",
         "https://github.com/Personed/Unify/blob/devin/1796421947-uni033-apt-lifecycle/project/evidence/uni033/README.md"
       ]
+    },
+    "UNI-034": {
+      "status": "passed",
+      "commit": "bc56b3fed240b5c0b139c2c94c68e750efc082e1",
+      "environment": "VM QEMU/KVM descartável Fedora Linux 44 Cloud Edition x86_64 com systemd, D-Bus, Polkit, dnf5 5.4.6 e RPM 6.0.1 reais. CLI uid 1000 sem elevação; mutações somente via dev.unify.Manager1. Binários debug candidatos: unify SHA-256 ed04efd937139c768e83f0c71b3a676d6340584f463e1145947d50f23adc7af9, unifyd SHA-256 fd08633c0fd97100f465a0abd41eeaa9461007ebdb888999de884714920ef28b. Política Polkit descartável permitia yes fora do cenário de autorização negada; sem agente gráfico interativo.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "E2E Fedora: project/evidence/uni034/fedora-e2e.sh"
+      ],
+      "summary": "DNF system em Fedora tradicional executa install/update/remove via dnf5/RPM com NEVRA canônico, repositório, efeitos da resolução e fingerprint reproduzido antes do despacho. A VM validou instalação com dependência, atualização 1.0→2.0 com dependência, remoção, conflito duro recusado no planejamento, lock fcntl preservado com operação queued, plano obsoleto rejeitado, autorização negada antes do provider e restart do serviço durante transação RPM. Seis operações mutáveis principais terminaram success_confirmed; dados fora da posse do pacote permaneceram byte a byte idênticos. Limites: somente Fedora Cloud x86_64; sem Workstation/Server, outras arquiteturas, Atomic/bootc/rpm-ostree, derivados, reparo, rollback, .rpm solto nem agente gráfico.",
+      "validatedAt": "2026-12-05T01:54:22Z",
+      "reviewer": "Devin — implementação, testes de contrato e evidência E2E em VM descartável",
+      "reviewedAt": "2026-12-05T01:54:22Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/bc56b3fed240b5c0b139c2c94c68e750efc082e1",
+        "https://github.com/Personed/Unify/blob/devin/1796429603-uni034-dnf-lifecycle/docs/DNF_LIFECYCLE.md",
+        "https://github.com/Personed/Unify/blob/devin/1796429603-uni034-dnf-lifecycle/project/evidence/uni034/README.md",
+        "https://github.com/Personed/Unify/tree/devin/1796429603-uni034-dnf-lifecycle/project/evidence/uni034/artifacts"
+      ]
     }
   },
   "gateEvidence": {
