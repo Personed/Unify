@@ -1,0 +1,1 @@
+failed|disk_full: apt-get saiu com exit status: 100; nova consulta confirmou ausência de efeito (log /var/lib/unify/transactions/op-72670691e05d7b81.apt.log)

@@ -1,0 +1,217 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "catalog",
+  "status": "ok",
+  "data": {
+    "provider": "apt",
+    "remote": null,
+    "results": [
+      {
+        "name": "2048",
+        "summary": "Slide and add puzzle game for text mode"
+      },
+      {
+        "name": "2048-qt",
+        "summary": "mathematics based puzzle game"
+      },
+      {
+        "name": "fonts-3270",
+        "summary": "monospaced font based on IBM 3270 terminals"
+      },
+      {
+        "name": "4g8",
+        "summary": "Packet Capture and Interception for Switched Networks"
+      },
+      {
+        "name": "9base",
+        "summary": "Plan 9 userland tools"
+      },
+      {
+        "name": "abcm2ps",
+        "summary": "Translates ABC music description files to PostScript"
+      },
+      {
+        "name": "abcmidi",
+        "summary": "converter from ABC to MIDI format and back"
+      },
+      {
+        "name": "abiword",
+        "summary": "efficient, featureful word processor with collaboration"
+      },
+      {
+        "name": "libabsl-dev",
+        "summary": "extensions to the C++ standard library (development files)"
+      },
+      {
+        "name": "libabsl20240722",
+        "summary": "extensions to the C++ standard library"
+      },
+      {
+        "name": "libaccess-modifier-checker-java",
+        "summary": "Maven plugin for custom access modifier checking"
+      },
+      {
+        "name": "libace-inet-ssl-8.0.2",
+        "summary": "ACE SSL-enabled Inet protocol library"
+      },
+      {
+        "name": "libace-inet-ssl-dev",
+        "summary": "ACE SSL-enabled Inet protocol library - development files"
+      },
+      {
+        "name": "libace-ssl-8.0.2",
+        "summary": "ACE secure socket layer library"
+      },
+      {
+        "name": "libace-ssl-dev",
+        "summary": "ACE secure socket layer library - development files"
+      },
+      {
+        "name": "acheck",
+        "summary": "Check common localisation mistakes"
+      },
+      {
+        "name": "acheck-rules",
+        "summary": "Basic rules for acheck"
+      },
+      {
+        "name": "acme-tiny",
+        "summary": "letsencrypt tiny Python client"
+      },
+      {
+        "name": "acpi-fakekey",
+        "summary": "tool to generate fake key events"
+      },
+      {
+        "name": "acpica-tools",
+        "summary": "ACPICA tools for the development and debug of ACPI tables"
+      },
+      {
+        "name": "acpitool",
+        "summary": "command line ACPI client"
+      },
+      {
+        "name": "acr",
+        "summary": "autoconf like tool"
+      },
+      {
+        "name": "activemq",
+        "summary": "Java message broker - server"
+      },
+      {
+        "name": "libactivemq-java",
+        "summary": "Java message broker core libraries"
+      },
+      {
+        "name": "libcaf-openssl0.17t64",
+        "summary": "Implementation of the Actor Model in C++, OpenSSL library"
+      },
+      {
+        "name": "adns-tools",
+        "summary": "Asynchronous-capable DNS client utilities"
+      },
+      {
+        "name": "libadns1-dbg",
+        "summary": "Asynchronous-capable DNS client library (debugging symbols)"
+      },
+      {
+        "name": "libadns1-dev",
+        "summary": "Asynchronous-capable DNS client library (development)"
+      },
+      {
+        "name": "libadns1t64",
+        "summary": "Asynchronous-capable DNS client library"
+      },
+      {
+        "name": "adql-java",
+        "summary": "Parse, manipulate and translate ADQL queries with Java"
+      },
+      {
+        "name": "adql-java-doc",
+        "summary": "Parse, manipulate and translate ADQL queries (API doc)"
+      },
+      {
+        "name": "aegisub",
+        "summary": "advanced subtitle editor"
+      },
+      {
+        "name": "aegisub-l10n",
+        "summary": "aegisub language packages"
+      },
+      {
+        "name": "aewm++-goodies",
+        "summary": "utilities to complement a minimal window manager"
+      },
+      {
+        "name": "afl++",
+        "summary": "instrumentation-driven fuzzer for binary formats"
+      },
+      {
+        "name": "elpa-aggressive-indent",
+        "summary": "Emacs minor mode that reindents code after every change"
+      },
+      {
+        "name": "aghermann",
+        "summary": "Sleep-research experiment manager"
+      },
+      {
+        "name": "python3-aiobafi6",
+        "summary": "Asynchronous Python library for controlling Big Ass Fans via the i6 protocol"
+      },
+      {
+        "name": "python3-aiocache",
+        "summary": "multi backend asyncio cache"
+      },
+      {
+        "name": "python3-aiodukeenergy",
+        "summary": "Asyncio-based library for interacting with Duke Energy's services"
+      },
+      {
+        "name": "python-aiohappyeyeballs-doc",
+        "summary": "Happy Eyeballs connection helper for asyncio (Documentation)"
+      },
+      {
+        "name": "python3-aiohappyeyeballs",
+        "summary": "Happy Eyeballs connection helper for asyncio"
+      },
+      {
+        "name": "python3-aiohttp-fast-url-dispatcher",
+        "summary": "Enhanced URL dispatcher for aiohttp for improved performance"
+      },
+      {
+        "name": "python3-aiosignal",
+        "summary": "manage callbacks in asyncio projects"
+      },
+      {
+        "name": "python3-aiosmtplib",
+        "summary": "Python3 asynchronous SMTP client for use with asyncio"
+      },
+      {
+        "name": "python3-aiosmtplib-doc",
+        "summary": "Documentation for python3-aiosmtplib"
+      },
+      {
+        "name": "python3-aiotankerkoenig",
+        "summary": "Fetch data from tankerkoenig.de asynchronously"
+      },
+      {
+        "name": "libslice-java",
+        "summary": "Java library for efficiently working with heap and off-heap memory"
+      },
+      {
+        "name": "python3-airthings-cloud",
+        "summary": "Python library for interfacing with Airthings devices"
+      },
+      {
+        "name": "aisleriot",
+        "summary": "GNOME solitaire card game collection"
+      }
+    ],
+    "scope": "system",
+    "term": "sl"
+  },
+  "errors": []
+}

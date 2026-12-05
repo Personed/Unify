@@ -1,0 +1,4 @@
+-rw-r----- 1 root root 0 Dec  4 23:53 /var/cache/apt/archives/lock
+-rw-r----- 1 root root 0 Dec  4 23:49 /var/lib/apt/lists/lock
+-rw-r----- 1 root root 0 Dec  5 00:04 /var/lib/dpkg/lock
+-rw-r----- 1 root root 0 Nov 30 04:58 /var/lib/dpkg/lock-frontend

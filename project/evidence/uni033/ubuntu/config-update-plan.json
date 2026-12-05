@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "update",
+      "confidence": "provider_reported",
+      "created_at": 1796429116,
+      "effects": [
+        {
+          "description": "upgrade unify-configtest 2.0-1 [all]",
+          "kind": "apt_target_update",
+          "reversible": false
+        },
+        {
+          "description": "execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão",
+          "kind": "apt_configuration_preserved",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "97815d99afc62de7",
+      "expires_at": 1796429716,
+      "from_version": "1.0-1",
+      "id": "plan-5241c3ca8c2e0192",
+      "preconditions": [
+        {
+          "description": "a simulação apt-get com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "apt_simulation_fingerprint"
+        },
+        {
+          "description": "locks fcntl de apt/dpkg são respeitados e nunca removidos pelo Unify",
+          "kind": "native_locks_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "8c4d0d65488eaa33",
+      "target": {
+        "architecture": "all",
+        "locator": "unify-configtest:all",
+        "native_id": "unify-configtest",
+        "origin": null,
+        "path": null,
+        "revision": "2161136353af6cc40339f41284e421c3b3f355e1e7743312e5a7e618b3fd82ce",
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "version": "1.0-1"
+      },
+      "to_version": "2.0-1"
+    }
+  },
+  "errors": []
+}

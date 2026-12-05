@@ -224,6 +224,32 @@
       "scope": "v1,foundation",
       "operation": "appimage_user_import_update_remove",
       "evidenceCommit": "4c4251986e0ae5c230ee6d3bd5b87e4bc4641d05"
+    },
+    {
+      "system": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "provider": "apt",
+      "evidenceClass": "qemu_ubuntu_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "unverified",
+      "scope": "v1,foundation",
+      "operation": "apt_system_install_update_remove",
+      "evidenceCommit": "f8211e959abeb009f0619516090f89bd4932b5ac"
+    },
+    {
+      "system": "debian",
+      "version": "13",
+      "arch": "x86_64",
+      "provider": "apt",
+      "evidenceClass": "qemu_debian_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "unverified",
+      "scope": "v1,foundation",
+      "operation": "apt_system_install_update_remove",
+      "evidenceCommit": "f8211e959abeb009f0619516090f89bd4932b5ac"
     }
   ],
   "requirementTaskGateLinks": [

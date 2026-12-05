@@ -1,0 +1,68 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "update",
+      "confidence": "provider_reported",
+      "created_at": 1796429102,
+      "effects": [
+        {
+          "description": "upgrade distro-info 1.7ubuntu0.1 [amd64]",
+          "kind": "apt_target_update",
+          "reversible": false
+        },
+        {
+          "description": "upgrade python3-distro-info 1.7ubuntu0.1 [all]",
+          "kind": "apt_dependency_change",
+          "reversible": false
+        },
+        {
+          "description": "execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão",
+          "kind": "apt_configuration_preserved",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "77ea0b17fdb62e95",
+      "expires_at": 1796429702,
+      "from_version": "1.7build1",
+      "id": "plan-97faa9578436a813",
+      "preconditions": [
+        {
+          "description": "a simulação apt-get com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "apt_simulation_fingerprint"
+        },
+        {
+          "description": "locks fcntl de apt/dpkg são respeitados e nunca removidos pelo Unify",
+          "kind": "native_locks_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "0b8d2bbc60c74382",
+      "target": {
+        "architecture": "amd64",
+        "locator": "distro-info:amd64",
+        "native_id": "distro-info",
+        "origin": null,
+        "path": null,
+        "revision": "775a1f2bddaa6edc377d266e1a6056d73d0398eded7aa33dc82b16093b23dddf",
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "version": "1.7build1"
+      },
+      "to_version": "1.7ubuntu0.1"
+    }
+  },
+  "errors": []
+}

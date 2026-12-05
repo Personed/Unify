@@ -1,0 +1,74 @@
+Dec 04 23:53:08 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:53:08 unify-debian-apt-e2e unifyd[1115]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:53:08 unify-debian-apt-e2e unifyd[1115]: unifyd pronto
+Dec 04 23:55:17 unify-debian-apt-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:55:17 unify-debian-apt-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:55:17 unify-debian-apt-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:55:18 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:55:18 unify-debian-apt-e2e unifyd[1271]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:55:18 unify-debian-apt-e2e unifyd[1271]: unifyd pronto
+Dec 04 23:55:20 unify-debian-apt-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:55:20 unify-debian-apt-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:55:20 unify-debian-apt-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:55:20 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:55:20 unify-debian-apt-e2e unifyd[1335]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:55:20 unify-debian-apt-e2e unifyd[1335]: unifyd pronto
+Dec 04 23:57:59 unify-debian-apt-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:57:59 unify-debian-apt-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:57:59 unify-debian-apt-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:57:59 unify-debian-apt-e2e systemd[1]: unifyd.service: Consumed 17.702s CPU time, 188.4M memory peak.
+Dec 04 23:57:59 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:58:01 unify-debian-apt-e2e unifyd[3304]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:58:01 unify-debian-apt-e2e unifyd[3304]: unifyd pronto
+Dec 04 23:58:03 unify-debian-apt-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 04 23:58:03 unify-debian-apt-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 04 23:58:03 unify-debian-apt-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 04 23:58:03 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 04 23:58:03 unify-debian-apt-e2e unifyd[3386]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 04 23:58:03 unify-debian-apt-e2e unifyd[3386]: unifyd pronto
+Dec 05 00:00:16 unify-debian-apt-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:00:16 unify-debian-apt-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:00:16 unify-debian-apt-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:00:16 unify-debian-apt-e2e systemd[1]: unifyd.service: Consumed 1.757s CPU time, 117.2M memory peak.
+Dec 05 00:00:16 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:00:16 unify-debian-apt-e2e unifyd[4091]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:00:16 unify-debian-apt-e2e unifyd[4091]: unifyd pronto
+Dec 05 00:00:19 unify-debian-apt-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:00:19 unify-debian-apt-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:00:19 unify-debian-apt-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:00:19 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:00:20 unify-debian-apt-e2e unifyd[4170]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:00:20 unify-debian-apt-e2e unifyd[4170]: unifyd pronto
+Dec 05 00:03:08 unify-debian-apt-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:03:08 unify-debian-apt-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:03:08 unify-debian-apt-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:03:08 unify-debian-apt-e2e systemd[1]: unifyd.service: Consumed 2.051s CPU time, 119M memory peak.
+Dec 05 00:03:08 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:03:08 unify-debian-apt-e2e unifyd[4452]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:03:08 unify-debian-apt-e2e unifyd[4452]: unifyd pronto
+Dec 05 00:03:13 unify-debian-apt-e2e systemd[1]: Stopping unifyd.service - Unify privileged operation manager...
+Dec 05 00:03:13 unify-debian-apt-e2e systemd[1]: unifyd.service: Deactivated successfully.
+Dec 05 00:03:13 unify-debian-apt-e2e systemd[1]: Stopped unifyd.service - Unify privileged operation manager.
+Dec 05 00:03:13 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:03:13 unify-debian-apt-e2e unifyd[4598]: unifyd journal recuperado: operacoes_interrompidas=0
+Dec 05 00:03:13 unify-debian-apt-e2e unifyd[4598]: unifyd pronto
+Dec 05 00:04:06 unify-debian-apt-e2e systemd[1]: unifyd.service: Sent signal SIGKILL to main process 4598 (unifyd) on client request.
+Dec 05 00:04:06 unify-debian-apt-e2e systemd[1]: unifyd.service: Main process exited, code=killed, status=9/KILL
+Dec 05 00:04:06 unify-debian-apt-e2e systemd[1]: unifyd.service: Failed with result 'signal'.
+Dec 05 00:04:06 unify-debian-apt-e2e systemd[1]: unifyd.service: Unit process 5897 (apt-get) remains running after unit stopped.
+Dec 05 00:04:06 unify-debian-apt-e2e systemd[1]: unifyd.service: Unit process 5948 (dpkg) remains running after unit stopped.
+Dec 05 00:04:06 unify-debian-apt-e2e systemd[1]: unifyd.service: Unit process 5949 (unify-restartte) remains running after unit stopped.
+Dec 05 00:04:06 unify-debian-apt-e2e systemd[1]: unifyd.service: Unit process 5950 (sleep) remains running after unit stopped.
+Dec 05 00:04:06 unify-debian-apt-e2e systemd[1]: unifyd.service: Consumed 17.505s CPU time, 178.8M memory peak.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: Scheduled restart job, restart counter is at 1.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: Found left-over process 5897 (apt-get) in control group while starting unit. Ignoring.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: Found left-over process 5948 (dpkg) in control group while starting unit. Ignoring.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: Found left-over process 5949 (unify-restartte) in control group while starting unit. Ignoring.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: Found left-over process 5950 (sleep) in control group while starting unit. Ignoring.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: unifyd.service: This usually indicates unclean termination of a previous run, or service implementation deficiencies.
+Dec 05 00:04:08 unify-debian-apt-e2e systemd[1]: Started unifyd.service - Unify privileged operation manager.
+Dec 05 00:04:08 unify-debian-apt-e2e unifyd[5969]: unifyd journal recuperado: operacoes_interrompidas=1
+Dec 05 00:04:08 unify-debian-apt-e2e unifyd[5969]: unifyd pronto

@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796429060,
+      "effects": [
+        {
+          "description": "install unify-nettest 1.0-1 [all]",
+          "kind": "apt_target_install",
+          "reversible": false
+        },
+        {
+          "description": "execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão",
+          "kind": "apt_configuration_preserved",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "1167f6a10cf12fd6",
+      "expires_at": 1796429660,
+      "from_version": null,
+      "id": "plan-cc01abd427686d70",
+      "preconditions": [
+        {
+          "description": "a simulação apt-get com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "apt_simulation_fingerprint"
+        },
+        {
+          "description": "locks fcntl de apt/dpkg são respeitados e nunca removidos pelo Unify",
+          "kind": "native_locks_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "ac9a1fb4f0ed1e7d",
+      "target": {
+        "architecture": "all",
+        "locator": "unify-nettest:all",
+        "native_id": "unify-nettest",
+        "origin": null,
+        "path": null,
+        "revision": "87b8399fd1389d0c5de63616843ae05ea0d0b7a7dcf5b3e0328f119f165dd67e",
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": "1.0-1"
+    }
+  },
+  "errors": []
+}

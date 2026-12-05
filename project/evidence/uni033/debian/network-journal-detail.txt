@@ -1,0 +1,1 @@
+network_interruption: apt-get saiu com exit status: 100 antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log /var/lib/unify/transactions/op-ee8e3778b7bad426.apt.log)

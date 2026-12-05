@@ -1,0 +1,22 @@
+Ign:1 http://127.0.0.1:18080 ./ InRelease
+Ign:2 http://127.0.0.1:18080 ./ Release
+Ign:3 http://127.0.0.1:18080 ./ Packages
+Ign:4 http://127.0.0.1:18080 ./ Translation-en
+Ign:3 http://127.0.0.1:18080 ./ Packages
+Ign:4 http://127.0.0.1:18080 ./ Translation-en
+Ign:3 http://127.0.0.1:18080 ./ Packages
+Ign:4 http://127.0.0.1:18080 ./ Translation-en
+Get:3 http://127.0.0.1:18080 ./ Packages [1337 B]
+Err:4 http://127.0.0.1:18080 ./ Translation-en
+  404  File not found [IP: 127.0.0.1 18080]
+Err:4 http://127.0.0.1:18080 ./ Translation-en
+  404  File not found [IP: 127.0.0.1 18080]
+Err:4 http://127.0.0.1:18080 ./ Translation-en
+  404  File not found [IP: 127.0.0.1 18080]
+Ign:4 http://127.0.0.1:18080 ./ Translation-en
+Hit:5 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:6 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:7 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:8 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+Fetched 1337 B in 0s (3537 B/s)
+Reading package lists...

@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "remove",
+      "confidence": "provider_reported",
+      "created_at": 1796429119,
+      "effects": [
+        {
+          "description": "remove unify-configtest [2.0-1]",
+          "kind": "apt_target_remove",
+          "reversible": false
+        },
+        {
+          "description": "execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão",
+          "kind": "apt_configuration_preserved",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "7a7f22b79a56beb3",
+      "expires_at": 1796429719,
+      "from_version": "2.0-1",
+      "id": "plan-20d2a2969a13920f",
+      "preconditions": [
+        {
+          "description": "a simulação apt-get com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "apt_simulation_fingerprint"
+        },
+        {
+          "description": "locks fcntl de apt/dpkg são respeitados e nunca removidos pelo Unify",
+          "kind": "native_locks_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "f7290bd9f4f3f910",
+      "target": {
+        "architecture": "all",
+        "locator": "unify-configtest:all",
+        "native_id": "unify-configtest",
+        "origin": null,
+        "path": null,
+        "revision": "2a9eff3162fcfc0d6ed526acd9465d350a96b25bb61dc2333749e768cc18b1f8",
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "version": "2.0-1"
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}

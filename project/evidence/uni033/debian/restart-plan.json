@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796429044,
+      "effects": [
+        {
+          "description": "install unify-restarttest 1.0-1 [all]",
+          "kind": "apt_target_install",
+          "reversible": false
+        },
+        {
+          "description": "execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão",
+          "kind": "apt_configuration_preserved",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "68d41e4854fc2d1a",
+      "expires_at": 1796429644,
+      "from_version": null,
+      "id": "plan-3717ffc37114ca83",
+      "preconditions": [
+        {
+          "description": "a simulação apt-get com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "apt_simulation_fingerprint"
+        },
+        {
+          "description": "locks fcntl de apt/dpkg são respeitados e nunca removidos pelo Unify",
+          "kind": "native_locks_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "194b918c85833c13",
+      "target": {
+        "architecture": "all",
+        "locator": "unify-restarttest:all",
+        "native_id": "unify-restarttest",
+        "origin": null,
+        "path": null,
+        "revision": "ecd2ef8f898dbfc16b43ac2261c7a51d598a27308939b3d5b18254ef03389730",
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": "1.0-1"
+    }
+  },
+  "errors": []
+}

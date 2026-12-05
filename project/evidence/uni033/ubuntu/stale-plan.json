@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796429129,
+      "effects": [
+        {
+          "description": "install sl 5.02-1 [amd64]",
+          "kind": "apt_target_install",
+          "reversible": false
+        },
+        {
+          "description": "execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão",
+          "kind": "apt_configuration_preserved",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "860b8b3fa97c5425",
+      "expires_at": 1796429729,
+      "from_version": null,
+      "id": "plan-5e24d4f09331d6a8",
+      "preconditions": [
+        {
+          "description": "a simulação apt-get com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "apt_simulation_fingerprint"
+        },
+        {
+          "description": "locks fcntl de apt/dpkg são respeitados e nunca removidos pelo Unify",
+          "kind": "native_locks_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "0a53cc1e822c0ff0",
+      "target": {
+        "architecture": "amd64",
+        "locator": "sl:amd64",
+        "native_id": "sl",
+        "origin": null,
+        "path": null,
+        "revision": "05599a3cb4c0a049fecbf0fd9d22ffe20ec610f7a51ce607f3adf8ff42be03f2",
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": "5.02-1"
+    }
+  },
+  "errors": []
+}

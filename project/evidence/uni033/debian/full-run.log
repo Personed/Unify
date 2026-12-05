@@ -1,0 +1,137 @@
+== ambiente ==
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+x86_64
+amd64
+907523b199ba4cb23d02354ce9dcc18a9701c3c8b2449cf6b9b6e798eaba6cc3  /usr/bin/unify
+32f1ed13421c5d665d2e3e589d96385d81e307fb4991df2e88e748029947e2a8  /usr/bin/unifyd
+apt:
+  Installed: 3.0.4
+  Candidate: 3.0.4
+  Version table:
+ *** 3.0.4 500
+        500 mirror+file:/etc/apt/mirrors/debian.list trixie/main amd64 Packages
+        500 mirror+file:/etc/apt/mirrors/debian-security.list trixie-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+dpkg:
+  Installed: 1.22.22
+  Candidate: 1.22.22
+  Version table:
+ *** 1.22.22 500
+        500 mirror+file:/etc/apt/mirrors/debian.list trixie/main amd64 Packages
+        100 /var/lib/dpkg/status
+edfac4f33831d040da6bf1cf4ebdabb73e2c3b371260bbdd77a9f4608ff4464d  /home/debian/unify-apt-user-data.txt
+active
+== fixture APT local: pacotes de configuração/conflito/rede ==
+dpkg-deb: warning: root directory /tmp/pkgbuild-unify-configtest-1.0-1 has unusual owner or group 1000:1000
+dpkg-deb: warning: ignoring 1 warning about the control file(s)
+dpkg-deb: warning: root directory /tmp/pkgbuild-unify-conflict-a-1.0-1 has unusual owner or group 1000:1000
+dpkg-deb: warning: ignoring 1 warning about the control file(s)
+dpkg-deb: warning: root directory /tmp/pkgbuild-unify-conflict-b-1.0-1 has unusual owner or group 1000:1000
+dpkg-deb: warning: ignoring 1 warning about the control file(s)
+dpkg-deb: warning: root directory /tmp/pkgbuild-unify-nettest-1.0-1 has unusual owner or group 1000:1000
+dpkg-deb: warning: ignoring 1 warning about the control file(s)
+dpkg-deb: warning: root directory /tmp/pkgbuild-unify-diskfull has unusual owner or group 1000:1000
+dpkg-deb: warning: ignoring 1 warning about the control file(s)
+dpkg-deb: warning: root directory /tmp/pkgbuild-unify-restarttest has unusual owner or group 1000:1000
+dpkg-deb: warning: ignoring 1 warning about the control file(s)
+== instalação real sl ==
+sl|amd64|5.02-1+b1|installed
+== atualização real do pacote selecionado com dependência ==
+libssl3t64|amd64|3.5.10-1~deb13u1|installed
+openssl|amd64|3.5.10-1~deb13u1|installed
+dependências explícitas no plano: ['apt_dependency_change', 'apt_target_update', 'apt_configuration_preserved', 'rollback_not_guaranteed']
+== remoção real sl sem purge ==
+dpkg-query: no packages found matching sl
+== instalação/atualização com conffile preservado e remoção sem purge ==
+598bd343e34184046364f6e5d38f7b0d8a94b39b6464f9d79e2a44792ca81b40  /etc/unify-configtest.conf
+dpkg-deb: warning: root directory /tmp/pkgbuild-unify-configtest-2.0-1 has unusual owner or group 1000:1000
+dpkg-deb: warning: ignoring 1 warning about the control file(s)
+unify-configtest|all|2.0-1|installed
+598bd343e34184046364f6e5d38f7b0d8a94b39b6464f9d79e2a44792ca81b40  /etc/unify-configtest.conf
+unify-configtest|all|2.0-1|config-files
+== conflito explícito no plano e resultado ==
+[('apt_conflict_or_dependency_remove', 'remove unify-conflict-a [1.0-1]'), ('apt_target_install', 'install unify-conflict-b 1.0-1 [all]'), ('apt_configuration_preserved', 'execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão'), ('rollback_not_guaranteed', 'não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa')]
+unify-conflict-a|||not-installed
+unify-conflict-b|all|1.0-1|installed
+== plano obsoleto rejeitado antes da transação ==
+Failed
+plano rejeitado antes da transação: plano obsoleto: simulação apt-get mudou após o planejamento
+== autorização negada não enfileira nem escreve ==
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "provider_authorization_denied",
+      "message": "autorizacao_negada: o usuário/chamador não tem permissão Polkit para esta ação",
+      "retryable": false
+    }
+  ]
+}
+== lock nativo: operação espera/depois conclui, sem remover lock ==
+/var/lib/dpkg/lock-frontend 0 1796014719 640
+queued|queued
+/var/lib/dpkg/lock-frontend 0 1796014719 640
+== cancelamento antes do provider durante lock ==
+cancelled|completed|0
+== disco cheio real em tmpfs do payload; journal permanece íntegro ==
+Failed
+failed|disk_full: apt-get saiu com exit status: 100; nova consulta confirmou ausência de efeito (log /var/lib/unify/transactions/op-55499fc9d4fdde67.apt.log)
+unify-diskfull|all||not-installed
+== restart do serviço durante transação nativa; reconciliação espera lock ==
+activating
+unify-restarttest|all|1.0-1|installed
+op-aa40c4f21ccebf50|success_confirmed|completed|confirmado por nova consulta do provider
+== falha de rede/fonte durante download ==
+Failed None
+op-ee8e3778b7bad426
+network_interruption: apt-get saiu com exit status: 100 antes da fase de mutação; nova consulta não é necessária para confirmar ausência de efeito (log /var/lib/unify/transactions/op-ee8e3778b7bad426.apt.log)
+== comparação final com dpkg/APT e preservação ==
+sl:
+  Installed: (none)
+  Candidate: 5.02-1+b1
+  Version table:
+     5.02-1+b1 500
+        500 mirror+file:/etc/apt/mirrors/debian.list trixie/main amd64 Packages
+distro-info:
+  Installed: (none)
+  Candidate: 1.13
+  Version table:
+     1.13 500
+        500 mirror+file:/etc/apt/mirrors/debian.list trixie/main amd64 Packages
+unify-conflict-b:
+  Installed: 1.0-1
+  Candidate: 1.0-1
+  Version table:
+ *** 1.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages
+        100 /var/lib/dpkg/status
+unify-configtest:
+  Installed: (none)
+  Candidate: 2.0-1
+  Version table:
+     2.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages
+        100 /var/lib/dpkg/status
+     1.0-1 500
+        500 http://127.0.0.1:18080 ./ Packages
+edfac4f33831d040da6bf1cf4ebdabb73e2c3b371260bbdd77a9f4608ff4464d  /home/debian/unify-apt-user-data.txt
+-rw-r----- 1 root root 0 Dec  4 23:53 /var/cache/apt/archives/lock
+-rw-r----- 1 root root 0 Dec  4 23:49 /var/lib/apt/lists/lock
+-rw-r----- 1 root root 0 Dec  5 00:04 /var/lib/dpkg/lock
+-rw-r----- 1 root root 0 Nov 30 04:58 /var/lib/dpkg/lock-frontend
+RESULTADO: PASSOU

@@ -1,0 +1,68 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796429015,
+      "effects": [
+        {
+          "description": "remove unify-conflict-a [1.0-1]",
+          "kind": "apt_conflict_or_dependency_remove",
+          "reversible": false
+        },
+        {
+          "description": "install unify-conflict-b 1.0-1 [all]",
+          "kind": "apt_target_install",
+          "reversible": false
+        },
+        {
+          "description": "execução não usa purge nem --force-confnew; remoção deixa conffiles em estado config-files e conflitos de configuração preservam a versão existente por padrão",
+          "kind": "apt_configuration_preserved",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; APT/dpkg executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "00b6b782820b4a82",
+      "expires_at": 1796429615,
+      "from_version": null,
+      "id": "plan-d5fe69ef321421f6",
+      "preconditions": [
+        {
+          "description": "a simulação apt-get com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "apt_simulation_fingerprint"
+        },
+        {
+          "description": "locks fcntl de apt/dpkg são respeitados e nunca removidos pelo Unify",
+          "kind": "native_locks_preserved"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "ed7178d92e600510",
+      "target": {
+        "architecture": "all",
+        "locator": "unify-conflict-b:all",
+        "native_id": "unify-conflict-b",
+        "origin": null,
+        "path": null,
+        "revision": "78ea0aa19dc9fdbd891d54832a3ae5ff325d557d0c252c402a70cd598717352d",
+        "source": {
+          "provider": "apt",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": "1.0-1"
+    }
+  },
+  "errors": []
+}
