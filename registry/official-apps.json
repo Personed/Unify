@@ -1,0 +1,2205 @@
+{
+  "schema_version": 1,
+  "registry": {
+    "id": "org.unify.official",
+    "channel": "stable",
+    "revision": 1,
+    "expires_at": 1804217335
+  },
+  "applications": [
+    {
+      "id": "org.mozilla.firefox",
+      "name": "Firefox",
+      "summary": "Fast, Private & Safe Web Browser",
+      "sources": [
+        {
+          "id": "org.mozilla.firefox.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.mozilla.firefox.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.mozilla.firefox.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "eca63de0907cf41faa12d279c7f09aac20fc2262167c41e6cc354343c6b3f809"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.mozilla.org/firefox/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.vinegarhq.Sober",
+      "name": "Sober",
+      "summary": "Play, chat & explore on Roblox",
+      "sources": [
+        {
+          "id": "org.vinegarhq.Sober.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.vinegarhq.Sober.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.vinegarhq.Sober.flatpakref",
+            "architectures": [
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "d16c4f1ae3e87a9278bd87d5e531579fb5f81c668256cc755d9c98694b145395"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://sober.vinegarhq.org",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.brave.Browser",
+      "name": "Brave",
+      "summary": "Fast Internet, AI, Adblock",
+      "sources": [
+        {
+          "id": "com.brave.Browser.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.brave.Browser.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.brave.Browser.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "8d736593c974e10170dbe32285820224675dd38320b15f1fc80a31bc24d0cfbb"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://brave.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.discordapp.Discord",
+      "name": "Discord",
+      "summary": "Talk, play, hang out",
+      "sources": [
+        {
+          "id": "com.discordapp.Discord.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.discordapp.Discord.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.discordapp.Discord.flatpakref",
+            "architectures": [
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "5ddfae07806bed65380574efb21f10564cfdfe61e4c5a76a3d9a75fb99b5c25a"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://discord.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.usebottles.bottles",
+      "name": "Bottles",
+      "summary": "Run Windows software",
+      "sources": [
+        {
+          "id": "com.usebottles.bottles.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.usebottles.bottles.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.usebottles.bottles.flatpakref",
+            "architectures": [
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "2228c531429e8a0ef9f8bb5ffb3ae013f0ac6c3aa6f44e9ea8828f096b292c16"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://usebottles.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "io.github.kolunmi.Bazaar",
+      "name": "Bazaar",
+      "summary": "Discover and install apps",
+      "sources": [
+        {
+          "id": "io.github.kolunmi.Bazaar.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "io.github.kolunmi.Bazaar.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/io.github.kolunmi.Bazaar.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "acd36a6396c1bb6aa15e668cd5bb8186ba8e873f027de2c5a6037218e7def070"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://usebazaar.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "io.github.phase1geo.minder",
+      "name": "Minder",
+      "summary": "Create, develop and visualize your ideas",
+      "sources": [
+        {
+          "id": "io.github.phase1geo.minder.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "io.github.phase1geo.minder.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/io.github.phase1geo.minder.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "3a62401609e22dd0245efe4749c58edf8781a3337bfaf92d1ca166f1ea1ddd83"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://github.com/phase1geo/minder/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.telegram.desktop",
+      "name": "Telegram",
+      "summary": "New era of messaging",
+      "sources": [
+        {
+          "id": "org.telegram.desktop.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.telegram.desktop.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.telegram.desktop.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "8a1b1c350f6943de02e73bb6b3d7d5249a25fee697c3a90b289f44c90c76e58a"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://desktop.telegram.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.github.tchx84.Flatseal",
+      "name": "Flatseal",
+      "summary": "Manage Flatpak permissions",
+      "sources": [
+        {
+          "id": "com.github.tchx84.Flatseal.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.github.tchx84.Flatseal.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.github.tchx84.Flatseal.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "71ad45d0ed7d069d1d64fbe110e5a7e7309406007a93f1a1f730b72706897b02"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://github.com/tchx84/flatseal",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.obsproject.Studio",
+      "name": "OBS Studio",
+      "summary": "Live stream and record videos",
+      "sources": [
+        {
+          "id": "com.obsproject.Studio.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.obsproject.Studio.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.obsproject.Studio.flatpakref",
+            "architectures": [
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "90e6ac7862a5fb017d05d38714fed338f844830abd04119ac3517a588e0e0969"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://obsproject.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.heroicgameslauncher.hgl",
+      "name": "Heroic",
+      "summary": "Play Epic, GOG and Amazon Games",
+      "sources": [
+        {
+          "id": "com.heroicgameslauncher.hgl.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.heroicgameslauncher.hgl.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.heroicgameslauncher.hgl.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "e781b00a520073a44c326a8e5e956e9685f276521305bad8a49f5d4e6cac2fc8"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://heroicgameslauncher.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.onlyoffice.desktopeditors",
+      "name": "ONLYOFFICE Desktop Editors",
+      "summary": "Office productivity suite",
+      "sources": [
+        {
+          "id": "org.onlyoffice.desktopeditors.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.onlyoffice.desktopeditors.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.onlyoffice.desktopeditors.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "9725857909c0a6d716554cb429e732548d8371821035e8d32ec5c7ce7a717dd6"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://onlyoffice.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "it.mijorus.gearlever",
+      "name": "Gear Lever",
+      "summary": "Manage AppImages",
+      "sources": [
+        {
+          "id": "it.mijorus.gearlever.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "it.mijorus.gearlever.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/it.mijorus.gearlever.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "a7e73860993d81753451903e9e86a99664e4edaa4ea52e711cb703644a64fc23"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://gearlever.mijorus.it",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.localsend.localsend_app",
+      "name": "LocalSend",
+      "summary": "Share files to nearby devices",
+      "sources": [
+        {
+          "id": "org.localsend.localsend_app.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.localsend.localsend_app.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.localsend.localsend_app.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "be71e3d26a9de738267a158d7abcbcf21d910a29c74a1c48978915f3b45b7e58"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://localsend.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.kicad.KiCad",
+      "name": "KiCad",
+      "summary": "An EDA suite for schematic and circuit board design",
+      "sources": [
+        {
+          "id": "org.kicad.KiCad.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.kicad.KiCad.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.kicad.KiCad.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "cfdb63f7380e27fb3814e10363eff72943c97390e5eca2a7f2bcfeba275d9c27"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.kicad.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.mattjakeman.ExtensionManager",
+      "name": "Extension Manager",
+      "summary": "Install GNOME Extensions",
+      "sources": [
+        {
+          "id": "com.mattjakeman.ExtensionManager.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.mattjakeman.ExtensionManager.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.mattjakeman.ExtensionManager.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "dcf43126734c00a40dd6f3902539ba2c2c029b74244d46f59fb883e1a88c7981"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://mattjakeman.com/apps/extension-manager",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.prismlauncher.PrismLauncher",
+      "name": "Prism Launcher",
+      "summary": "Custom Minecraft Launcher to easily manage multiple Minecraft installations at once",
+      "sources": [
+        {
+          "id": "org.prismlauncher.PrismLauncher.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.prismlauncher.PrismLauncher.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.prismlauncher.PrismLauncher.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "7d509c6b37249dd1cb49052a0678993158810e9975fc3a243e50c9ec49c7e903"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://prismlauncher.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "md.obsidian.Obsidian",
+      "name": "Obsidian",
+      "summary": "Markdown-based knowledge base",
+      "sources": [
+        {
+          "id": "md.obsidian.Obsidian.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "md.obsidian.Obsidian.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/md.obsidian.Obsidian.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "7a9417e616cc05d6521abb29e224cbaf7629b039640eee7c4d63eaec0acc23bb"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://obsidian.md/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.ppsspp.PPSSPP",
+      "name": "PPSSPP",
+      "summary": "A PlayStation Portable emulator",
+      "sources": [
+        {
+          "id": "org.ppsspp.PPSSPP.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.ppsspp.PPSSPP.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.ppsspp.PPSSPP.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "cd180773226f9de20795c6231e8567bc94e469eb80e29041286ae6bd74bb121d"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.ppsspp.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.libretro.RetroArch",
+      "name": "RetroArch",
+      "summary": "Frontend for emulators, game engines and media players",
+      "sources": [
+        {
+          "id": "org.libretro.RetroArch.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.libretro.RetroArch.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.libretro.RetroArch.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "cc94f4ea187d4b4e8164a38d310946288629265ebfe4c40566df58dd89e0b7b7"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.retroarch.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.qbittorrent.qBittorrent",
+      "name": "qBittorrent",
+      "summary": "An open-source Bittorrent client",
+      "sources": [
+        {
+          "id": "org.qbittorrent.qBittorrent.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.qbittorrent.qBittorrent.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.qbittorrent.qBittorrent.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "0182a1a6a84f3e3165e2a8e62db643e8bf23cf923f86da0d8c89020c0636e75f"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.qbittorrent.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "net.davidotek.pupgui2",
+      "name": "ProtonUp-Qt",
+      "summary": "Install Wine- and Proton-based compatibility tools",
+      "sources": [
+        {
+          "id": "net.davidotek.pupgui2.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "net.davidotek.pupgui2.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/net.davidotek.pupgui2.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "59b387b12c2724218417dd637a845cef1fbc562ec46eb87fd7153b7edc0e0f59"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://davidotek.github.io/protonup-qt",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "net.lutris.Lutris",
+      "name": "Lutris",
+      "summary": "Video game preservation platform",
+      "sources": [
+        {
+          "id": "net.lutris.Lutris.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "net.lutris.Lutris.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/net.lutris.Lutris.flatpakref",
+            "architectures": [
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "a676017855d3e18e19fe45f1b0c121200d6429efe48d9faf28ede11f80ab1c2c"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://lutris.net",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.gimp.GIMP",
+      "name": "GNU Image Manipulation Program",
+      "summary": "High-end image creation and manipulation",
+      "sources": [
+        {
+          "id": "org.gimp.GIMP.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.gimp.GIMP.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.gimp.GIMP.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "720d7661f36777d1e91bb439ed6f201d297e9dc32f8000612f4efafa2edf88f7"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.gimp.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "io.gitlab.librewolf-community",
+      "name": "LibreWolf",
+      "summary": "LibreWolf Web Browser",
+      "sources": [
+        {
+          "id": "io.gitlab.librewolf-community.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "io.gitlab.librewolf-community.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/io.gitlab.librewolf-community.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "4d7a7a26a24f7bea564b2aab1b2c44b278392b58e5898ea9754a4f4f698ac4ac"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://librewolf.net/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "app.zen_browser.zen",
+      "name": "Zen",
+      "summary": "Stay focused, browse faster",
+      "sources": [
+        {
+          "id": "app.zen_browser.zen.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "app.zen_browser.zen.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/app.zen_browser.zen.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "afb1e6bb353c3686437b1aa81a8d6096118474c0fc5a4574714df1dfbfed279c"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://zen-browser.app",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.vysp3r.ProtonPlus",
+      "name": "ProtonPlus",
+      "summary": "Manage compatibility tools",
+      "sources": [
+        {
+          "id": "com.vysp3r.ProtonPlus.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.vysp3r.ProtonPlus.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.vysp3r.ProtonPlus.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "5c81156d470fdce856cb50c1250774771ce8add000f10f12982fe80f964c4297"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://protonplus.vysp3r.com/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "io.missioncenter.MissionCenter",
+      "name": "Mission Center",
+      "summary": "Monitor system resource usage",
+      "sources": [
+        {
+          "id": "io.missioncenter.MissionCenter.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "io.missioncenter.MissionCenter.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/io.missioncenter.MissionCenter.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "aaf0e70185e5372dfbcfb8fe2e4868839f02f2d2959176dde9353128484ba149"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://missioncenter.io",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.bitwarden.desktop",
+      "name": "Bitwarden Password Manager",
+      "summary": "Secure your digital life",
+      "sources": [
+        {
+          "id": "com.bitwarden.desktop.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.bitwarden.desktop.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.bitwarden.desktop.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "7a89a6f752e7f18e9c9af22380e97cd61a79cac171126a1eb77405b86355791d"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.bitwarden.com/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.fcitx.Fcitx5",
+      "name": "Fcitx 5",
+      "summary": "Input Method",
+      "sources": [
+        {
+          "id": "org.fcitx.Fcitx5.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.fcitx.Fcitx5.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.fcitx.Fcitx5.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "9150f6da08460aeb1c54d13c98ebd209a7acc258a488117264519acd9f151cc3"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://fcitx-im.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.stremio.Stremio",
+      "name": "Stremio",
+      "summary": "Freedom to Stream",
+      "sources": [
+        {
+          "id": "com.stremio.Stremio.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.stremio.Stremio.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.stremio.Stremio.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "0a849f874439aad851c35a727b80f2973b8a484500d629de122053a5ae1a797a"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://github.com/Stremio/stremio-linux-shell",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.github.Matoking.protontricks",
+      "name": "Protontricks",
+      "summary": "Apps and fixes for Proton games",
+      "sources": [
+        {
+          "id": "com.github.Matoking.protontricks.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.github.Matoking.protontricks.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.github.Matoking.protontricks.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "3300c25a04aa8592fc1ee04bc533554857210ce4355b5b3e726890615ea7b9ed"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://github.com/Matoking/protontricks",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "net.kuribo64.melonDS",
+      "name": "melonDS",
+      "summary": "Nintendo DS and DSi emulator",
+      "sources": [
+        {
+          "id": "net.kuribo64.melonDS.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "net.kuribo64.melonDS.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/net.kuribo64.melonDS.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "71bfbd1f1ed3cdaae4ecb59fbd0c5311ce8eb85adb9636f0c1cb4bbf1c02c9cd"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://melonds.kuribo64.net/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.kde.kdenlive",
+      "name": "Kdenlive",
+      "summary": "Video editor",
+      "sources": [
+        {
+          "id": "org.kde.kdenlive.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.kde.kdenlive.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.kde.kdenlive.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "f8d103d15b08c999bfb3f4d7974cefc16d472136ee6aeb4f3e53d73188f31284"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://kdenlive.org/?mtm_campaign=appstream_data&mtm_kwd=homepage",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "io.freetubeapp.FreeTube",
+      "name": "FreeTube",
+      "summary": "Watch YouTube privately",
+      "sources": [
+        {
+          "id": "io.freetubeapp.FreeTube.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "io.freetubeapp.FreeTube.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/io.freetubeapp.FreeTube.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "0704c334298876d9bddd4ada9f06526fb010b47e43e609412b2add51b20313cc"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://freetubeapp.io/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "dev.vencord.Vesktop",
+      "name": "Vesktop",
+      "summary": "Customizable Discord client",
+      "sources": [
+        {
+          "id": "dev.vencord.Vesktop.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "dev.vencord.Vesktop.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/dev.vencord.Vesktop.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "eaf251db4ac2675d153fa1bfc1c4a17a6782120bb8b0da5448dc79cc8cdb705d"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://vesktop.dev/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "app.xemu.xemu",
+      "name": "xemu",
+      "summary": "Original Xbox Emulator",
+      "sources": [
+        {
+          "id": "app.xemu.xemu.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "app.xemu.xemu.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/app.xemu.xemu.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "6696aa312ac97ed79e3fc51a3374bb1cbebee93c1884a3e9688c10a9f76440f1"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://xemu.app",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.fedoraproject.MediaWriter",
+      "name": "Fedora Media Writer",
+      "summary": "Create a Fedora live USB drive",
+      "sources": [
+        {
+          "id": "org.fedoraproject.MediaWriter.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.fedoraproject.MediaWriter.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.fedoraproject.MediaWriter.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "92ccb5876995fe9eee618f645fc60563e6e40ba91eeb82118ed4daefd09540b4"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://github.com/FedoraQt/MediaWriter",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.ktechpit.whatsie",
+      "name": "Whatsie",
+      "summary": "Feature-rich WhatsApp Web client for the Linux desktop",
+      "sources": [
+        {
+          "id": "com.ktechpit.whatsie.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.ktechpit.whatsie.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.ktechpit.whatsie.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "976a1a87b0efa16fc046cce73457a6a9e151010da9d2b823928fa8cef8928ab2"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://github.com/keshavbhatt/whatsie",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.bambulab.BambuStudio",
+      "name": "Bambu Studio",
+      "summary": "Get perfect 3D prints!",
+      "sources": [
+        {
+          "id": "com.bambulab.BambuStudio.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.bambulab.BambuStudio.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.bambulab.BambuStudio.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "c2e44a3d754be8fe1e4a4fc2c7ef998e3ca620c4b2e2e28b30eeeae5fa92f328"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://bambulab.com/en/download/studio",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.rustdesk.RustDesk",
+      "name": "RustDesk",
+      "summary": "Secure remote desktop access",
+      "sources": [
+        {
+          "id": "com.rustdesk.RustDesk.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.rustdesk.RustDesk.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.rustdesk.RustDesk.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "aca92322fed714505cf82cfc5fca84eaefd67dedd2b07c5aa953bb226e485541"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://rustdesk.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.mozilla.thunderbird",
+      "name": "Thunderbird",
+      "summary": "Thunderbird is a free and open source email, newsfeed, chat, and calendaring client",
+      "sources": [
+        {
+          "id": "org.mozilla.thunderbird.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.mozilla.thunderbird.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.mozilla.thunderbird.flatpakref",
+            "architectures": [
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "b512299471e43ab48e31b8e6fa4815fadf3442b172dd1d5df1bb35252eacd3b3"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.thunderbird.net/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.kde.krita",
+      "name": "Krita",
+      "summary": "Digital Painting, Creative Freedom",
+      "sources": [
+        {
+          "id": "org.kde.krita.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.kde.krita.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.kde.krita.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "e2bb19c5d0b90441d32e97bde80b420711018abaee5cb240575d8b91bddbf5b3"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.krita.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.torproject.torbrowser-launcher",
+      "name": "Tor Browser Launcher",
+      "summary": "A program to help you download, keep updated, and run Tor Browser",
+      "sources": [
+        {
+          "id": "org.torproject.torbrowser-launcher.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.torproject.torbrowser-launcher.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.torproject.torbrowser-launcher.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "025c01cd25c6c8479534e89e80ec75d68ec7ac2b9aa4ee320acd3b4b8d627b5a"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://gitlab.torproject.org/tpo/applications/torbrowser-launcher",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "io.github.peazip.PeaZip",
+      "name": "PeaZip",
+      "summary": "Free file archiver utility",
+      "sources": [
+        {
+          "id": "io.github.peazip.PeaZip.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "io.github.peazip.PeaZip.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/io.github.peazip.PeaZip.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "9cb7598be74195a06b7026628d60e2ddf95cb57453b6c31bfaa80d70708225cf"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://peazip.github.io/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.freecad.FreeCAD",
+      "name": "FreeCAD",
+      "summary": "An open source parametric 3D CAD modeler",
+      "sources": [
+        {
+          "id": "org.freecad.FreeCAD.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.freecad.FreeCAD.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.freecad.FreeCAD.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "5479854052da86fb6d33dd451c4b65b7e9d144adb11b337746f5fbb4c1763d94"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.freecad.org/",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "io.github.shiiion.primehack",
+      "name": "PrimeHack",
+      "summary": "Dolphin Emu fork for various Metroid Prime mods",
+      "sources": [
+        {
+          "id": "io.github.shiiion.primehack.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "io.github.shiiion.primehack.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/io.github.shiiion.primehack.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "34acaae79bdff4f72a6b0e72df3cc15ed8e9ef7a7756353752f49abedab5fa32"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://github.com/shiiion/dolphin",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "org.scummvm.ScummVM",
+      "name": "ScummVM",
+      "summary": "Interpreter for numerous adventure games and role-playing games",
+      "sources": [
+        {
+          "id": "org.scummvm.ScummVM.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "org.scummvm.ScummVM.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/org.scummvm.ScummVM.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "4274bb22c41c98333830cd7e04082b39f70ac8fdc9f0c63a0b3529a2f891c2cf"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.scummvm.org",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.moonlight_stream.Moonlight",
+      "name": "Moonlight",
+      "summary": "Stream games and other applications from another PC running Sunshine or GeForce Experience",
+      "sources": [
+        {
+          "id": "com.moonlight_stream.Moonlight.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.moonlight_stream.Moonlight.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.moonlight_stream.Moonlight.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "e0f928c754700f54b339249bf505430e8b6f707f3b72c49b413d404e339dba35"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://moonlight-stream.org",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "com.orcaslicer.OrcaSlicer",
+      "name": "OrcaSlicer",
+      "summary": "Get even more perfect prints!",
+      "sources": [
+        {
+          "id": "com.orcaslicer.OrcaSlicer.flathub.stable",
+          "channel": "stable",
+          "provider": "flatpak",
+          "artifact": {
+            "id": "com.orcaslicer.OrcaSlicer.flatpakref.x86_64",
+            "format": "flatpak_ref",
+            "url": "https://dl.flathub.org/repo/appstream/com.orcaslicer.OrcaSlicer.flatpakref",
+            "architectures": [
+              "aarch64",
+              "x86_64"
+            ],
+            "digest": {
+              "algorithm": "sha256",
+              "value": "64572d311119051fa30f1325d5c4c1e4923686df06f256796963eedff03f3c07"
+            }
+          },
+          "compatibility": {
+            "distributions": [
+              "archlinux",
+              "ubuntu"
+            ],
+            "min_registry_schema": 1,
+            "notes": "Compatibilidade conservadora com plataformas Flatpak já validadas pelo Unify; não é validação funcional do aplicativo em cada distribuição."
+          },
+          "limits": {
+            "max_download_bytes": 1048576,
+            "connect_timeout_seconds": 20,
+            "read_timeout_seconds": 60,
+            "max_redirects": 3
+          },
+          "verification": {
+            "upstream_url": "https://www.orcaslicer.com",
+            "metadata_expires_at": 1804217335,
+            "require_signature": false
+          }
+        }
+      ]
+    }
+  ]
+}

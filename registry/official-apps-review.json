@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-05T03:30:36Z",
+  "reviewer": "Devin",
+  "method": "Amostra diversa cobrindo métodos manual/website/login_provider; conferência de correspondência registro/relatório, licença, verificação Flathub e acesso HTTPS às fontes primárias. Nenhuma aplicação instalada.",
+  "sample_size": 8,
+  "rows": [
+    {
+      "id": "org.mozilla.firefox",
+      "license": "MPL-2.0",
+      "verification_method": "manual",
+      "upstream_status": 200,
+      "upstream_final_url": "https://www.firefox.com/",
+      "appstream_status": 200,
+      "flatpakref_status": 200,
+      "flatpakref_final_url": "https://dl.flathub.org/repo/appstream/org.mozilla.firefox.flatpakref",
+      "checks": {
+        "registry_digest_matches_report": true,
+        "license_present": true,
+        "flathub_verified": true,
+        "upstream_https": true
+      }
+    },
+    {
+      "id": "com.brave.Browser",
+      "license": "MPL-2.0",
+      "verification_method": "website",
+      "upstream_status": 200,
+      "upstream_final_url": "https://brave.com",
+      "appstream_status": 200,
+      "flatpakref_status": 200,
+      "flatpakref_final_url": "https://dl.flathub.org/repo/appstream/com.brave.Browser.flatpakref",
+      "checks": {
+        "registry_digest_matches_report": true,
+        "license_present": true,
+        "flathub_verified": true,
+        "upstream_https": true
+      }
+    },
+    {
+      "id": "io.github.kolunmi.Bazaar",
+      "license": "GPL-3.0-or-later",
+      "verification_method": "login_provider",
+      "upstream_status": 200,
+      "upstream_final_url": "https://usebazaar.org/",
+      "appstream_status": 200,
+      "flatpakref_status": 200,
+      "flatpakref_final_url": "https://dl.flathub.org/repo/appstream/io.github.kolunmi.Bazaar.flatpakref",
+      "checks": {
+        "registry_digest_matches_report": true,
+        "license_present": true,
+        "flathub_verified": true,
+        "upstream_https": true
+      }
+    },
+    {
+      "id": "org.telegram.desktop",
+      "license": "GPL-3.0",
+      "verification_method": "website",
+      "upstream_status": 200,
+      "upstream_final_url": "https://desktop.telegram.org/",
+      "appstream_status": 200,
+      "flatpakref_status": 200,
+      "flatpakref_final_url": "https://dl.flathub.org/repo/appstream/org.telegram.desktop.flatpakref",
+      "checks": {
+        "registry_digest_matches_report": true,
+        "license_present": true,
+        "flathub_verified": true,
+        "upstream_https": true
+      }
+    },
+    {
+      "id": "com.obsproject.Studio",
+      "license": "GPL-2.0-or-later",
+      "verification_method": "website",
+      "upstream_status": 200,
+      "upstream_final_url": "https://obsproject.com",
+      "appstream_status": 200,
+      "flatpakref_status": 200,
+      "flatpakref_final_url": "https://dl.flathub.org/repo/appstream/com.obsproject.Studio.flatpakref",
+      "checks": {
+        "registry_digest_matches_report": true,
+        "license_present": true,
+        "flathub_verified": true,
+        "upstream_https": true
+      }
+    },
+    {
+      "id": "org.gimp.GIMP",
+      "license": "GPL-3.0+ AND LGPL-3.0+",
+      "verification_method": "website",
+      "upstream_status": 200,
+      "upstream_final_url": "https://www.gimp.org/",
+      "appstream_status": 200,
+      "flatpakref_status": 200,
+      "flatpakref_final_url": "https://dl.flathub.org/repo/appstream/org.gimp.GIMP.flatpakref",
+      "checks": {
+        "registry_digest_matches_report": true,
+        "license_present": true,
+        "flathub_verified": true,
+        "upstream_https": true
+      }
+    },
+    {
+      "id": "org.mozilla.thunderbird",
+      "license": "MPL-2.0",
+      "verification_method": "manual",
+      "upstream_status": 200,
+      "upstream_final_url": "https://www.thunderbird.net/en-US/",
+      "appstream_status": 200,
+      "flatpakref_status": 200,
+      "flatpakref_final_url": "https://dl.flathub.org/repo/appstream/org.mozilla.thunderbird.flatpakref",
+      "checks": {
+        "registry_digest_matches_report": true,
+        "license_present": true,
+        "flathub_verified": true,
+        "upstream_https": true
+      }
+    },
+    {
+      "id": "org.freecad.FreeCAD",
+      "license": "LGPL-2.1",
+      "verification_method": "website",
+      "upstream_status": 200,
+      "upstream_final_url": "https://www.freecad.org/",
+      "appstream_status": 200,
+      "flatpakref_status": 200,
+      "flatpakref_final_url": "https://dl.flathub.org/repo/appstream/org.freecad.FreeCAD.flatpakref",
+      "checks": {
+        "registry_digest_matches_report": true,
+        "license_present": true,
+        "flathub_verified": true,
+        "upstream_https": true
+      }
+    }
+  ]
+}
