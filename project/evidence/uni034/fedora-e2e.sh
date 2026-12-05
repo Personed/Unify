@@ -47,13 +47,16 @@ fixture
 %install
 mkdir -p %{buildroot}/usr/share/$n
 echo '$n-$v' > %{buildroot}/usr/share/$n/data
+EOF
+[ -z "$post" ] || printf '%%post\n%s\n' "$post"
+cat <<EOF
 %files
 /usr/share/$n/data
 EOF
-} >"$RB/SPECS/$n.spec"; 
+} >"$RB/SPECS/$n.spec";
 rpmbuild --define "_topdir $RB" -bb "$RB/SPECS/$n.spec" >/dev/null; }
 buildrpm unify-dnfdep 1.0 '' ''
-buildrpm unify-dnftest 1.0 'unify-dnfdep' ''
+buildrpm unify-dnftest 1.0 'unify-dnfdep >= 1.0' ''
 buildrpm unify-dnfconflict-a 1.0 '' 'unify-dnfconflict-b'
 buildrpm unify-dnfconflict-b 1.0 '' 'unify-dnfconflict-a'
 sudo rm -rf "$REPO"; sudo mkdir -p "$REPO"; sudo cp "$RB"/RPMS/*/*.rpm "$REPO"/; sudo createrepo_c "$REPO" >/dev/null
@@ -82,7 +85,7 @@ PY
 
 echo '== atualização real com dependência =='
 buildrpm unify-dnfdep 2.0 '' ''
-buildrpm unify-dnftest 2.0 'unify-dnfdep' ''
+buildrpm unify-dnftest 2.0 'unify-dnfdep >= 2.0' ''
 sudo cp "$RB"/RPMS/*/unify-dnf*2.0-1*.rpm "$REPO"/; sudo createrepo_c --update "$REPO" >/dev/null; sudo dnf clean metadata >/dev/null; dnf clean metadata >/dev/null
 plan_submit update unify-dnftest update
 rpm -q unify-dnftest unify-dnfdep | tee "$EV/native-after-update.txt"
@@ -93,7 +96,12 @@ echo '== conflito explícito =='
 plan_submit install unify-dnfconflict-a conflict-a
 /usr/bin/unify --json plan dnf install unify-dnfconflict-b >"$EV/conflict-b-plan.json" 2>"$EV/conflict-b-plan.err" || true
 cat "$EV/conflict-b-plan.err" | tee "$EV/conflict-planner.txt"
-grep -Eiq 'conflict|conflit|erro|failed' "$EV/conflict-planner.txt" || true
+python3 - <<'PY'
+import json
+p=json.load(open('/tmp/unify-dnf-e2e-evidence/conflict-b-plan.json'))['data']['plan']
+assert any(e['kind']=='dnf_conflict_or_dependency_remove' for e in p['effects']),p['effects']
+print('conflito explícito registrado no plano')
+PY
 plan_submit remove unify-dnfconflict-a conflict-a-remove
 
 echo '== lock nativo coordenado sem remoção =='
@@ -107,7 +115,7 @@ PY
 sleep 1
 /usr/bin/unify --json plan dnf remove unify-dnftest >"$EV/lock-plan.json"
 /usr/bin/unify --json submit "$EV/lock-plan.json" --yes --wait --timeout-secs 3 >"$EV/lock-submit-timeout.json" 2>/dev/null || true
-python3 - <<'PY'
+sudo python3 - <<'PY'
 import sqlite3
 c=sqlite3.connect('/var/lib/unify/operations.sqlite3')
 rows=c.execute("select status,phase from operation_journal order by created_at desc limit 1").fetchall()
@@ -138,30 +146,32 @@ echo '== autorização negada antes do provider =='
 policy remove no
 /usr/bin/unify --json plan dnf remove unify-dnftest >"$EV/denied-plan.json"
 /usr/bin/unify --json submit "$EV/denied-plan.json" --yes --wait --timeout-secs 30 >"$EV/denied-submit.json" 2>"$EV/denied-stderr" || true
-cat "$EV/denied-stderr" | tee "$EV/denied-output.txt"
+cat "$EV/denied-stderr" "$EV/denied-submit.json" 2>/dev/null | tee "$EV/denied-output.txt"
 grep -Eiq 'authorization|autoriza|denied|negad' "$EV/denied-output.txt" || fail 'negação de autorização não evidenciada'
 rpm -q unify-dnftest >/dev/null || fail 'remoção ocorreu apesar de autorização negada'
 policy remove yes
 
 echo '== restart do serviço durante transação RPM =='
-buildrpm unify-dnfrestart 1.0 '' ''
-sed -i '/^%files$/i %post\nsleep 12\n' "$RB/SPECS/unify-dnfrestart.spec"
+buildrpm unify-dnfrestart 1.0 '' '' 'sleep 12'
 sudo cp "$RB"/RPMS/*/unify-dnfrestart*.rpm "$REPO"/; sudo createrepo_c --update "$REPO" >/dev/null; sudo dnf clean metadata >/dev/null; dnf clean metadata >/dev/null
 /usr/bin/unify --json plan dnf install unify-dnfrestart >"$EV/restart-plan.json"
 /usr/bin/unify --json submit "$EV/restart-plan.json" --yes --wait --timeout-secs 60 >"$EV/restart-submit.json" 2>/dev/null & spid=$!
-sleep 5
+for i in $(seq 1 20); do
+  if sudo sh -c 'grep -q "Running transaction" /var/lib/unify/transactions/*.dnf.log 2>/dev/null'; then break; fi
+  sleep 1
+done
 sudo systemctl kill --kill-whom=main -s KILL unifyd
 sleep 2
 systemctl is-active unifyd | tee "$EV/service-after-restart.txt"
 wait $spid || true
 sleep 12
-op=$(python3 - <<'PY'
+op=$(sudo python3 - <<'PY'
 import sqlite3
 c=sqlite3.connect('/var/lib/unify/operations.sqlite3')
 print(c.execute("select operation_id from operation_journal order by created_at desc limit 1").fetchone()[0])
 PY
 )
-/usr/bin/unify --json operation "$op" --wait --timeout-secs 30 >"$EV/restart-operation.json" 2>/dev/null || true
+/usr/bin/unify --json operation wait "$op" --timeout-secs 30 >"$EV/restart-operation.json" 2>/dev/null || true
 assert_success "$EV/restart-operation.json"
 rpm -q unify-dnfrestart | tee "$EV/native-after-restart.txt"
 
