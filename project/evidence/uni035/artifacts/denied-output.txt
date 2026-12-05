@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "provider_authorization_denied",
+      "message": "autorizacao_negada: o usuário/chamador não tem permissão Polkit para esta ação",
+      "retryable": false
+    }
+  ]
+}

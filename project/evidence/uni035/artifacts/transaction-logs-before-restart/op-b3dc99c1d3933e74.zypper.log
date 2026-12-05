@@ -1,0 +1,31 @@
+<?xml version='1.0'?>
+<stream>
+<message type="info">Reading installed packages...</message>
+<message type="info">Resolving package dependencies...</message>
+<install-summary download-size="0" space-usage-diff="-27" space-usage-installed="0" space-usage-removed="27" packages-to-change="1" need-restart="0" need-reboot="0">
+<to-remove>
+<solvable type="package" name="unify-zypperconflict-a" edition="1.0-1" arch="x86_64" repository="@System" summary="fixture UNI-035">
+<description>fixture</description></solvable>
+</to-remove>
+</install-summary>
+<prompt id="0">
+<text>Backend:  classic_rpmtrans
+Continue?</text>
+<option default="1" value="y" desc="Yes, accept the summary and proceed with installation/removal of packages."/>
+<option value="n" desc="No, cancel the operation."/>
+<option value="v" desc="Toggle display of package versions."/>
+<option value="a" desc="Toggle display of package architectures."/>
+<option value="r" desc="Toggle display of repositories from which the packages will be installed."/>
+<option value="m" desc="Toggle display of package vendor names."/>
+<option value="d" desc="Toggle between showing all details and as few details as possible."/>
+<option value="g" desc="View the summary in pager."/>
+</prompt>
+<progress id="remove-resolvable" name="(1/1) Removing: unify-zypperconflict-a-1.0-1.x86_64"/>
+<progress id="remove-resolvable" name="(1/1) Removing: unify-zypperconflict-a-1.0-1.x86_64" value="100"/>
+<progress id="remove-resolvable" name="(1/1) Removing: unify-zypperconflict-a-1.0-1.x86_64" done="1"/>
+<progress id="11" name="Running post-transaction scripts"/>
+<progress id="11" name="Running post-transaction scripts" value="0"/>
+<progress id="11" name="Running post-transaction scripts" value="100"/>
+<progress id="11" name="Running post-transaction scripts" done="1"/>
+<message type="info"> </message>
+</stream>

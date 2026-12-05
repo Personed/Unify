@@ -1,0 +1,2 @@
+unify-zyppertest-1.0-1.x86_64
+unify-zypperdep-1.0-1.x86_64

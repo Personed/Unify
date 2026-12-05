@@ -10,6 +10,7 @@ pub mod pacman;
 mod process;
 mod snap;
 mod zypper;
+pub mod zypper_lifecycle;
 
 pub use appimage::{AppImageDiscoveryLimits, AppImages};
 pub use desktop_entries::{DesktopDiscoveryLimits, DesktopEntries};

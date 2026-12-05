@@ -10,7 +10,7 @@ Esta matriz é deliberadamente limitada. Um diagnóstico read-only não implica 
 | AppImage user gerenciada | Ownership, artefato e launcher gerenciados; origem é arquivo/URL byte-exato por instalação | Indisponível | Backup interno da atualização existe, mas não há rollback público nem automático | Somente diagnóstico |
 | APT system | Executáveis APT/dpkg, presença de índices e locks fcntl nativos em leitura | Indisponível | Sem rollback anunciado | Lifecycle validado em plataformas UNI-033; sem reparo validado |
 | DNF system | Executáveis dnf/rpm, presença de repositórios e lock fcntl `/var/lib/dnf/system-repo.lock` em leitura | Indisponível | Sem rollback anunciado | Lifecycle validado na plataforma UNI-034; sem reparo validado |
-| Zypper system | Não inspecionado além da disponibilidade de inventário nesta revisão | Indisponível | Sem rollback anunciado | Sem reparo validado |
+| Zypper system | Executáveis zypper/rpm, presença de repositórios e lock nativo `/run/zypp.pid` em leitura | Indisponível | Sem rollback anunciado | Lifecycle validado na plataforma UNI-035; sem reparo validado |
 | Snap system | Não inspecionado além da disponibilidade de inventário nesta revisão | Indisponível | Sem rollback anunciado | Sem reparo validado |
 | DesktopEntry user/system | Metadados passivos de inventário | Indisponível | Não aplicável | Não é mecanismo de reparo |
 

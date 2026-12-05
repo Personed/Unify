@@ -37,6 +37,10 @@ use unify_providers::{
         query_local_package_with_executable, query_package_info, query_sync_search,
         sync_database_state, PacmanSearchResult, PACMAN_SYSTEM_RESOURCE_KEY,
     },
+    zypper_lifecycle::{
+        build_zypper_plan, query_zypper_search, zypper_locks_busy, ZypperSearchResult,
+        ZYPPER as ZYPPER_BIN, ZYPPER_SYSTEM_LOCKS, ZYPPER_SYSTEM_RESOURCE_KEY,
+    },
 };
 
 use crate::{cli_error, fatal_error, printable, usage_error};
@@ -72,6 +76,11 @@ pub(crate) enum CatalogCommand {
     /// Pesquisa pacotes no catálogo DNF/RPM nativo.
     Dnf {
         /// Termo de busca repassado ao dnf.
+        term: String,
+    },
+    /// Pesquisa pacotes no catálogo Zypper/RPM nativo.
+    Zypper {
+        /// Termo de busca repassado ao zypper.
         term: String,
     },
     /// Pesquisa pacotes no catálogo sync do Pacman.
@@ -126,6 +135,16 @@ pub(crate) enum DnfPlanCommand {
 }
 
 #[derive(Subcommand)]
+pub(crate) enum ZypperPlanCommand {
+    /// Planeja instalação de pacote RPM exato, opcionalmente nome:arquitetura.
+    Install { package: String },
+    /// Planeja atualização de pacote RPM instalado exato.
+    Update { package: String },
+    /// Planeja remoção de pacote RPM instalado exato.
+    Remove { package: String },
+}
+
+#[derive(Subcommand)]
 pub(crate) enum FlatpakPlanAction {
     /// Planeja instalação de ref app completa.
     Install { remote: String, reference: String },
@@ -165,6 +184,11 @@ pub(crate) enum PlanCommand {
     Dnf {
         #[command(subcommand)]
         action: DnfPlanCommand,
+    },
+    /// Planeja operação Zypper/RPM system em openSUSE/SLES tradicional.
+    Zypper {
+        #[command(subcommand)]
+        action: ZypperPlanCommand,
     },
     /// Planeja operação Pacman system.
     Pacman {
@@ -362,6 +386,16 @@ fn dnf_plan(action: &DnfPlanCommand) -> Result<OperationPlan> {
         DnfPlanCommand::Remove { package } => (OperationAction::Remove, package),
     };
     build_dnf_plan(operation, package, now()).map_err(anyhow::Error::msg)
+}
+
+fn zypper_plan(action: &ZypperPlanCommand) -> Result<OperationPlan> {
+    require_executable(ZYPPER_BIN, "zypper")?;
+    let (operation, package) = match action {
+        ZypperPlanCommand::Install { package } => (OperationAction::Install, package),
+        ZypperPlanCommand::Update { package } => (OperationAction::Update, package),
+        ZypperPlanCommand::Remove { package } => (OperationAction::Remove, package),
+    };
+    build_zypper_plan(operation, package, now()).map_err(anyhow::Error::msg)
 }
 
 fn flatpak_target(scope: Scope, reference: &str, remote: &str) -> Result<Installation> {
@@ -755,6 +789,61 @@ fn dnf_diagnosis() -> ProviderDiagnosis {
     }
 }
 
+fn zypper_diagnosis() -> ProviderDiagnosis {
+    let installation = if !Path::new(ZYPPER_BIN).is_file() || !Path::new("/usr/bin/rpm").is_file() {
+        DiagnosticCheck::new(
+            "unavailable",
+            format!("zypper/rpm ausente em {ZYPPER_BIN} ou /usr/bin/rpm"),
+        )
+    } else if let Some(lock) = zypper_locks_busy(&ZYPPER_SYSTEM_LOCKS.map(Path::new)) {
+        DiagnosticCheck::new(
+            "degraded",
+            format!(
+                "lock nativo libzypp retido em {}; Unify não remove esse lock",
+                lock.display()
+            ),
+        )
+    } else {
+        DiagnosticCheck::new(
+            "ok",
+            "zypper/rpm disponíveis e lock nativo livre no momento da leitura",
+        )
+    };
+    let source_health = match std::fs::read_dir("/etc/zypp/repos.d") {
+        Ok(mut entries) => {
+            if entries.any(|entry| {
+                entry
+                    .map(|entry| entry.path().extension().is_some_and(|ext| ext == "repo"))
+                    .unwrap_or(false)
+            }) {
+                DiagnosticCheck::new("ok", "repositórios Zypper declarados; planejamento revalida resolução nativa antes da transação")
+            } else {
+                DiagnosticCheck::new(
+                    "degraded",
+                    "nenhum arquivo .repo encontrado em /etc/zypp/repos.d",
+                )
+            }
+        }
+        Err(error) => DiagnosticCheck::new(
+            "unknown",
+            format!("repositórios Zypper não verificados: {error}"),
+        ),
+    };
+    ProviderDiagnosis {
+        source: unify_core::Source::new(ProviderId::Zypper, Scope::System),
+        installation,
+        source_health,
+        repair: DiagnosticCheck::new(
+            "unsupported",
+            "nenhum reparo Zypper mutável é oferecido nesta revisão",
+        ),
+        rollback: DiagnosticCheck::new(
+            "not_guaranteed",
+            "transações Zypper/RPM não têm rollback automático anunciado pelo Unify",
+        ),
+    }
+}
+
 fn appimage_diagnosis() -> ProviderDiagnosis {
     let uid = caller_uid().unwrap_or(0);
     let installation = match lookup_host_user_account(uid) {
@@ -803,11 +892,7 @@ pub(crate) fn run_diagnose(inventory: InventoryDiagnostics) -> Result<CommandOut
         appimage_diagnosis(),
         apt_diagnosis(),
         dnf_diagnosis(),
-        unsupported_row(
-            ProviderId::Zypper,
-            Scope::System,
-            "provider de inventário; lifecycle/reparo não validado",
-        ),
+        zypper_diagnosis(),
         unsupported_row(
             ProviderId::Snap,
             Scope::System,
@@ -868,6 +953,7 @@ struct CatalogData {
 enum CatalogEntry {
     Apt(AptSearchResult),
     Dnf(DnfSearchResult),
+    Zypper(ZypperSearchResult),
     Pacman(PacmanSearchResult),
     Flatpak { reference: String },
 }
@@ -923,6 +1009,33 @@ pub(crate) fn run_catalog(command: &CatalogCommand) -> Result<CommandOutput> {
             let mut human = String::new();
             for row in &data.results {
                 let CatalogEntry::Dnf(row) = row else {
+                    continue;
+                };
+                human.push_str(&format!("{}\t{}\n", row.name, printable(&row.summary)));
+            }
+            Ok(CommandOutput {
+                data: serde_json::to_value(data)?,
+                human,
+                failed: false,
+            })
+        }
+        CatalogCommand::Zypper { term } => {
+            require_executable(ZYPPER_BIN, "zypper")?;
+            let results = query_zypper_search(term)
+                .map_err(anyhow::Error::msg)?
+                .into_iter()
+                .map(CatalogEntry::Zypper)
+                .collect();
+            let data = CatalogData {
+                provider: ProviderId::Zypper,
+                scope: Scope::System,
+                term: term.clone(),
+                remote: None,
+                results,
+            };
+            let mut human = String::new();
+            for row in &data.results {
+                let CatalogEntry::Zypper(row) = row else {
                     continue;
                 };
                 human.push_str(&format!("{}\t{}\n", row.name, printable(&row.summary)));
@@ -1048,6 +1161,7 @@ pub(crate) fn run_plan(command: &PlanCommand) -> Result<CommandOutput> {
     let plan = match command {
         PlanCommand::Apt { action } => apt_plan(action)?,
         PlanCommand::Dnf { action } => dnf_plan(action)?,
+        PlanCommand::Zypper { action } => zypper_plan(action)?,
         PlanCommand::Pacman { action } => pacman_plan(action)?,
         PlanCommand::Flatpak { scope, action } => flatpak_plan(action, scope.scope())?,
         PlanCommand::Appimage { action } => appimage_plan(action)?,
@@ -1081,6 +1195,9 @@ fn resource_key_for_plan(plan: &OperationPlan) -> Result<String> {
         }
         ProviderId::Dnf if plan.target.source.scope == Scope::System => {
             Ok(DNF_SYSTEM_RESOURCE_KEY.into())
+        }
+        ProviderId::Zypper if plan.target.source.scope == Scope::System => {
+            Ok(ZYPPER_SYSTEM_RESOURCE_KEY.into())
         }
         ProviderId::Pacman if plan.target.source.scope == Scope::System => {
             Ok(PACMAN_SYSTEM_RESOURCE_KEY.into())
@@ -1466,8 +1583,14 @@ mod tests {
             resource_key_for_plan(&dnf).unwrap(),
             DNF_SYSTEM_RESOURCE_KEY
         );
+        let mut zypper = plan.clone();
+        zypper.target.source.provider = ProviderId::Zypper;
+        assert_eq!(
+            resource_key_for_plan(&zypper).unwrap(),
+            ZYPPER_SYSTEM_RESOURCE_KEY
+        );
         let mut unsupported = plan;
-        unsupported.target.source.provider = ProviderId::Zypper;
+        unsupported.target.source.provider = ProviderId::Snap;
         assert!(resource_key_for_plan(&unsupported).is_err());
     }
 }

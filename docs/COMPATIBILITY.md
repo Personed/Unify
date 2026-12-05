@@ -14,7 +14,7 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 | Debian 13 | APT/dpkg | Contêiner CI; registro local anterior de 169 pacotes em `debian:13-slim` e 1.441 entradas APT no host Debian. | `install`/`update`/`remove` validados na seção APT/UNI-033; rollback/reparo permanecem indisponíveis. | Operações não verificadas. |
 | Fedora 44 | DNF/RPM | Contêiner CI: consulta RPM nativa, versão de Bash e vínculo AppStream. | `install`/`update`/`remove` validados na seção DNF/UNI-034 somente para Fedora tradicional x86_64; rollback/reparo permanecem indisponíveis. | Fedora Atomic/bootc/rpm-ostree e outras arquiteturas não verificados. |
 | Arch Linux base | Pacman | Contêiner CI: consulta Pacman nativa; VM Arch descartável UNI-020: instalação, atualização completa, remoção, lock, falhas e restart. | `install`/`update`/`remove` exigem autorização no host tradicional; atualização usa alcance completo `pacman -Syu`; rollback permanece indisponível. | Somente Arch x86_64 tradicional validado; derivados e Link-OS ainda não qualificados. |
-| openSUSE Leap 16.0 | Zypper | Contêiner CI; registro local anterior de 115 pacotes, consulta Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
+| openSUSE Leap 16.0 | Zypper | Contêiner CI; registro local anterior de 115 pacotes, consulta Bash e vínculo AppStream. | VM QEMU openSUSE Leap 16.0 em UNI-035. | Install/update/remove validados somente nessa célula. |
 | Linux Mint, Zorin OS | APT selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |
 | CachyOS, Manjaro | Pacman selecionado por `os-release` | Fixtures de detecção de distribuição. | Não implementadas. | Não verificado. |
 | Fedora Atomic, rpm-ostree, bootc | Modelo ainda não qualificado | Variantes declaradas e `/run/ostree-booted` são bloqueadas como imagem/imutável; imagem bootc em contêiner sem marcador é tratada como desconhecida. | Indisponíveis com `write_operations_note`; não presumir transação mutável compatível. | Prova de recusa conservadora em imagem real bootc; execução em sistema bootado continua não verificada. |
@@ -90,6 +90,25 @@ Atualização validada em UNI-027 na mesma classe de VM Ubuntu 24.04 x86_64, usa
 
 Os artefatos e o limite de recuperação manual em hard crash ficam em `project/evidence/uni027/`.
 
+
+## Lifecycle Zypper/RPM validado em UNI-035
+
+A referência operacional desta atualização está em `project/evidence/uni035/` e será vinculada ao commit da candidata no PR. A validação usa uma VM QEMU/KVM descartável openSUSE Leap 16.0 Minimal x86_64 com systemd, D-Bus, Polkit, Zypper 1.14.101, libzypp 17.38.16 e RPM 4.20.1 reais.
+
+| Fluxo | Resultado observado |
+| --- | --- |
+| Catálogo/plano read-only | Catálogo nativo consultado; plano preservou edição, arquitetura, repositório, dependência e fingerprint da resolução. |
+| Instalação | `success_confirmed`; fixture 1.0 e dependência instalados por transação Zypper/RPM. |
+| Atualização | `success_confirmed`; fixture e dependência atualizados 1.0→2.0. |
+| Conflito | Resolver Zypper recusou instalação conflitante no planejamento, sem escolher solução interativa. |
+| Lock `/run/zypp.pid` | Operação permaneceu `queued` com PID vivo no lock e removeu o pacote somente depois da liberação; o lock não foi removido pelo Unify. |
+| Remoção | `success_confirmed`; pacote alvo removido e dados fora da posse preservados byte a byte. |
+| Plano obsoleto | Rejeitado antes da transação quando o pacote foi instalado nativamente depois do planejamento. |
+| Autorização negada | Submissão remove foi negada pelo Polkit antes do provider e sem mutação. |
+| Restart do serviço | `unifyd` morto durante script RPM lento; processo nativo concluiu e reconciliação confirmou instalação. |
+
+Limites: somente essa VM openSUSE Leap 16.0 x86_64. Não qualifica Tumbleweed, SLES, outras arquiteturas, derivados, MicroOS/transactional-update, reparo, rollback, `.rpm` solto ou agente gráfico interativo.
+
 ## Evidências por capacidade
 
 | Capacidade | Evidência existente | Limite |
@@ -99,7 +118,7 @@ Os artefatos e o limite de recuperação manual em hard crash ficam em `project/
 | Snap | API snapd `/v2/snaps` no socket do sistema; em Ubuntu 22.04.5/snapd 2.76 o scan do Unify publicou 4 instalações, mesmo total da resposta real da API; fixtures preservam revisão/canal. | Inventário somente leitura; identidade não prova posse nem autoriza escrita. |
 | AppImage | Leitura passiva de cabeçalhos, fixtures, descoberta sem execução e lifecycle user de importação/atualização/remoção validado na VM Ubuntu descrita nas seções UNI-026/027. | Não monta nem executa arquivos; somente escopo user; atualização exige digest completo fixo e URL HTTPS/arquivo local; rollback, autenticação de procedência e outras distribuições não qualificadas. |
 | Lançadores XDG | Fixtures de parser e vínculos exatos; registro histórico de 53 lançadores de sistema no host Debian, 11 vínculos AppStream e nenhum lançador de usuário. | `Exec` não é executado; descoberta e identidade não estabelecem posse de pacote ou capacidade de remoção. |
-| Zypper | Em `opensuse/leap:16.0` sem rede, `/usr/bin/zypper ... --installed-only` saiu 106 por repositório não renovado, mas emitiu 115 solvables instalados; o scan do Unify publicou 115. Comparação com RPM: 121 linhas menos 6 pseudopacotes `gpg-pubkey` = 115. | O resultado aceito com status 106 precisa ser completo antes de substituir o snapshot; falhas de parse continuam preservando o snapshot anterior. |
+| Zypper | Lifecycle system validado na VM openSUSE Leap 16.0 da seção UNI-035; inventário também validado em contêiner. Registro anterior: em `opensuse/leap:16.0` sem rede, `/usr/bin/zypper ... --installed-only` saiu 106 por repositório não renovado, mas emitiu 115 solvables instalados; o scan do Unify publicou 115. Comparação com RPM: 121 linhas menos 6 pseudopacotes `gpg-pubkey` = 115. | O resultado aceito com status 106 precisa ser completo antes de substituir o snapshot; falhas de parse continuam preservando o snapshot anterior. |
 | SQLite | Testes de snapshots, concorrência, interrupção e migração de identidade descritos em `VALIDATION.md`. | Integridade do inventário não comprova recuperação das transações dos gerenciadores. |
 | Pacote Unify no Link-OS | [Receita e relatório experimentais](https://github.com/Personed/Link-OS/blob/700c2130cb50c2fd8272983a82903339642649be/docs/UNIFY.md): pacote anterior e atual instalados/atualizados/removidos pelo pacman com preservação do banco. | Não são operações de aplicativos pelo Unify; não substituem build normal limpo, licença decidida ou validação na ISO. |
 

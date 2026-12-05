@@ -23,6 +23,9 @@ unify --json catalog apt TERMO
 # DNF/RPM system: consulta dnf nativa, sem mutação
 unify --json catalog dnf TERMO
 
+# Zypper/RPM system: consulta zypper nativa, sem mutação
+unify --json catalog zypper TERMO
+
 # Pacman system: consulta sync nativa, sem mutação
 unify --json catalog pacman TERM
 
@@ -39,6 +42,11 @@ A busca Flatpak filtra refs completas presentes no remote. Ela não é um índic
 # DNF/RPM system em Fedora tradicional validado; pacote pode ser nome ou nome:arquitetura
 unify --json plan dnf install PACOTE[:ARQUITETURA] > plano.json
 unify submit plano.json --yes --wait
+
+# Zypper/RPM system em openSUSE Leap 16.0 tradicional validado; pacote pode ser nome ou nome:arquitetura
+unify --json plan zypper install PACOTE[:ARQUITETURA] > zypper-install.json
+unify --json plan zypper update PACOTE[:ARQUITETURA] > zypper-update.json
+unify --json plan zypper remove PACOTE[:ARQUITETURA] > zypper-remove.json
 
 # APT system em Ubuntu/Debian tradicionais validados; pacote pode ser nome ou nome:arquitetura
 unify --json plan apt install PACOTE[:ARQUITETURA] > apt-install.json
@@ -65,7 +73,7 @@ unify --json plan appimage update DIGEST_ATUAL DIGEST_NOVO --url https://HOST/NO
 unify --json plan appimage remove DIGEST > appimage-remove.json
 ```
 
-A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: DNF usa pacote/arquitetura exatos, NEVRA canônico e fingerprint da solução `dnf --assumeno`; APT usa pacote/arquitetura exatos e fingerprint da solução `apt-get --simulate`; Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
+A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: Zypper usa pacote/arquitetura exatos, edição/repositório nativos e fingerprint da solução `zypper --dry-run`; DNF usa pacote/arquitetura exatos, NEVRA canônico e fingerprint da solução `dnf --assumeno`; APT usa pacote/arquitetura exatos e fingerprint da solução `apt-get --simulate`; Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
 
 ## Diagnóstico e reparo limitado
 
