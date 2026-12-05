@@ -41,9 +41,13 @@ class PreflightDefinitionTests(unittest.TestCase):
                 self.assertEqual(cell["operation"], "inventory_scan")
                 self.assertRegex(cell["evidenceCommit"], r"^[0-9a-f]{40}$")
         snap_rows = [cell for cell in data["cells"] if cell["provider"] == "snap"]
-        self.assertEqual(len(snap_rows), 1)
-        self.assertEqual(snap_rows[0]["system"], "ubuntu")
-        self.assertEqual(snap_rows[0]["version"], "22.04.5")
+        self.assertEqual(len(snap_rows), 2)
+        self.assertEqual({cell["system"] for cell in snap_rows}, {"ubuntu"})
+        self.assertEqual({cell["version"] for cell in snap_rows}, {"22.04.5", "24.04"})
+        lifecycle = [cell for cell in snap_rows if cell["lifecycle"] == "lifecycle_validated"]
+        self.assertEqual(len(lifecycle), 1)
+        self.assertEqual(lifecycle[0]["operation"], "snap_system_install_update_remove")
+        self.assertRegex(lifecycle[0]["evidenceCommit"], r"^[0-9a-f]{40}$")
         for name in ["linux-mint", "zorin-os", "cachyos", "manjaro"]:
             self.assertEqual(systems[name]["inventory"], "fixture_only")
         link = data["requirementTaskGateLinks"][0]
