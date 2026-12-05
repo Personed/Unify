@@ -14,7 +14,7 @@ UNI-016 introduz a fronteira de autorização do serviço de sistema. Scanner, C
 
 Polkit rejeita chamadores não confiáveis que passam detalhes em `CheckAuthorization`; por isso o serviço autorizador precisa ser uid 0 ou dono declarado da ação. A configuração D-Bus candidata `dbus/dev.unify.Manager1.conf` permite que somente root possua `dev.unify.Manager1` e que usuários enviem chamadas ao serviço. O serviço não executa shell, flags livres, caminhos arbitrários nem comandos descobertos em metadados.
 
-A verificação ocorre antes do enqueue e o executor Pacman revalida estado/capacidade no momento do despacho. Autorização não substitui replanejamento: alteração de estado ou efeitos invalida o plano. Esta entrega habilita os lifecycles Pacman e Flatpak validados; demais providers e a GUI/CLI pública continuam fora do escopo.
+A verificação ocorre antes do enqueue e os executores de provider revalidam estado/capacidade no momento do despacho. Autorização não substitui replanejamento: alteração de estado ou efeitos invalida o plano. Esta entrega habilita os lifecycles APT, Pacman e Flatpak validados; demais providers e a GUI pública continuam fora do escopo.
 
 ## Reprodução descartável
 

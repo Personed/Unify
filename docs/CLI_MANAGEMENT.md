@@ -17,6 +17,9 @@ A CLI pública continua sem elevação. Planejamento e buscas usam somente consu
 ## Catálogo
 
 ```sh
+# APT system: consulta apt-cache nativa, sem mutação
+unify --json catalog apt TERM
+
 # Pacman system: consulta sync nativa, sem mutação
 unify --json catalog pacman TERM
 
@@ -30,6 +33,11 @@ A busca Flatpak filtra refs completas presentes no remote. Ela não é um índic
 ## Planos implementados
 
 ```sh
+# APT system em Ubuntu/Debian tradicionais validados; pacote pode ser nome ou nome:arquitetura
+unify --json plan apt install PACOTE[:ARQUITETURA] > apt-install.json
+unify --json plan apt update PACOTE[:ARQUITETURA] > apt-update.json
+unify --json plan apt remove PACOTE[:ARQUITETURA] > apt-remove.json
+
 # Pacman, sempre escopo system porque o backend é o sistema nativo
 unify --json plan pacman install PACOTE > pacman-install.json
 unify --json plan pacman update PACOTE > pacman-update.json
@@ -50,7 +58,7 @@ unify --json plan appimage update DIGEST_ATUAL DIGEST_NOVO --url https://HOST/NO
 unify --json plan appimage remove DIGEST > appimage-remove.json
 ```
 
-A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
+A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: APT usa pacote/arquitetura exatos e fingerprint da solução `apt-get --simulate`; Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
 
 ## Diagnóstico e reparo limitado
 
@@ -81,7 +89,7 @@ Com `--json`, todas as respostas usam o envelope `unify.cli` v1. Falhas antes da
 
 ## Limites
 
-- Providers implementados nesta CLI: Pacman system, Flatpak user/system e AppImage gerenciada user. APT, DNF, Zypper, Snap e demais escopos permanecem sem execução CLI validada nesta revisão.
+- Providers implementados nesta CLI: APT system nas plataformas validadas de UNI-033, Pacman system, Flatpak user/system e AppImage gerenciada user. DNF, Zypper, Snap e demais escopos permanecem sem execução CLI validada nesta revisão.
 - A CLI não executa AppImages nem comandos `Exec` descobertos.
-- A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-026 e UNI-027.
+- A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-026, UNI-027 e UNI-033. As garantias APT específicas estão em `docs/APT_LIFECYCLE.md`.
 - Rollback público, operações compostas entre providers e atomicidade global continuam indisponíveis. O reparo Pacman é limitado à base sync e não é rollback de aplicações.

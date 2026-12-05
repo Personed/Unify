@@ -18,6 +18,11 @@ use unify_providers::{
         appimage_user_resource_key, build_import_plan, build_remove_plan, build_update_plan,
         diagnose_managed_installation, AppImageUpdateSource,
     },
+    apt::{
+        apt_locks_busy, build_apt_plan, query_apt_search, AptSearchResult, APT_CACHE,
+        APT_LOCK_ARCHIVES, APT_LOCK_DPKG, APT_LOCK_FRONTEND, APT_LOCK_LISTS,
+        APT_SYSTEM_RESOURCE_KEY,
+    },
     flatpak::{
         build_flatpak_plan, flatpak_user_resource_key, lookup_host_user_account,
         query_installed_info_direct, query_remote_info_direct, query_remote_refs_direct,
@@ -35,6 +40,7 @@ use unify_core::ErrorCode;
 use unify_inventory::InventoryDiagnostics;
 
 const PACMAN: &str = "/usr/bin/pacman";
+const APT_GET: &str = "/usr/bin/apt-get";
 const FLATPAK: &str = "/usr/bin/flatpak";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
@@ -54,6 +60,11 @@ impl ScopeArg {
 
 #[derive(Subcommand)]
 pub(crate) enum CatalogCommand {
+    /// Pesquisa pacotes no catálogo APT nativo.
+    Apt {
+        /// Termo de busca repassado ao apt-cache.
+        term: String,
+    },
     /// Pesquisa pacotes no catálogo sync do Pacman.
     Pacman {
         /// Termo exato de busca repassado ao pacman.
@@ -83,6 +94,16 @@ pub(crate) enum PacmanPlanCommand {
     Remove { package: String },
     /// Planeja reparo limitado da base sync ausente/obsoleta; não altera pacotes instalados.
     RepairSyncDatabase,
+}
+
+#[derive(Subcommand)]
+pub(crate) enum AptPlanCommand {
+    /// Planeja instalação de pacote APT exato, opcionalmente nome:arquitetura.
+    Install { package: String },
+    /// Planeja atualização de pacote APT instalado exato.
+    Update { package: String },
+    /// Planeja remoção de pacote APT instalado exato sem purge.
+    Remove { package: String },
 }
 
 #[derive(Subcommand)]
@@ -116,6 +137,11 @@ pub(crate) enum AppImagePlanAction {
 
 #[derive(Subcommand)]
 pub(crate) enum PlanCommand {
+    /// Planeja operação APT system em Ubuntu/Debian tradicional.
+    Apt {
+        #[command(subcommand)]
+        action: AptPlanCommand,
+    },
     /// Planeja operação Pacman system.
     Pacman {
         #[command(subcommand)]
@@ -291,6 +317,17 @@ fn pacman_plan(action: &PacmanPlanCommand) -> Result<OperationPlan> {
             .map_err(|error| anyhow::anyhow!("plano remove Pacman inválido: {error:?}"))
         }
     }
+}
+
+fn apt_plan(action: &AptPlanCommand) -> Result<OperationPlan> {
+    require_executable(APT_GET, "apt")?;
+    require_executable(APT_CACHE, "apt")?;
+    let (operation, package) = match action {
+        AptPlanCommand::Install { package } => (OperationAction::Install, package),
+        AptPlanCommand::Update { package } => (OperationAction::Update, package),
+        AptPlanCommand::Remove { package } => (OperationAction::Remove, package),
+    };
+    build_apt_plan(operation, package, now()).map_err(anyhow::Error::msg)
 }
 
 fn flatpak_target(scope: Scope, reference: &str, remote: &str) -> Result<Installation> {
@@ -568,6 +605,67 @@ fn flatpak_diagnosis(scope: Scope) -> ProviderDiagnosis {
     }
 }
 
+fn apt_diagnosis() -> ProviderDiagnosis {
+    let installation = if !Path::new(APT_GET).is_file()
+        || !Path::new("/usr/bin/dpkg-query").is_file()
+    {
+        DiagnosticCheck::new(
+            "unavailable",
+            format!("apt-get/dpkg-query ausente em {APT_GET} ou /usr/bin/dpkg-query"),
+        )
+    } else if let Some(lock) = apt_locks_busy(&[
+        Path::new(APT_LOCK_FRONTEND),
+        Path::new(APT_LOCK_DPKG),
+        Path::new(APT_LOCK_LISTS),
+        Path::new(APT_LOCK_ARCHIVES),
+    ]) {
+        DiagnosticCheck::new(
+            "degraded",
+            format!(
+                "lock fcntl nativo atualmente retido em {}; Unify não remove esse lock",
+                lock.display()
+            ),
+        )
+    } else {
+        DiagnosticCheck::new(
+            "ok",
+            "apt-get/dpkg-query disponíveis e nenhum lock fcntl nativo retido no momento da leitura",
+        )
+    };
+    let source_health = match std::fs::read_dir("/var/lib/apt/lists") {
+        Ok(mut entries) => {
+            if entries.any(|entry| {
+                entry
+                    .map(|entry| entry.file_name().to_string_lossy() != "lock")
+                    .unwrap_or(false)
+            }) {
+                DiagnosticCheck::new("ok", "índices APT presentes; planejamento revalida simulação nativa antes da transação")
+            } else {
+                DiagnosticCheck::new(
+                    "degraded",
+                    "nenhum índice APT encontrado em /var/lib/apt/lists",
+                )
+            }
+        }
+        Err(error) => {
+            DiagnosticCheck::new("unknown", format!("índices APT não verificados: {error}"))
+        }
+    };
+    ProviderDiagnosis {
+        source: unify_core::Source::new(ProviderId::Apt, Scope::System),
+        installation,
+        source_health,
+        repair: DiagnosticCheck::new(
+            "unsupported",
+            "nenhum reparo APT mutável é oferecido nesta revisão",
+        ),
+        rollback: DiagnosticCheck::new(
+            "not_guaranteed",
+            "transações APT/dpkg não têm rollback automático anunciado pelo Unify",
+        ),
+    }
+}
+
 fn appimage_diagnosis() -> ProviderDiagnosis {
     let uid = caller_uid().unwrap_or(0);
     let installation = match lookup_host_user_account(uid) {
@@ -614,11 +712,7 @@ pub(crate) fn run_diagnose(inventory: InventoryDiagnostics) -> Result<CommandOut
         flatpak_diagnosis(Scope::User),
         flatpak_diagnosis(Scope::System),
         appimage_diagnosis(),
-        unsupported_row(
-            ProviderId::Apt,
-            Scope::System,
-            "provider de inventário; lifecycle/reparo não validado",
-        ),
+        apt_diagnosis(),
         unsupported_row(
             ProviderId::Dnf,
             Scope::System,
@@ -687,12 +781,45 @@ struct CatalogData {
 #[derive(Serialize)]
 #[serde(untagged)]
 enum CatalogEntry {
+    Apt(AptSearchResult),
     Pacman(PacmanSearchResult),
     Flatpak { reference: String },
 }
 
 pub(crate) fn run_catalog(command: &CatalogCommand) -> Result<CommandOutput> {
     match command {
+        CatalogCommand::Apt { term } => {
+            require_executable(APT_CACHE, "apt")?;
+            let results = query_apt_search(term)
+                .map_err(anyhow::Error::msg)?
+                .into_iter()
+                .map(CatalogEntry::Apt)
+                .collect();
+            let data = CatalogData {
+                provider: ProviderId::Apt,
+                scope: Scope::System,
+                term: term.clone(),
+                remote: None,
+                results,
+            };
+            let mut human = String::new();
+            for row in &data.results {
+                let CatalogEntry::Apt(row) = row else {
+                    continue;
+                };
+                human.push_str(&format!(
+                    "{}	{}
+",
+                    row.name,
+                    printable(&row.summary)
+                ));
+            }
+            Ok(CommandOutput {
+                data: serde_json::to_value(data)?,
+                human,
+                failed: false,
+            })
+        }
         CatalogCommand::Pacman { term } => {
             require_executable(PACMAN, "pacman")?;
             ensure!(
@@ -806,6 +933,7 @@ fn plan_summary(plan: &OperationPlan) -> String {
 
 pub(crate) fn run_plan(command: &PlanCommand) -> Result<CommandOutput> {
     let plan = match command {
+        PlanCommand::Apt { action } => apt_plan(action)?,
         PlanCommand::Pacman { action } => pacman_plan(action)?,
         PlanCommand::Flatpak { scope, action } => flatpak_plan(action, scope.scope())?,
         PlanCommand::Appimage { action } => appimage_plan(action)?,
@@ -834,6 +962,9 @@ fn extract_plan(text: &str) -> Result<OperationPlan> {
 
 fn resource_key_for_plan(plan: &OperationPlan) -> Result<String> {
     match plan.target.source.provider {
+        ProviderId::Apt if plan.target.source.scope == Scope::System => {
+            Ok(APT_SYSTEM_RESOURCE_KEY.into())
+        }
         ProviderId::Pacman if plan.target.source.scope == Scope::System => {
             Ok(PACMAN_SYSTEM_RESOURCE_KEY.into())
         }
@@ -1200,9 +1331,20 @@ mod tests {
     }
 
     #[test]
-    fn resource_key_rejects_provider_without_validated_cli() {
-        let mut plan = test_plan();
-        plan.target.source.provider = ProviderId::Apt;
-        assert!(resource_key_for_plan(&plan).is_err());
+    fn resource_keys_cover_validated_system_providers() {
+        let plan = test_plan();
+        assert_eq!(
+            resource_key_for_plan(&plan).unwrap(),
+            PACMAN_SYSTEM_RESOURCE_KEY
+        );
+        let mut apt = plan.clone();
+        apt.target.source.provider = ProviderId::Apt;
+        assert_eq!(
+            resource_key_for_plan(&apt).unwrap(),
+            APT_SYSTEM_RESOURCE_KEY
+        );
+        let mut unsupported = plan;
+        unsupported.target.source.provider = ProviderId::Dnf;
+        assert!(resource_key_for_plan(&unsupported).is_err());
     }
 }

@@ -1,6 +1,6 @@
 use unify_ipc::executor::{
-    spawn_appimage_lifecycle_executor, spawn_flatpak_lifecycle_executor,
-    spawn_pacman_lifecycle_executor,
+    spawn_appimage_lifecycle_executor, spawn_apt_lifecycle_executor,
+    spawn_flatpak_lifecycle_executor, spawn_pacman_lifecycle_executor,
 };
 use unify_ipc::{recover_interrupted_operations, serve_system, Manager};
 
@@ -13,6 +13,7 @@ async fn main() -> anyhow::Result<()> {
     println!("unifyd journal recuperado: operacoes_interrompidas={recovered}");
     let journal_path: std::path::PathBuf = journal_path.into();
     let _pacman_executor = spawn_pacman_lifecycle_executor(journal_path.clone());
+    let _apt_executor = spawn_apt_lifecycle_executor(journal_path.clone());
     let _flatpak_executor = spawn_flatpak_lifecycle_executor(journal_path.clone());
     let _appimage_executor = spawn_appimage_lifecycle_executor(journal_path.clone());
     let _connection = serve_system(Manager::new(journal_path).with_polkit_authorization()).await?;

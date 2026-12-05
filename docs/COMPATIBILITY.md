@@ -10,8 +10,8 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 
 | Sistema | Provider nativo | Evidência de inventário | Operações de escrita pelo Unify | Flatpak observado |
 | --- | --- | --- | --- | --- |
-| Ubuntu 24.04 | APT/dpkg | Contêiner CI: pacotes instalados, versão de Bash e vínculo AppStream exato. | Não implementadas na baseline. | Instalação de fixture pelo comando Flatpak, seguida de inventário Unify de usuário; leitura do escopo de sistema sem fixture instalada nesse escopo. |
-| Debian 13 | APT/dpkg | Contêiner CI; registro local anterior de 169 pacotes em `debian:13-slim` e 1.441 entradas APT no host Debian. | Não implementadas. | Operações não verificadas. |
+| Ubuntu 24.04 | APT/dpkg | Contêiner CI: pacotes instalados, versão de Bash e vínculo AppStream exato. | `install`/`update`/`remove` validados na seção APT/UNI-033; rollback/reparo permanecem indisponíveis. | Instalação de fixture pelo comando Flatpak, seguida de inventário Unify de usuário; leitura do escopo de sistema sem fixture instalada nesse escopo. |
+| Debian 13 | APT/dpkg | Contêiner CI; registro local anterior de 169 pacotes em `debian:13-slim` e 1.441 entradas APT no host Debian. | `install`/`update`/`remove` validados na seção APT/UNI-033; rollback/reparo permanecem indisponíveis. | Operações não verificadas. |
 | Fedora 44 | DNF/RPM | Contêiner CI: consulta RPM nativa, versão de Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
 | Arch Linux base | Pacman | Contêiner CI: consulta Pacman nativa; VM Arch descartável UNI-020: instalação, atualização completa, remoção, lock, falhas e restart. | `install`/`update`/`remove` exigem autorização no host tradicional; atualização usa alcance completo `pacman -Syu`; rollback permanece indisponível. | Somente Arch x86_64 tradicional validado; derivados e Link-OS ainda não qualificados. |
 | openSUSE Leap 16.0 | Zypper | Contêiner CI; registro local anterior de 115 pacotes, consulta Bash e vínculo AppStream. | Não implementadas. | Operações não verificadas. |
@@ -21,6 +21,18 @@ Nenhuma nova validação de runtime foi executada para esta atualização docume
 | Link-OS live/instalado | Pacman esperado pela base Arch | Pacote experimental testado em contêiner Arch; composição live e instalada ainda pendente. | Não implementadas na revisão empacotada. | Integração na composição ainda pendente. |
 
 O job verde qualifica somente o que o script executou. Uma distribuição identificada por fixture não está automaticamente validada como sistema instalado, e um pacote DEB/RPM construído não aprova todos os providers desse sistema.
+
+
+## Lifecycle APT validado em UNI-033
+
+A validação desta fatia usa VMs QEMU/KVM descartáveis Ubuntu 24.04.5 x86_64 e Debian 13 x86_64 com systemd, D-Bus e Polkit reais. O alvo suportado é somente `apt/system` em hosts tradicionais; pacotes são endereçados por nome exato e opcionalmente `nome:arquitetura`. Os planos usam simulação `apt-get` fingerprintada, a execução pertence ao APT/dpkg e a remoção não usa purge. Artefatos ficam em `project/evidence/uni033/`; garantias completas estão em [APT_LIFECYCLE.md](APT_LIFECYCLE.md).
+
+| Sistema | APT/dpkg observados | Fluxos confirmados | Falhas e preservação | Limite |
+| --- | --- | --- | --- | --- |
+| Ubuntu 24.04.5 x86_64 | APT 2.8.3, dpkg 1.22.6ubuntu6.6 | Instalação real de `sl`, atualização real de `distro-info` com dependência `python3-distro-info` e remoção sem purge. | Conflito explícito entre fixtures, conffile editado preservado em atualização/remoção, plano obsoleto, autorização negada, lock fcntl externo, cancelamento antes do provider, disco cheio controlado, restart com reconciliação e rede interrompida. | Uma VM x86_64; não qualifica derivados Ubuntu nem outras arquiteturas. |
+| Debian 13 x86_64 | APT 3.0.4, dpkg 1.22.22 | Instalação real de `sl`, atualização real de `openssl` com `libssl3t64` e remoção sem purge. | Mesma matriz de falhas da VM Ubuntu, adaptada aos pacotes Debian. | Uma VM x86_64; não qualifica Debian 12/14, derivados nem outras arquiteturas. |
+
+Não há rollback automático, atomicidade com outros providers, reparo APT validado, suporte a RPM/DNF/Zypper/Snap ou uso de lock por existência de arquivo. Locks são detectados por tentativa fcntl e nunca removidos. A capability de escrita é publicada somente em host APT tradicional compatível; sistemas imutáveis ou desconhecidos permanecem conservadoramente sem escrita nativa.
 
 
 ## Lifecycle Flatpak validado em UNI-021
@@ -72,7 +84,8 @@ Os artefatos e o limite de recuperação manual em hard crash ficam em `project/
 
 | Capacidade | Evidência existente | Limite |
 | --- | --- | --- |
-| Flatpak | Lifecycle user/system validado em VMs Arch e Ubuntu 24.04 descritas na seção UNI-021, com refs/remotes explícitos, owner UID, confirmação de efeitos/permissões, preservação de dados e nova consulta nativa. | Somente essas duas VMs x86_64; busca limitada a refs, sem instalações nomeadas, rollback, CLI pública, atomicidade entre refs/providers ou qualificação de outras distribuições. |
+| APT | Lifecycle system validado nas VMs Ubuntu 24.04/Debian 13 descritas na seção UNI-033, com simulação fingerprintada, dependências/conflitos explícitos, conffiles preservados, locks fcntl e reconciliação. | Somente essas duas VMs x86_64; sem purge, reparo, rollback, atomicidade global ou qualificação de derivados/outras arquiteturas. |
+| Flatpak | Lifecycle user/system validado em VMs Arch e Ubuntu 24.04 descritas na seção UNI-021, com refs/remotes explícitos, owner UID, confirmação de efeitos/permissões, preservação de dados e nova consulta nativa. | Somente essas duas VMs x86_64; busca limitada a refs, sem instalações nomeadas, rollback, atomicidade entre refs/providers ou qualificação de outras distribuições. |
 | Snap | API snapd `/v2/snaps` no socket do sistema; em Ubuntu 22.04.5/snapd 2.76 o scan do Unify publicou 4 instalações, mesmo total da resposta real da API; fixtures preservam revisão/canal. | Inventário somente leitura; identidade não prova posse nem autoriza escrita. |
 | AppImage | Leitura passiva de cabeçalhos, fixtures, descoberta sem execução e lifecycle user de importação/atualização/remoção validado na VM Ubuntu descrita nas seções UNI-026/027. | Não monta nem executa arquivos; somente escopo user; atualização exige digest completo fixo e URL HTTPS/arquivo local; rollback, autenticação de procedência e outras distribuições não qualificadas. |
 | Lançadores XDG | Fixtures de parser e vínculos exatos; registro histórico de 53 lançadores de sistema no host Debian, 11 vínculos AppStream e nenhum lançador de usuário. | `Exec` não é executado; descoberta e identidade não estabelecem posse de pacote ou capacidade de remoção. |
