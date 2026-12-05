@@ -9,7 +9,7 @@ fn systemd_unit_defines_state_restart_and_hardening_boundaries() {
         "StateDirectory=unify",
         "StateDirectoryMode=0750",
         "LogsDirectory=unify",
-        "UMask=0077",
+        "UMask=0022",
         "NoNewPrivileges=true",
         "PrivateTmp=false",
         "ProtectSystem=false",

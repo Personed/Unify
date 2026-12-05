@@ -1,0 +1,455 @@
+== ambiente ==
+NAME="Fedora Linux"
+VERSION="44 (Cloud Edition)"
+RELEASE_TYPE=stable
+ID=fedora
+VERSION_ID=44
+VERSION_CODENAME=""
+PRETTY_NAME="Fedora Linux 44 (Cloud Edition)"
+ANSI_COLOR="0;38;2;60;110;180"
+LOGO=fedora-logo-icon
+CPE_NAME="cpe:/o:fedoraproject:fedora:44"
+HOME_URL="https://fedoraproject.org/"
+DOCUMENTATION_URL="https://docs.fedoraproject.org/en-US/fedora/f44/"
+SUPPORT_URL="https://ask.fedoraproject.org/"
+BUG_REPORT_URL="https://bugzilla.redhat.com/"
+REDHAT_BUGZILLA_PRODUCT="Fedora"
+REDHAT_BUGZILLA_PRODUCT_VERSION=44
+REDHAT_SUPPORT_PRODUCT="Fedora"
+REDHAT_SUPPORT_PRODUCT_VERSION=44
+SUPPORT_END=2027-05-19
+VARIANT="Cloud Edition"
+VARIANT_ID=cloud
+x86_64
+dnf5 version 5.4.1.0
+dnf5 plugin API version 2.0
+libdnf5 version 5.4.1.0
+RPM version 6.0.2
+ed04efd937139c768e83f0c71b3a676d6340584f463e1145947d50f23adc7af9  /usr/bin/unify
+fd08633c0fd97100f465a0abd41eeaa9461007ebdb888999de884714920ef28b  /usr/bin/unifyd
+df7ba10ac443e9006d36e385c0ebe61debff68eabd87c5f8df889e0782a1ed22  /home/fedora/unify-dnf-user-data.txt
+active
+== fixture RPM com dependência, atualização e conflito ==
+warning: %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build
++ '[' /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build/BUILDROOT '!=' / ']'
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build/BUILDROOT
+++ dirname /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build
++ mkdir /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build/BUILDROOT
++ CFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CFLAGS
++ CXXFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CXXFLAGS
++ FFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FFLAGS
++ FCFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FCFLAGS
++ VALAFLAGS=-g
++ export VALAFLAGS
++ RUSTFLAGS='-Copt-level=3 -Cdebuginfo=2 -Ccodegen-units=1 -Cstrip=none -Cforce-frame-pointers=yes -Clink-arg=-specs=/usr/lib/rpm/redhat/redhat-package-notes --cap-lints=warn'
++ export RUSTFLAGS
++ LDFLAGS='-Wl,-z,relro -Wl,--as-needed  -Wl,-z,pack-relative-relocs -Wl,-z,now -specs=/usr/lib/rpm/redhat/redhat-hardened-ld -specs=/usr/lib/rpm/redhat/redhat-hardened-ld-errors -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -Wl,--build-id=sha1 -specs=/usr/lib/rpm/redhat/redhat-package-notes  '
++ export LDFLAGS
++ LT_SYS_LIBRARY_PATH=/usr/lib64:
++ export LT_SYS_LIBRARY_PATH
++ CC=gcc
++ export CC
++ CXX=g++
++ export CXX
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build/BUILDROOT/usr/share/unify-dnfdep
++ echo unify-dnfdep-1.0
++ /usr/lib/rpm/check-buildroot
++ /usr/lib/rpm/redhat/brp-ldconfig
++ COMPRESS='gzip -9 -n'
++ COMPRESS_EXT=.gz
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-strip /usr/bin/strip
++ /usr/lib/rpm/brp-strip-comment-note /usr/bin/strip /usr/bin/objdump
++ /usr/lib/rpm/redhat/brp-strip-lto /usr/bin/strip
++ /usr/lib/rpm/check-rpaths
++ /usr/lib/rpm/redhat/brp-mangle-shebangs
++ /usr/lib/rpm/brp-remove-la-files
++ /usr/lib/rpm/redhat/brp-python-rpm-in-distinfo
++ env /usr/lib/rpm/redhat/brp-python-bytecompile '' 1 0 -j2
++ /usr/lib/rpm/redhat/brp-python-hardlink
++ /usr/bin/add-det --brp -j2 /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build/BUILDROOT
++ /usr/bin/linkdupes --brp /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build/BUILDROOT/usr
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build
++ test -d /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
+warning: %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build
++ '[' /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build/BUILDROOT '!=' / ']'
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build/BUILDROOT
+++ dirname /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build
++ mkdir /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build/BUILDROOT
++ CFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CFLAGS
++ CXXFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CXXFLAGS
++ FFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FFLAGS
++ FCFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FCFLAGS
++ VALAFLAGS=-g
++ export VALAFLAGS
++ RUSTFLAGS='-Copt-level=3 -Cdebuginfo=2 -Ccodegen-units=1 -Cstrip=none -Cforce-frame-pointers=yes -Clink-arg=-specs=/usr/lib/rpm/redhat/redhat-package-notes --cap-lints=warn'
++ export RUSTFLAGS
++ LDFLAGS='-Wl,-z,relro -Wl,--as-needed  -Wl,-z,pack-relative-relocs -Wl,-z,now -specs=/usr/lib/rpm/redhat/redhat-hardened-ld -specs=/usr/lib/rpm/redhat/redhat-hardened-ld-errors -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -Wl,--build-id=sha1 -specs=/usr/lib/rpm/redhat/redhat-package-notes  '
++ export LDFLAGS
++ LT_SYS_LIBRARY_PATH=/usr/lib64:
++ export LT_SYS_LIBRARY_PATH
++ CC=gcc
++ export CC
++ CXX=g++
++ export CXX
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build/BUILDROOT/usr/share/unify-dnftest
++ echo unify-dnftest-1.0
++ /usr/lib/rpm/check-buildroot
++ /usr/lib/rpm/redhat/brp-ldconfig
++ COMPRESS='gzip -9 -n'
++ COMPRESS_EXT=.gz
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-strip /usr/bin/strip
++ /usr/lib/rpm/brp-strip-comment-note /usr/bin/strip /usr/bin/objdump
++ /usr/lib/rpm/redhat/brp-strip-lto /usr/bin/strip
++ /usr/lib/rpm/check-rpaths
++ /usr/lib/rpm/redhat/brp-mangle-shebangs
++ /usr/lib/rpm/brp-remove-la-files
++ /usr/lib/rpm/redhat/brp-python-rpm-in-distinfo
++ env /usr/lib/rpm/redhat/brp-python-bytecompile '' 1 0 -j2
++ /usr/lib/rpm/redhat/brp-python-hardlink
++ /usr/bin/add-det --brp -j2 /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build/BUILDROOT
++ /usr/bin/linkdupes --brp /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build/BUILDROOT/usr
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build
++ test -d /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
+warning: %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build
++ '[' /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build/BUILDROOT '!=' / ']'
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build/BUILDROOT
+++ dirname /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build
++ mkdir /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build/BUILDROOT
++ CFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CFLAGS
++ CXXFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CXXFLAGS
++ FFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FFLAGS
++ FCFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FCFLAGS
++ VALAFLAGS=-g
++ export VALAFLAGS
++ RUSTFLAGS='-Copt-level=3 -Cdebuginfo=2 -Ccodegen-units=1 -Cstrip=none -Cforce-frame-pointers=yes -Clink-arg=-specs=/usr/lib/rpm/redhat/redhat-package-notes --cap-lints=warn'
++ export RUSTFLAGS
++ LDFLAGS='-Wl,-z,relro -Wl,--as-needed  -Wl,-z,pack-relative-relocs -Wl,-z,now -specs=/usr/lib/rpm/redhat/redhat-hardened-ld -specs=/usr/lib/rpm/redhat/redhat-hardened-ld-errors -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -Wl,--build-id=sha1 -specs=/usr/lib/rpm/redhat/redhat-package-notes  '
++ export LDFLAGS
++ LT_SYS_LIBRARY_PATH=/usr/lib64:
++ export LT_SYS_LIBRARY_PATH
++ CC=gcc
++ export CC
++ CXX=g++
++ export CXX
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build/BUILDROOT/usr/share/unify-dnfconflict-a
++ echo unify-dnfconflict-a-1.0
++ /usr/lib/rpm/check-buildroot
++ /usr/lib/rpm/redhat/brp-ldconfig
++ COMPRESS='gzip -9 -n'
++ COMPRESS_EXT=.gz
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-strip /usr/bin/strip
++ /usr/lib/rpm/brp-strip-comment-note /usr/bin/strip /usr/bin/objdump
++ /usr/lib/rpm/redhat/brp-strip-lto /usr/bin/strip
++ /usr/lib/rpm/check-rpaths
++ /usr/lib/rpm/redhat/brp-mangle-shebangs
++ /usr/lib/rpm/brp-remove-la-files
++ /usr/lib/rpm/redhat/brp-python-rpm-in-distinfo
++ env /usr/lib/rpm/redhat/brp-python-bytecompile '' 1 0 -j2
++ /usr/lib/rpm/redhat/brp-python-hardlink
++ /usr/bin/add-det --brp -j2 /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build/BUILDROOT
++ /usr/bin/linkdupes --brp /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build/BUILDROOT/usr
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build
++ test -d /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-a-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
+warning: %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build
++ '[' /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build/BUILDROOT '!=' / ']'
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build/BUILDROOT
+++ dirname /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build
++ mkdir /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build/BUILDROOT
++ CFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CFLAGS
++ CXXFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CXXFLAGS
++ FFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FFLAGS
++ FCFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FCFLAGS
++ VALAFLAGS=-g
++ export VALAFLAGS
++ RUSTFLAGS='-Copt-level=3 -Cdebuginfo=2 -Ccodegen-units=1 -Cstrip=none -Cforce-frame-pointers=yes -Clink-arg=-specs=/usr/lib/rpm/redhat/redhat-package-notes --cap-lints=warn'
++ export RUSTFLAGS
++ LDFLAGS='-Wl,-z,relro -Wl,--as-needed  -Wl,-z,pack-relative-relocs -Wl,-z,now -specs=/usr/lib/rpm/redhat/redhat-hardened-ld -specs=/usr/lib/rpm/redhat/redhat-hardened-ld-errors -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -Wl,--build-id=sha1 -specs=/usr/lib/rpm/redhat/redhat-package-notes  '
++ export LDFLAGS
++ LT_SYS_LIBRARY_PATH=/usr/lib64:
++ export LT_SYS_LIBRARY_PATH
++ CC=gcc
++ export CC
++ CXX=g++
++ export CXX
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build/BUILDROOT/usr/share/unify-dnfconflict-b
++ echo unify-dnfconflict-b-1.0
++ /usr/lib/rpm/check-buildroot
++ /usr/lib/rpm/redhat/brp-ldconfig
++ COMPRESS='gzip -9 -n'
++ COMPRESS_EXT=.gz
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-strip /usr/bin/strip
++ /usr/lib/rpm/brp-strip-comment-note /usr/bin/strip /usr/bin/objdump
++ /usr/lib/rpm/redhat/brp-strip-lto /usr/bin/strip
++ /usr/lib/rpm/check-rpaths
++ /usr/lib/rpm/redhat/brp-mangle-shebangs
++ /usr/lib/rpm/brp-remove-la-files
++ /usr/lib/rpm/redhat/brp-python-rpm-in-distinfo
++ env /usr/lib/rpm/redhat/brp-python-bytecompile '' 1 0 -j2
++ /usr/lib/rpm/redhat/brp-python-hardlink
++ /usr/bin/add-det --brp -j2 /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build/BUILDROOT
++ /usr/bin/linkdupes --brp /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build/BUILDROOT/usr
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build
++ test -d /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfconflict-b-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
+== instalação real com dependência ==
+unify-dnftest-1.0-1.fc44.x86_64
+unify-dnfdep-1.0-1.fc44.x86_64
+plano preservou NEVRA, origem, dependência e fingerprint
+== atualização real com dependência ==
+warning: %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build
++ '[' /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build/BUILDROOT '!=' / ']'
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build/BUILDROOT
+++ dirname /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build/BUILDROOT
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build
++ mkdir /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build/BUILDROOT
++ CFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CFLAGS
++ CXXFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CXXFLAGS
++ FFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FFLAGS
++ FCFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FCFLAGS
++ VALAFLAGS=-g
++ export VALAFLAGS
++ RUSTFLAGS='-Copt-level=3 -Cdebuginfo=2 -Ccodegen-units=1 -Cstrip=none -Cforce-frame-pointers=yes -Clink-arg=-specs=/usr/lib/rpm/redhat/redhat-package-notes --cap-lints=warn'
++ export RUSTFLAGS
++ LDFLAGS='-Wl,-z,relro -Wl,--as-needed  -Wl,-z,pack-relative-relocs -Wl,-z,now -specs=/usr/lib/rpm/redhat/redhat-hardened-ld -specs=/usr/lib/rpm/redhat/redhat-hardened-ld-errors -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -Wl,--build-id=sha1 -specs=/usr/lib/rpm/redhat/redhat-package-notes  '
++ export LDFLAGS
++ LT_SYS_LIBRARY_PATH=/usr/lib64:
++ export LT_SYS_LIBRARY_PATH
++ CC=gcc
++ export CC
++ CXX=g++
++ export CXX
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build/BUILDROOT/usr/share/unify-dnfdep
++ echo unify-dnfdep-2.0
++ /usr/lib/rpm/check-buildroot
++ /usr/lib/rpm/redhat/brp-ldconfig
++ COMPRESS='gzip -9 -n'
++ COMPRESS_EXT=.gz
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-strip /usr/bin/strip
++ /usr/lib/rpm/brp-strip-comment-note /usr/bin/strip /usr/bin/objdump
++ /usr/lib/rpm/redhat/brp-strip-lto /usr/bin/strip
++ /usr/lib/rpm/check-rpaths
++ /usr/lib/rpm/redhat/brp-mangle-shebangs
++ /usr/lib/rpm/brp-remove-la-files
++ /usr/lib/rpm/redhat/brp-python-rpm-in-distinfo
++ env /usr/lib/rpm/redhat/brp-python-bytecompile '' 1 0 -j2
++ /usr/lib/rpm/redhat/brp-python-hardlink
++ /usr/bin/add-det --brp -j2 /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build/BUILDROOT
++ /usr/bin/linkdupes --brp /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build/BUILDROOT/usr
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build
++ test -d /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfdep-2.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
+warning: %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build
++ '[' /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build/BUILDROOT '!=' / ']'
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build/BUILDROOT
+++ dirname /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build/BUILDROOT
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build
++ mkdir /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build/BUILDROOT
++ CFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CFLAGS
++ CXXFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CXXFLAGS
++ FFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FFLAGS
++ FCFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FCFLAGS
++ VALAFLAGS=-g
++ export VALAFLAGS
++ RUSTFLAGS='-Copt-level=3 -Cdebuginfo=2 -Ccodegen-units=1 -Cstrip=none -Cforce-frame-pointers=yes -Clink-arg=-specs=/usr/lib/rpm/redhat/redhat-package-notes --cap-lints=warn'
++ export RUSTFLAGS
++ LDFLAGS='-Wl,-z,relro -Wl,--as-needed  -Wl,-z,pack-relative-relocs -Wl,-z,now -specs=/usr/lib/rpm/redhat/redhat-hardened-ld -specs=/usr/lib/rpm/redhat/redhat-hardened-ld-errors -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -Wl,--build-id=sha1 -specs=/usr/lib/rpm/redhat/redhat-package-notes  '
++ export LDFLAGS
++ LT_SYS_LIBRARY_PATH=/usr/lib64:
++ export LT_SYS_LIBRARY_PATH
++ CC=gcc
++ export CC
++ CXX=g++
++ export CXX
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build/BUILDROOT/usr/share/unify-dnftest
++ echo unify-dnftest-2.0
++ /usr/lib/rpm/check-buildroot
++ /usr/lib/rpm/redhat/brp-ldconfig
++ COMPRESS='gzip -9 -n'
++ COMPRESS_EXT=.gz
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-strip /usr/bin/strip
++ /usr/lib/rpm/brp-strip-comment-note /usr/bin/strip /usr/bin/objdump
++ /usr/lib/rpm/redhat/brp-strip-lto /usr/bin/strip
++ /usr/lib/rpm/check-rpaths
++ /usr/lib/rpm/redhat/brp-mangle-shebangs
++ /usr/lib/rpm/brp-remove-la-files
++ /usr/lib/rpm/redhat/brp-python-rpm-in-distinfo
++ env /usr/lib/rpm/redhat/brp-python-bytecompile '' 1 0 -j2
++ /usr/lib/rpm/redhat/brp-python-hardlink
++ /usr/bin/add-det --brp -j2 /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build/BUILDROOT
++ /usr/bin/linkdupes --brp /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build/BUILDROOT/usr
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build
++ test -d /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnftest-2.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
+unify-dnftest-2.0-1.fc44.x86_64
+unify-dnfdep-2.0-1.fc44.x86_64
+== conflito explícito ==
+conflito nativo rejeitado antes da transação
+== lock nativo coordenado sem remoção ==
+operação permaneceu queued com lock nativo: ('queued', 'queued')
+package unify-dnfdep is not installed
+df7ba10ac443e9006d36e385c0ebe61debff68eabd87c5f8df889e0782a1ed22  /home/fedora/unify-dnf-user-data.txt
+== plano obsoleto rejeitado ==
+plano obsoleto: Failed
+== autorização negada antes do provider ==
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "provider_authorization_denied",
+      "message": "autorizacao_negada: o usuário/chamador não tem permissão Polkit para esta ação",
+      "retryable": false
+    }
+  ]
+}
+== restart do serviço durante transação RPM ==
+warning: %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build
++ '[' /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build/BUILDROOT '!=' / ']'
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build/BUILDROOT
+++ dirname /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build
++ mkdir /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build/BUILDROOT
++ CFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CFLAGS
++ CXXFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Werror=format-security -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer  '
++ export CXXFLAGS
++ FFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FFLAGS
++ FCFLAGS='-O2 -flto=auto -ffat-lto-objects -fexceptions -g -grecord-gcc-switches -pipe -Wall -Wp,-U_FORTIFY_SOURCE,-D_FORTIFY_SOURCE=3 -Wp,-D_GLIBCXX_ASSERTIONS -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -fstack-protector-strong -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -m64 -march=x86-64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -mtls-dialect=gnu2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -I/usr/lib64/gfortran/modules  '
++ export FCFLAGS
++ VALAFLAGS=-g
++ export VALAFLAGS
++ RUSTFLAGS='-Copt-level=3 -Cdebuginfo=2 -Ccodegen-units=1 -Cstrip=none -Cforce-frame-pointers=yes -Clink-arg=-specs=/usr/lib/rpm/redhat/redhat-package-notes --cap-lints=warn'
++ export RUSTFLAGS
++ LDFLAGS='-Wl,-z,relro -Wl,--as-needed  -Wl,-z,pack-relative-relocs -Wl,-z,now -specs=/usr/lib/rpm/redhat/redhat-hardened-ld -specs=/usr/lib/rpm/redhat/redhat-hardened-ld-errors -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1  -Wl,--build-id=sha1 -specs=/usr/lib/rpm/redhat/redhat-package-notes  '
++ export LDFLAGS
++ LT_SYS_LIBRARY_PATH=/usr/lib64:
++ export LT_SYS_LIBRARY_PATH
++ CC=gcc
++ export CC
++ CXX=g++
++ export CXX
++ mkdir -p /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build/BUILDROOT/usr/share/unify-dnfrestart
++ echo unify-dnfrestart-1.0
++ /usr/lib/rpm/check-buildroot
++ /usr/lib/rpm/redhat/brp-ldconfig
++ COMPRESS='gzip -9 -n'
++ COMPRESS_EXT=.gz
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-strip /usr/bin/strip
++ /usr/lib/rpm/brp-strip-comment-note /usr/bin/strip /usr/bin/objdump
++ /usr/lib/rpm/redhat/brp-strip-lto /usr/bin/strip
++ /usr/lib/rpm/check-rpaths
++ /usr/lib/rpm/redhat/brp-mangle-shebangs
++ /usr/lib/rpm/brp-remove-la-files
++ /usr/lib/rpm/redhat/brp-python-rpm-in-distinfo
++ env /usr/lib/rpm/redhat/brp-python-bytecompile '' 1 0 -j2
++ /usr/lib/rpm/redhat/brp-python-hardlink
++ /usr/bin/add-det --brp -j2 /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build/BUILDROOT
++ /usr/bin/linkdupes --brp /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build/BUILDROOT/usr
++ umask 022
++ cd /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build
++ test -d /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build
++ rm -rf /tmp/unify-dnf-rpmbuild/BUILD/unify-dnfrestart-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    %source_date_epoch_from_changelog is set, but %changelog has no entries to take a date from
+active
+unify-dnfrestart-1.0-1.fc44.x86_64
+== classificação e logs ==
+operações registradas: 7
+E2E DNF PASSOU

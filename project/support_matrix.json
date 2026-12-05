@@ -250,6 +250,19 @@
       "scope": "v1,foundation",
       "operation": "apt_system_install_update_remove",
       "evidenceCommit": "f8211e959abeb009f0619516090f89bd4932b5ac"
+    },
+    {
+      "system": "fedora",
+      "version": "44",
+      "arch": "x86_64",
+      "provider": "dnf",
+      "evidenceClass": "qemu_fedora_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "unverified",
+      "scope": "v1,foundation",
+      "operation": "dnf_system_install_update_remove",
+      "evidenceCommit": "bc56b3fed240b5c0b139c2c94c68e750efc082e1"
     }
   ],
   "requirementTaskGateLinks": [

@@ -1,0 +1,51 @@
+[
+  [
+    "op-dcaff97c9bc9e2a6",
+    "install",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-addcc6314f8197bd",
+    "update",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-2473e88c7eb6c203",
+    "install",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-e93654ffd85af3cc",
+    "remove",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-c29c2d8d73ed9436",
+    "remove",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-2cb99e45a4172756",
+    "install",
+    "failed",
+    "completed",
+    "plano rejeitado antes da transação: simulação dnf saiu com exit status: 0 sem resolução confirmável: Updating and loading repositories:\nRepositories loaded.\nPackage \"unify-dnftest-2.0-1.fc44.x86_64\" is already installed."
+  ],
+  [
+    "op-cba0df5f8ad93592",
+    "install",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ]
+]

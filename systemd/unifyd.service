@@ -15,7 +15,9 @@ KillMode=process
 StateDirectory=unify
 StateDirectoryMode=0750
 LogsDirectory=unify
-UMask=0077
+# Gerenciadores nativos precisam criar estado do sistema com permissões
+# convencionais; o journal permanece protegido pelo StateDirectory 0750.
+UMask=0022
 NoNewPrivileges=true
 # O serviço não pode usar tmp privado: helpers user-scope precisam abrir o
 # arquivo byte-exato visível no /tmp compartilhado do chamador. Eles executam

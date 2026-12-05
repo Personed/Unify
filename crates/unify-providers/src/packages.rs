@@ -108,6 +108,19 @@ pub fn native_capabilities_for_compatibility(
             "transações pertencem ao APT/dpkg; remoção não usa purge, configurações existentes são preservadas por padrão e não há rollback automático nem atomicidade com outros providers",
         );
     }
+    if provider == ProviderId::Dnf && compatibility == crate::NativeWriteCompatibility::Traditional
+    {
+        capabilities.install = unify_core::Operation::RequiresAuthorization;
+        capabilities.update = unify_core::Operation::RequiresAuthorization;
+        capabilities.remove = unify_core::Operation::RequiresAuthorization;
+        capabilities.search = unify_core::Operation::Unprivileged;
+        capabilities.information = unify_core::Operation::Unprivileged;
+        capabilities.update_semantics = unify_core::UpdateSemantics::Transactional;
+        capabilities.diagnose = unify_core::Operation::Unprivileged;
+        return capabilities.with_write_operations_note(
+            "transações pertencem ao DNF/RPM; NEVRA/origem/efeitos do resolvedor são registrados, não há rollback automático nem atomicidade com outros providers",
+        );
+    }
     if !matches!(provider, ProviderId::Dnf | ProviderId::Zypper) {
         return capabilities;
     }

@@ -1,0 +1,24 @@
+Updating and loading repositories:
+Repositories loaded.
+Package        Arch   Version      Repository         Size
+Installing:
+ unify-dnftest x86_64 0:1.0-1.fc44 unify-dnf-e2e  18.0   B
+Installing dependencies:
+ unify-dnfdep  x86_64 0:1.0-1.fc44 unify-dnf-e2e  17.0   B
+
+Transaction Summary:
+ Installing:         2 packages
+
+Total size of inbound packages is 13 KiB. Need to download 13 KiB.
+After this operation, 35 B extra will be used (install 35 B, remove 0 B).
+[1/2] unify-dnftest-0:1.0-1.fc44.x86_64 100% |   2.1 MiB/s |   6.5 KiB |  00m00s
+[2/2] unify-dnfdep-0:1.0-1.fc44.x86_64  100% | 930.4 KiB/s |   6.5 KiB |  00m00s
+--------------------------------------------------------------------------------
+[2/2] Total                             100% |   1.6 MiB/s |  13.0 KiB |  00m00s
+Running transaction
+[1/4] Verify package files              100% |   0.0   B/s |   2.0   B |  00m25s
+[2/4] Prepare transaction               100% | 181.0   B/s |   2.0   B |  00m00s
+[3/4] Installing unify-dnfdep-0:1.0-1.f 100% |   7.9 KiB/s | 284.0   B |  00m00s
+[4/4] Installing unify-dnftest-0:1.0-1. 100% |   3.1 KiB/s | 288.0   B |  00m00s
+Warning: skipped OpenPGP checks for 2 packages from repository: unify-dnf-e2e
+Complete!

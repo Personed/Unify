@@ -23,6 +23,10 @@ use unify_providers::{
         APT_LOCK_ARCHIVES, APT_LOCK_DPKG, APT_LOCK_FRONTEND, APT_LOCK_LISTS,
         APT_SYSTEM_RESOURCE_KEY,
     },
+    dnf::{
+        build_dnf_plan, dnf_locks_busy, query_dnf_search, DnfSearchResult, DNF as DNF_BIN,
+        DNF_SYSTEM_REPO_LOCKS, DNF_SYSTEM_RESOURCE_KEY,
+    },
     flatpak::{
         build_flatpak_plan, flatpak_user_resource_key, lookup_host_user_account,
         query_installed_info_direct, query_remote_info_direct, query_remote_refs_direct,
@@ -63,6 +67,11 @@ pub(crate) enum CatalogCommand {
     /// Pesquisa pacotes no catálogo APT nativo.
     Apt {
         /// Termo de busca repassado ao apt-cache.
+        term: String,
+    },
+    /// Pesquisa pacotes no catálogo DNF/RPM nativo.
+    Dnf {
+        /// Termo de busca repassado ao dnf.
         term: String,
     },
     /// Pesquisa pacotes no catálogo sync do Pacman.
@@ -107,6 +116,16 @@ pub(crate) enum AptPlanCommand {
 }
 
 #[derive(Subcommand)]
+pub(crate) enum DnfPlanCommand {
+    /// Planeja instalação de pacote RPM exato, opcionalmente nome:arquitetura.
+    Install { package: String },
+    /// Planeja atualização de pacote RPM instalado exato.
+    Update { package: String },
+    /// Planeja remoção de pacote RPM instalado exato.
+    Remove { package: String },
+}
+
+#[derive(Subcommand)]
 pub(crate) enum FlatpakPlanAction {
     /// Planeja instalação de ref app completa.
     Install { remote: String, reference: String },
@@ -141,6 +160,11 @@ pub(crate) enum PlanCommand {
     Apt {
         #[command(subcommand)]
         action: AptPlanCommand,
+    },
+    /// Planeja operação DNF/RPM system em Fedora tradicional.
+    Dnf {
+        #[command(subcommand)]
+        action: DnfPlanCommand,
     },
     /// Planeja operação Pacman system.
     Pacman {
@@ -328,6 +352,16 @@ fn apt_plan(action: &AptPlanCommand) -> Result<OperationPlan> {
         AptPlanCommand::Remove { package } => (OperationAction::Remove, package),
     };
     build_apt_plan(operation, package, now()).map_err(anyhow::Error::msg)
+}
+
+fn dnf_plan(action: &DnfPlanCommand) -> Result<OperationPlan> {
+    require_executable(DNF_BIN, "dnf")?;
+    let (operation, package) = match action {
+        DnfPlanCommand::Install { package } => (OperationAction::Install, package),
+        DnfPlanCommand::Update { package } => (OperationAction::Update, package),
+        DnfPlanCommand::Remove { package } => (OperationAction::Remove, package),
+    };
+    build_dnf_plan(operation, package, now()).map_err(anyhow::Error::msg)
 }
 
 fn flatpak_target(scope: Scope, reference: &str, remote: &str) -> Result<Installation> {
@@ -666,6 +700,61 @@ fn apt_diagnosis() -> ProviderDiagnosis {
     }
 }
 
+fn dnf_diagnosis() -> ProviderDiagnosis {
+    let installation = if !Path::new(DNF_BIN).is_file() || !Path::new("/usr/bin/rpm").is_file() {
+        DiagnosticCheck::new(
+            "unavailable",
+            format!("dnf/rpm ausente em {DNF_BIN} ou /usr/bin/rpm"),
+        )
+    } else if let Some(lock) = dnf_locks_busy(&DNF_SYSTEM_REPO_LOCKS.map(Path::new)) {
+        DiagnosticCheck::new(
+            "degraded",
+            format!(
+                "lock fcntl do repositório de sistema DNF retido em {}; Unify não remove esse lock",
+                lock.display()
+            ),
+        )
+    } else {
+        DiagnosticCheck::new(
+            "ok",
+            "dnf/rpm disponíveis e lock do repositório de sistema livre no momento da leitura",
+        )
+    };
+    let source_health = match std::fs::read_dir("/etc/yum.repos.d") {
+        Ok(mut entries) => {
+            if entries.any(|entry| {
+                entry
+                    .map(|entry| entry.path().extension().is_some_and(|ext| ext == "repo"))
+                    .unwrap_or(false)
+            }) {
+                DiagnosticCheck::new("ok", "repositórios DNF declarados; planejamento revalida resolução nativa antes da transação")
+            } else {
+                DiagnosticCheck::new(
+                    "degraded",
+                    "nenhum arquivo .repo encontrado em /etc/yum.repos.d",
+                )
+            }
+        }
+        Err(error) => DiagnosticCheck::new(
+            "unknown",
+            format!("repositórios DNF não verificados: {error}"),
+        ),
+    };
+    ProviderDiagnosis {
+        source: unify_core::Source::new(ProviderId::Dnf, Scope::System),
+        installation,
+        source_health,
+        repair: DiagnosticCheck::new(
+            "unsupported",
+            "nenhum reparo DNF mutável é oferecido nesta revisão",
+        ),
+        rollback: DiagnosticCheck::new(
+            "not_guaranteed",
+            "transações DNF/RPM não têm rollback automático anunciado pelo Unify",
+        ),
+    }
+}
+
 fn appimage_diagnosis() -> ProviderDiagnosis {
     let uid = caller_uid().unwrap_or(0);
     let installation = match lookup_host_user_account(uid) {
@@ -713,11 +802,7 @@ pub(crate) fn run_diagnose(inventory: InventoryDiagnostics) -> Result<CommandOut
         flatpak_diagnosis(Scope::System),
         appimage_diagnosis(),
         apt_diagnosis(),
-        unsupported_row(
-            ProviderId::Dnf,
-            Scope::System,
-            "provider de inventário; lifecycle/reparo não validado",
-        ),
+        dnf_diagnosis(),
         unsupported_row(
             ProviderId::Zypper,
             Scope::System,
@@ -782,6 +867,7 @@ struct CatalogData {
 #[serde(untagged)]
 enum CatalogEntry {
     Apt(AptSearchResult),
+    Dnf(DnfSearchResult),
     Pacman(PacmanSearchResult),
     Flatpak { reference: String },
 }
@@ -813,6 +899,33 @@ pub(crate) fn run_catalog(command: &CatalogCommand) -> Result<CommandOutput> {
                     row.name,
                     printable(&row.summary)
                 ));
+            }
+            Ok(CommandOutput {
+                data: serde_json::to_value(data)?,
+                human,
+                failed: false,
+            })
+        }
+        CatalogCommand::Dnf { term } => {
+            require_executable(DNF_BIN, "dnf")?;
+            let results = query_dnf_search(term)
+                .map_err(anyhow::Error::msg)?
+                .into_iter()
+                .map(CatalogEntry::Dnf)
+                .collect();
+            let data = CatalogData {
+                provider: ProviderId::Dnf,
+                scope: Scope::System,
+                term: term.clone(),
+                remote: None,
+                results,
+            };
+            let mut human = String::new();
+            for row in &data.results {
+                let CatalogEntry::Dnf(row) = row else {
+                    continue;
+                };
+                human.push_str(&format!("{}\t{}\n", row.name, printable(&row.summary)));
             }
             Ok(CommandOutput {
                 data: serde_json::to_value(data)?,
@@ -934,6 +1047,7 @@ fn plan_summary(plan: &OperationPlan) -> String {
 pub(crate) fn run_plan(command: &PlanCommand) -> Result<CommandOutput> {
     let plan = match command {
         PlanCommand::Apt { action } => apt_plan(action)?,
+        PlanCommand::Dnf { action } => dnf_plan(action)?,
         PlanCommand::Pacman { action } => pacman_plan(action)?,
         PlanCommand::Flatpak { scope, action } => flatpak_plan(action, scope.scope())?,
         PlanCommand::Appimage { action } => appimage_plan(action)?,
@@ -964,6 +1078,9 @@ fn resource_key_for_plan(plan: &OperationPlan) -> Result<String> {
     match plan.target.source.provider {
         ProviderId::Apt if plan.target.source.scope == Scope::System => {
             Ok(APT_SYSTEM_RESOURCE_KEY.into())
+        }
+        ProviderId::Dnf if plan.target.source.scope == Scope::System => {
+            Ok(DNF_SYSTEM_RESOURCE_KEY.into())
         }
         ProviderId::Pacman if plan.target.source.scope == Scope::System => {
             Ok(PACMAN_SYSTEM_RESOURCE_KEY.into())
@@ -1343,8 +1460,14 @@ mod tests {
             resource_key_for_plan(&apt).unwrap(),
             APT_SYSTEM_RESOURCE_KEY
         );
+        let mut dnf = plan.clone();
+        dnf.target.source.provider = ProviderId::Dnf;
+        assert_eq!(
+            resource_key_for_plan(&dnf).unwrap(),
+            DNF_SYSTEM_RESOURCE_KEY
+        );
         let mut unsupported = plan;
-        unsupported.target.source.provider = ProviderId::Dnf;
+        unsupported.target.source.provider = ProviderId::Zypper;
         assert!(resource_key_for_plan(&unsupported).is_err());
     }
 }

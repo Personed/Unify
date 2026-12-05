@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "remove",
+      "confidence": "provider_reported",
+      "created_at": 1796435427,
+      "effects": [
+        {
+          "description": "remove unify-dnfconflict-a-0:1.0-1.fc44.x86_64, repositório @System",
+          "kind": "dnf_target_remove",
+          "reversible": false
+        },
+        {
+          "description": "arquivos de configuração e scripts seguem a política RPM do pacote; o Unify não executa purge nem remove dados fora da posse do pacote",
+          "kind": "dnf_configuration_native",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; DNF/RPM executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "009bc67e64df3a34",
+      "expires_at": 1796436027,
+      "from_version": "1.0-1.fc44",
+      "id": "plan-e2a838691d638022",
+      "preconditions": [
+        {
+          "description": "a resolução dnf com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "dnf_resolution_fingerprint"
+        },
+        {
+          "description": "lock fcntl do repositório de sistema DNF não está retido",
+          "kind": "native_locks_available"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "55ebc71cf28c92aa",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "unify-dnfconflict-a-0:1.0-1.fc44.x86_64",
+        "native_id": "unify-dnfconflict-a",
+        "origin": "@System",
+        "path": null,
+        "revision": "a0970aba020957018769b4eea47854662be588c861e56b01393e61a1ec05657b",
+        "source": {
+          "provider": "dnf",
+          "scope": "system"
+        },
+        "version": "1.0-1.fc44"
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}
