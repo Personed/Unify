@@ -1,0 +1,49 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "operation",
+  "status": "ok",
+  "data": {
+    "operations": [
+      {
+        "action": "remove",
+        "cancel_requested": false,
+        "operation_id": "op-84ce89706e50f271",
+        "outcome_detail": "confirmado por nova consulta do provider",
+        "phase": "Completed",
+        "provider": "pacman",
+        "schema_version": 1,
+        "scope": "system",
+        "status": "SuccessConfirmed",
+        "target_key": "pacman:system:sl"
+      },
+      {
+        "action": "install",
+        "cancel_requested": false,
+        "operation_id": "op-ad1fb9a69e114ea0",
+        "outcome_detail": "confirmado por nova consulta do provider",
+        "phase": "Completed",
+        "provider": "pacman",
+        "schema_version": 1,
+        "scope": "system",
+        "status": "SuccessConfirmed",
+        "target_key": "pacman:system:sl"
+      },
+      {
+        "action": "remove",
+        "cancel_requested": false,
+        "operation_id": "op-0ed8cd12839aae6b",
+        "outcome_detail": "confirmado por nova consulta do provider",
+        "phase": "Completed",
+        "provider": "pacman",
+        "schema_version": 1,
+        "scope": "system",
+        "status": "SuccessConfirmed",
+        "target_key": "pacman:system:sl"
+      }
+    ]
+  },
+  "errors": []
+}

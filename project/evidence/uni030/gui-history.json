@@ -1,0 +1,73 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "operation",
+  "status": "ok",
+  "data": {
+    "operations": [
+      {
+        "action": "install",
+        "cancel_requested": false,
+        "operation_id": "op-c63c2e6bcee2c654",
+        "outcome_detail": "confirmado por nova consulta do provider",
+        "phase": "Completed",
+        "provider": "pacman",
+        "schema_version": 1,
+        "scope": "system",
+        "status": "SuccessConfirmed",
+        "target_key": "pacman:system:sl"
+      },
+      {
+        "action": "install",
+        "cancel_requested": false,
+        "operation_id": "op-93223675bcd6de53",
+        "outcome_detail": "confirmado por nova consulta do provider",
+        "phase": "Completed",
+        "provider": "pacman",
+        "schema_version": 1,
+        "scope": "system",
+        "status": "SuccessConfirmed",
+        "target_key": "pacman:system:unify-external-test"
+      },
+      {
+        "action": "install",
+        "cancel_requested": false,
+        "operation_id": "op-1f4c292b2db6e03b",
+        "outcome_detail": "confirmado por nova consulta do provider",
+        "phase": "Completed",
+        "provider": "pacman",
+        "schema_version": 1,
+        "scope": "system",
+        "status": "SuccessConfirmed",
+        "target_key": "pacman:system:unify-external-test"
+      },
+      {
+        "action": "install",
+        "cancel_requested": false,
+        "operation_id": "op-7c775e12c563ce3f",
+        "outcome_detail": "plano rejeitado antes da transação: digest do pacote não corresponde ao SHA-256 declarado pelo usuário",
+        "phase": "Completed",
+        "provider": "pacman",
+        "schema_version": 1,
+        "scope": "system",
+        "status": "Failed",
+        "target_key": "pacman:system:unify-external-test"
+      },
+      {
+        "action": "install",
+        "cancel_requested": false,
+        "operation_id": "op-fc5d435b851d0062",
+        "outcome_detail": "confirmado por nova consulta do provider",
+        "phase": "Completed",
+        "provider": "pacman",
+        "schema_version": 1,
+        "scope": "system",
+        "status": "SuccessConfirmed",
+        "target_key": "pacman:system:unify-external-test"
+      }
+    ]
+  },
+  "errors": []
+}
