@@ -1,0 +1,40 @@
+== ambiente ==
+NAME="Arch Linux"
+PRETTY_NAME="Arch Linux"
+ .--.                  Pacman v7.1.0 - libalpm v16.0.1
+bsdtar 3.8.11 - libarchive 3.8.11 zlib/1.4 liblzma/5.8.4 bz2lib/1.0.8 liblz4/1.11.1 libzstd/1.6.0 libxml2/2.15.4 openssl/4.1.0 libb2/bundled libacl/2.4.0 
+*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***
+gpgv (GnuPG) 2.4.9
+unify-cli 0.1.0
+active
+== chave de teste no chaveiro nativo ==
+52F7F4E808B6907B88F417408BF14ABB892F401A
+== fixtures e repositório nativo descartável ==
+c0098e26ef289ea6f4e1df5d50865c88cb7c4c206e76d5882ddf16884827f5b4  /home/arch/uni025-work/invalid-1.0-1-x86_64.pkg.tar.zst
+e82a37193cf918811b89cc4eb8328442476a3e122e298e317c40647de1ea203a  /home/arch/uni025-work/unify-external-test-1.0-1-x86_64.pkg.tar.zst
+258a7472db09eb73c1e1dfef286eb8825345933a741b0cadd1893ff7cdc4fc62  /home/arch/uni025-work/unify-external-test-1.1-1-x86_64.pkg.tar.zst
+f3237bfc4a3415e0263f16c67ccb231b7ab9f849d8eca65bb209023227f6a53e  /home/arch/uni025-work/unify-wrong-arch-1.0-1-aarch64.pkg.tar.zst
+30e4e4643a1f165fb7d845d10c2a4553bc5992ef684a02d0a74821b823389428  /home/arch/uni025-work/invalid-1.0-1-x86_64.pkg.tar.zst.sig
+a75bdfab3ed987499823c6925aa3f8e1b527385cd6752770a1f6865e806f64bd  /home/arch/uni025-work/unify-external-test-1.0-1-x86_64.pkg.tar.zst.sig
+861a358741d7306756fa37e0787b678defba37ca5548b888f7c3fc2768da4290  /home/arch/uni025-work/unify-external-test-1.1-1-x86_64.pkg.tar.zst.sig
+e95bc322722ae9d90e4823eb796d58cbfef891ce09c230ec89e42d5e5c2905d4  /home/arch/uni025-work/unify-wrong-arch-1.0-1-aarch64.pkg.tar.zst.sig
+== formato inválido recusado antes da mutação ==
+== arquitetura incompatível recusada antes da mutação ==
+== assinatura inválida/ausente recusada ==
+== assinatura não confiável é recusada ==
+== plano válido sem executar scriptlets ==
+== substituição entre verificação e execução é detectada ==
+== importação válida confirmada pelo usuário e reconsultada ==
+op-1f4c292b2db6e03b
+unify-external-test 1.0-1
+uni025-dep 1.0-1
+unify-external-test-post-install
+e82a37193cf918811b89cc4eb8328442476a3e122e298e317c40647de1ea203a  /var/lib/unify/transactions/op-1f4c292b2db6e03b/staged-package.pkg.tar.zst
+a75bdfab3ed987499823c6925aa3f8e1b527385cd6752770a1f6865e806f64bd  /var/lib/unify/transactions/op-1f4c292b2db6e03b/staged-package.pkg.tar.zst.sig
+== upgrade por importação externa ==
+unify-external-test 1.1-1
+uni025-dep 1.0-1
+== sumário ==
+install_operation=op-1f4c292b2db6e03b
+upgrade_operation=op-93223675bcd6de53
+EVIDENCIA_CONCLUIDA

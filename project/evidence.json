@@ -813,6 +813,31 @@
         "https://github.com/Personed/Unify/blob/devin/1796441091-uni024-official-catalog/registry/official-apps-report.json",
         "https://github.com/Personed/Unify/blob/devin/1796441091-uni024-official-catalog/registry/official-apps-review.json"
       ]
+    },
+    "UNI-025": {
+      "status": "passed",
+      "commit": "9bf72d9a33489d59ea4a236bc81a517a3076bdfe",
+      "environment": "VM QEMU/KVM descartável Arch Linux x86_64 com systemd, D-Bus, Polkit, Pacman 7.1.0/libalpm 16.0.1, bsdtar/libarchive 3.8.11, zstd 1.6.0, GnuPG 2.4.9 e pacman-key reais. CLI uid 1000 sem elevação; mutações somente via dev.unify.Manager1. Binários debug candidatos exatos: unify SHA-256 7bb484ca929503ef1597491dfbfbc08477041cff2cad42d37176b2e19e038220, unifyd SHA-256 15884fd53b6e679068701c3d940f0559120cdcde1414519d2fa3282419f9db14. Repositório local e chave OpenPGP de teste foram exclusivos da VM; a chave não é raiz de confiança do produto.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "E2E Arch: project/evidence/uni025/arch-e2e.sh"
+      ],
+      "summary": "Importação externa Pacman system cobre somente .pkg.tar.zst regular/não symlink com assinatura destacada validada como full/ultimate pelo chaveiro nativo, SHA-256 revisado pelo usuário, origem HTTPS explícita, leitura de .PKGINFO/.INSTALL sem executar scripts, resolução pacman -U --print fingerprintada, staging root-owned digest-conferido de pacote+assinatura e confirmação final por pacman -Q. A VM validou instalação op-1f4c292b2db6e03b com dependência uni025-dep e upgrade op-93223675bcd6de53 para 1.1-1, ambos SuccessConfirmed. Foram recusados antes da mutação formato inválido, arquitetura aarch64 em host x86_64, assinatura corrompida/ausente, assinatura boa mas sem validade full/ultimate e substituição do arquivo após planejamento. Limites: somente Arch x86_64 tradicional; URL é provenance declarada e não é baixada novamente; sem derivados, AUR, pacotes sem assinatura, outros formatos, rollback, reparo ou atomicidade entre providers.",
+      "validatedAt": "2026-12-05T04:00:16Z",
+      "reviewer": "Devin — implementação, testes de contrato e evidência E2E em VM descartável",
+      "reviewedAt": "2026-12-05T04:00:16Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/9bf72d9a33489d59ea4a236bc81a517a3076bdfe",
+        "https://github.com/Personed/Unify/blob/devin/1796441988-uni025-external-packages/docs/PACMAN_EXTERNAL_IMPORT.md",
+        "https://github.com/Personed/Unify/blob/devin/1796441988-uni025-external-packages/project/evidence/uni025/README.md",
+        "https://github.com/Personed/Unify/tree/devin/1796441988-uni025-external-packages/project/evidence/uni025/arch-artifacts"
+      ]
     }
   },
   "gateEvidence": {

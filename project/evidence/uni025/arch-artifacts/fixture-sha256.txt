@@ -1,0 +1,8 @@
+c0098e26ef289ea6f4e1df5d50865c88cb7c4c206e76d5882ddf16884827f5b4  /home/arch/uni025-work/invalid-1.0-1-x86_64.pkg.tar.zst
+e82a37193cf918811b89cc4eb8328442476a3e122e298e317c40647de1ea203a  /home/arch/uni025-work/unify-external-test-1.0-1-x86_64.pkg.tar.zst
+258a7472db09eb73c1e1dfef286eb8825345933a741b0cadd1893ff7cdc4fc62  /home/arch/uni025-work/unify-external-test-1.1-1-x86_64.pkg.tar.zst
+f3237bfc4a3415e0263f16c67ccb231b7ab9f849d8eca65bb209023227f6a53e  /home/arch/uni025-work/unify-wrong-arch-1.0-1-aarch64.pkg.tar.zst
+30e4e4643a1f165fb7d845d10c2a4553bc5992ef684a02d0a74821b823389428  /home/arch/uni025-work/invalid-1.0-1-x86_64.pkg.tar.zst.sig
+a75bdfab3ed987499823c6925aa3f8e1b527385cd6752770a1f6865e806f64bd  /home/arch/uni025-work/unify-external-test-1.0-1-x86_64.pkg.tar.zst.sig
+861a358741d7306756fa37e0787b678defba37ca5548b888f7c3fc2768da4290  /home/arch/uni025-work/unify-external-test-1.1-1-x86_64.pkg.tar.zst.sig
+e95bc322722ae9d90e4823eb796d58cbfef891ce09c230ec89e42d5e5c2905d4  /home/arch/uni025-work/unify-wrong-arch-1.0-1-aarch64.pkg.tar.zst.sig

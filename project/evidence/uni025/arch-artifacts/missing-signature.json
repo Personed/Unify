@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "assinatura destacada obrigatória indisponível: No such file or directory (os error 2)",
+      "retryable": false
+    }
+  ]
+}

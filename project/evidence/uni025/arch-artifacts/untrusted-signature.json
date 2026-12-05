@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "assinatura existe, mas não tem validade full/ultimate no chaveiro nativo pacman",
+      "retryable": false
+    }
+  ]
+}
