@@ -1,0 +1,15 @@
+Package        Arch   Version      Repository         Size
+Removing:
+ unify-dnftest x86_64 0:2.0-1.fc44 unify-dnf-e2e  18.0   B
+Removing unused dependencies:
+ unify-dnfdep  x86_64 0:2.0-1.fc44 unify-dnf-e2e  17.0   B
+
+Transaction Summary:
+ Removing:           2 packages
+
+After this operation, 35 B will be freed (install 0 B, remove 35 B).
+Running transaction
+[1/3] Prepare transaction               100% | 166.0   B/s |   2.0   B |  00m00s
+[2/3] Removing unify-dnftest-0:2.0-1.fc 100% | 166.0   B/s |   1.0   B |  00m00s
+[3/3] Removing unify-dnfdep-0:2.0-1.fc4 100% |  12.0   B/s |   1.0   B |  00m00s
+Complete!

@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "provider_timeout",
+      "message": "timeout aguardando operação op-c29c2d8d73ed9436; último estado Queued/Queued; use `unify operation wait op-c29c2d8d73ed9436` para reconectar",
+      "retryable": true
+    }
+  ]
+}

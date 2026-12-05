@@ -1,0 +1,68 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "update",
+      "confidence": "provider_reported",
+      "created_at": 1796435350,
+      "effects": [
+        {
+          "description": "upgrade unify-dnfdep-0:2.0-1.fc44.x86_64, repositório unify-dnf-e2e substituindo 0:1.0-1.fc44",
+          "kind": "dnf_dependency_change",
+          "reversible": false
+        },
+        {
+          "description": "upgrade unify-dnftest-0:2.0-1.fc44.x86_64, repositório unify-dnf-e2e substituindo 0:1.0-1.fc44",
+          "kind": "dnf_target_update",
+          "reversible": false
+        },
+        {
+          "description": "arquivos de configuração e scripts seguem a política RPM do pacote; o Unify não executa purge nem remove dados fora da posse do pacote",
+          "kind": "dnf_configuration_native",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; DNF/RPM executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "754b36f1ac5d7940",
+      "expires_at": 1796435950,
+      "from_version": "1.0-1.fc44",
+      "id": "plan-d7ded758982782b7",
+      "preconditions": [
+        {
+          "description": "a resolução dnf com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "dnf_resolution_fingerprint"
+        },
+        {
+          "description": "lock fcntl do repositório de sistema DNF não está retido",
+          "kind": "native_locks_available"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "af2bf94cb78c8c26",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "unify-dnftest-0:2.0-1.fc44.x86_64",
+        "native_id": "unify-dnftest",
+        "origin": "unify-dnf-e2e",
+        "path": null,
+        "revision": "ff98968548621f964b96a0de98b9ab07d68997518e764e9293eca590bea916b6",
+        "source": {
+          "provider": "dnf",
+          "scope": "system"
+        },
+        "version": "1.0-1.fc44"
+      },
+      "to_version": "2.0-1.fc44"
+    }
+  },
+  "errors": []
+}

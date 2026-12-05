@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "simulação dnf saiu com exit status: 1 sem resolução confirmável: Updating and loading repositories:\nRepositories loaded.\nFailed to resolve the transaction:\nProblem: problem with installed package\n  - installed package unify-dnfconflict-a-1.0-1.fc44.x86_64 conflicts with unify-dnfconflict-b provided by unify-dnfconflict-b-1.0-1.fc44.x86_64 from unify-dnf-e2e\n  - package unify-dnfconflict-a-1.0-1.fc44.x86_64 from unify-dnf-e2e conflicts with unify-dnfconflict-b provided by unify-dnfconflict-b-1.0-1.fc44.x86_64 from unify-dnf-e2e\n  - conflicting requests\nYou can try to add to command line:\n  --allowerasing to allow removing of installed packages to resolve problems\n  --skip-broken to skip uninstallable packages",
+      "retryable": false
+    }
+  ]
+}

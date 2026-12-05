@@ -1,0 +1,20 @@
+Updating and loading repositories:
+Repositories loaded.
+Package              Arch   Version      Repository         Size
+Installing:
+ unify-dnfconflict-a x86_64 0:1.0-1.fc44 unify-dnf-e2e  24.0   B
+
+Transaction Summary:
+ Installing:         1 package
+
+Total size of inbound packages is 7 KiB. Need to download 7 KiB.
+After this operation, 24 B extra will be used (install 24 B, remove 0 B).
+[1/1] unify-dnfconflict-a-0:1.0-1.fc44. 100% |   3.2 MiB/s |   6.6 KiB |  00m00s
+--------------------------------------------------------------------------------
+[1/1] Total                             100% |   2.2 MiB/s |   6.6 KiB |  00m00s
+Running transaction
+[1/3] Verify package files              100% |   0.0   B/s |   1.0   B |  00m25s
+[2/3] Prepare transaction               100% |  37.0   B/s |   1.0   B |  00m00s
+[3/3] Installing unify-dnfconflict-a-0: 100% |   4.1 KiB/s | 296.0   B |  00m00s
+Warning: skipped OpenPGP checks for 1 package from repository: unify-dnf-e2e
+Complete!

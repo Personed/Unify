@@ -1,0 +1,68 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796435305,
+      "effects": [
+        {
+          "description": "install unify-dnftest-0:1.0-1.fc44.x86_64, repositório unify-dnf-e2e",
+          "kind": "dnf_target_install",
+          "reversible": false
+        },
+        {
+          "description": "install unify-dnfdep-0:1.0-1.fc44.x86_64, repositório unify-dnf-e2e",
+          "kind": "dnf_dependency_change",
+          "reversible": false
+        },
+        {
+          "description": "arquivos de configuração e scripts seguem a política RPM do pacote; o Unify não executa purge nem remove dados fora da posse do pacote",
+          "kind": "dnf_configuration_native",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; DNF/RPM executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "f1d62376a121b870",
+      "expires_at": 1796435905,
+      "from_version": null,
+      "id": "plan-eee1e265a946093e",
+      "preconditions": [
+        {
+          "description": "a resolução dnf com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "dnf_resolution_fingerprint"
+        },
+        {
+          "description": "lock fcntl do repositório de sistema DNF não está retido",
+          "kind": "native_locks_available"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "ed870c6cdd02bb99",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "unify-dnftest-0:1.0-1.fc44.x86_64",
+        "native_id": "unify-dnftest",
+        "origin": "unify-dnf-e2e",
+        "path": null,
+        "revision": "71de41f6c2d37cdcbc0f5f72ec485512eff61282fb835983d50de16ef700ba51",
+        "source": {
+          "provider": "dnf",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": "1.0-1.fc44"
+    }
+  },
+  "errors": []
+}

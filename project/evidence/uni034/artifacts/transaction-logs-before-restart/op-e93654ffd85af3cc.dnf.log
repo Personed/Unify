@@ -1,0 +1,12 @@
+Package              Arch   Version      Repository         Size
+Removing:
+ unify-dnfconflict-a x86_64 0:1.0-1.fc44 unify-dnf-e2e  24.0   B
+
+Transaction Summary:
+ Removing:           1 package
+
+After this operation, 24 B will be freed (install 0 B, remove 24 B).
+Running transaction
+[1/2] Prepare transaction               100% |  83.0   B/s |   1.0   B |  00m00s
+[2/2] Removing unify-dnfconflict-a-0:1. 100% |  17.0   B/s |   1.0   B |  00m00s
+Complete!

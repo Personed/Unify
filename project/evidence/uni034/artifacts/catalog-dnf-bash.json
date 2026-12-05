@@ -1,0 +1,217 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "catalog",
+  "status": "ok",
+  "data": {
+    "provider": "dnf",
+    "remote": null,
+    "results": [
+      {
+        "name": "bash",
+        "summary": "The GNU Bourne Again shell"
+      },
+      {
+        "name": "SwayNotificationCenter-bash-completion",
+        "summary": "Bash completion files for SwayNotificationCenter"
+      },
+      {
+        "name": "argbash",
+        "summary": "Bash argument parsing code generator"
+      },
+      {
+        "name": "augeas-bash-completion",
+        "summary": "Bash tab-completion for augeas"
+      },
+      {
+        "name": "autorandr-bash-completion",
+        "summary": "Bash completion for autorandr"
+      },
+      {
+        "name": "bash-argsparse",
+        "summary": "An high level argument parsing library for bash"
+      },
+      {
+        "name": "bash-color-prompt",
+        "summary": "Color prompt for bash shell"
+      },
+      {
+        "name": "bash-completion",
+        "summary": "Programmable completion for Bash"
+      },
+      {
+        "name": "bash-completion-devel",
+        "summary": "Development files for bash-completion"
+      },
+      {
+        "name": "bash-devel",
+        "summary": "Development headers for bash"
+      },
+      {
+        "name": "bash-doc",
+        "summary": "Documentation files for bash"
+      },
+      {
+        "name": "bash-preexec",
+        "summary": "preexec and precmd functions for Bash just like Zsh"
+      },
+      {
+        "name": "bash-preexec-all-users",
+        "summary": "bash-preexec init script for all users"
+      },
+      {
+        "name": "bashmount",
+        "summary": "A menu-driven bash script for mounting removable media"
+      },
+      {
+        "name": "cheat-bash-completion",
+        "summary": "Bash completion support for cheat"
+      },
+      {
+        "name": "coccinelle-bash-completion",
+        "summary": "Bash tab-completion for coccinelle"
+      },
+      {
+        "name": "devscripts-checkbashisms",
+        "summary": "Devscripts checkbashisms script"
+      },
+      {
+        "name": "drbd-bash-completion",
+        "summary": "Programmable bash completion support for drbdadm"
+      },
+      {
+        "name": "epix-bash-completion",
+        "summary": "Bash completion support for epix"
+      },
+      {
+        "name": "fyi-bash-completion",
+        "summary": "Bash completion files for fyi"
+      },
+      {
+        "name": "g3kb-switch-bash-completion",
+        "summary": "Bash completion for g3kb-switch"
+      },
+      {
+        "name": "gpaste-bash-completion",
+        "summary": "Bash completion for gpaste"
+      },
+      {
+        "name": "guestfs-tools-bash-completion",
+        "summary": "Bash tab-completion scripts for guestfs-tools"
+      },
+      {
+        "name": "libguestfs-bash-completion",
+        "summary": "Bash tab-completion scripts for libguestfs tools"
+      },
+      {
+        "name": "libloc-tools-bash-completion",
+        "summary": "Bash completion support for IPFire location tools"
+      },
+      {
+        "name": "libnbd-bash-completion",
+        "summary": "Bash tab-completion for libnbd"
+      },
+      {
+        "name": "libtree-sitter-bash",
+        "summary": "Bash grammar for Tree-sitter"
+      },
+      {
+        "name": "libtree-sitter-bash",
+        "summary": "Bash grammar for Tree-sitter"
+      },
+      {
+        "name": "libtree-sitter-bash-devel",
+        "summary": "Development files for libtree-sitter-bash"
+      },
+      {
+        "name": "libtree-sitter-bash-devel",
+        "summary": "Development files for libtree-sitter-bash"
+      },
+      {
+        "name": "mpibash-mpich",
+        "summary": "Mpibash MPICH binaries and libraries"
+      },
+      {
+        "name": "mpibash-mpich-examples",
+        "summary": "Example Scripts for MPICH mpibash"
+      },
+      {
+        "name": "mpibash-openmpi",
+        "summary": "Mpibash Open MPI binaries and libraries"
+      },
+      {
+        "name": "mpibash-openmpi-examples",
+        "summary": "Example Scripts for Open MPI mpibash"
+      },
+      {
+        "name": "nbdkit-bash-completion",
+        "summary": "Bash tab-completion for nbdkit"
+      },
+      {
+        "name": "nodejs-bash-language-server",
+        "summary": "A language server for Bash"
+      },
+      {
+        "name": "openqa-client-bash-completion",
+        "summary": "Bash Completion for openqa"
+      },
+      {
+        "name": "pcp-pmda-bash",
+        "summary": "Performance Co-Pilot (PCP) metrics for the Bash shell"
+      },
+      {
+        "name": "plasma-wallpapers-dynamic-builder-bash-completion",
+        "summary": "Bash completion support for plasma-wallpapers-dynamic-builder"
+      },
+      {
+        "name": "prboom-plus-bash-completion",
+        "summary": "Bash completion for prboom-plus"
+      },
+      {
+        "name": "python-avocado-bash",
+        "summary": "Avocado Test Framework Bash Utilities"
+      },
+      {
+        "name": "python-bashate-doc",
+        "summary": "Documentation for bashate module"
+      },
+      {
+        "name": "python-streamlink-bash-completion",
+        "summary": "Bash completion for streamlink"
+      },
+      {
+        "name": "python3-bashate",
+        "summary": "A pep8 equivalent for bash scripts"
+      },
+      {
+        "name": "python3-colcon-bash",
+        "summary": "Extension for colcon to provide Bash scripts"
+      },
+      {
+        "name": "python3-django-bash-completion",
+        "summary": "Bash completion files for Django"
+      },
+      {
+        "name": "python3-django5-bash-completion",
+        "summary": "Bash completion files for Django"
+      },
+      {
+        "name": "rust-tree-sitter-bash+default-devel",
+        "summary": "Bash grammar for tree-sitter"
+      },
+      {
+        "name": "rust-tree-sitter-bash-devel",
+        "summary": "Bash grammar for tree-sitter"
+      },
+      {
+        "name": "texlive-bashful",
+        "summary": "Invoke bash commands from within LaTeX"
+      }
+    ],
+    "scope": "system",
+    "term": "bash"
+  },
+  "errors": []
+}

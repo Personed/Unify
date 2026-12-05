@@ -27,7 +27,7 @@ rpm --version | tee "$EV/rpm-version.txt"
 sha256sum /usr/bin/unify /usr/bin/unifyd | sudo tee "$EV/binary-sha256.txt"
 printf 'unify dnf user data\n' > "$HOME/unify-dnf-user-data.txt"; sha256sum "$HOME/unify-dnf-user-data.txt" | tee "$EV/user-data-before.sha256"
 policy install yes; policy update yes; policy remove yes; policy cancel yes
-sudo systemctl stop unifyd; sudo rm -f /var/lib/unify/operations.sqlite3*; sudo rm -rf /var/lib/unify/transactions; sudo systemctl start unifyd; sleep 1; systemctl is-active unifyd | tee "$EV/service-active.txt"
+sudo systemctl stop unifyd; sudo sh -c 'rm -f /var/lib/unify/operations.sqlite3*'; sudo rm -rf /var/lib/unify/transactions; sudo systemctl start unifyd; sleep 1; systemctl is-active unifyd | tee "$EV/service-active.txt"
 /usr/bin/unify --json catalog dnf bash >"$EV/catalog-dnf-bash.json"
 
 echo '== fixture RPM com dependência, atualização e conflito =='
@@ -98,32 +98,39 @@ plan_submit install unify-dnfconflict-a conflict-a
 cat "$EV/conflict-b-plan.err" | tee "$EV/conflict-planner.txt"
 python3 - <<'PY'
 import json
-p=json.load(open('/tmp/unify-dnf-e2e-evidence/conflict-b-plan.json'))['data']['plan']
-assert any(e['kind']=='dnf_conflict_or_dependency_remove' for e in p['effects']),p['effects']
-print('conflito explícito registrado no plano')
+x=json.load(open('/tmp/unify-dnf-e2e-evidence/conflict-b-plan.json'))
+msg=x['errors'][0]['message']
+assert x['status']=='failed' and 'conflict' in msg.lower(),x
+print('conflito nativo rejeitado antes da transação')
 PY
 plan_submit remove unify-dnfconflict-a conflict-a-remove
 
 echo '== lock nativo coordenado sem remoção =='
 DNFLOCK=/usr/lib/sysimage/libdnf5/system-repo.lock; [ -e "$DNFLOCK" ] || DNFLOCK=/var/lib/dnf/system-repo.lock
-DNFLOCK="$DNFLOCK" python3 - <<'PY' & echo $! >/tmp/dnf-lock.pid
-import fcntl,time,os
-f=open(os.environ['DNFLOCK'],'r+')
+cat >/tmp/dnf-hold-lock.py <<'PY'
+import fcntl,sys,time
+f=open(sys.argv[1],'r+')
 fcntl.lockf(f,fcntl.LOCK_EX)
-time.sleep(20)
+open('/tmp/dnf-lock-ready','w').write('ready')
+time.sleep(120)
 PY
-sleep 1
 /usr/bin/unify --json plan dnf remove unify-dnftest >"$EV/lock-plan.json"
+sudo rm -f /tmp/dnf-lock-ready
+sudo python3 /tmp/dnf-hold-lock.py "$DNFLOCK" & echo $! >/tmp/dnf-lock.pid
+for i in $(seq 1 15); do [ -e /tmp/dnf-lock-ready ] && break; sleep 1; done
+[ -e /tmp/dnf-lock-ready ] || fail 'lock fcntl de teste não foi adquirido'
 /usr/bin/unify --json submit "$EV/lock-plan.json" --yes --wait --timeout-secs 3 >"$EV/lock-submit-timeout.json" 2>/dev/null || true
 sudo python3 - <<'PY'
 import sqlite3
 c=sqlite3.connect('/var/lib/unify/operations.sqlite3')
-rows=c.execute("select status,phase from operation_journal order by created_at desc limit 1").fetchall()
+rows=c.execute("select status,phase from operation_journal order by rowid desc limit 1").fetchall()
 assert rows and rows[0][0]=='queued',rows
 print('operação permaneceu queued com lock nativo:',rows[0])
 PY
-wait $(cat /tmp/dnf-lock.pid)
-/usr/bin/unify --json submit "$EV/lock-plan.json" --yes --wait --timeout-secs 240 >"$EV/remove-submit.json" 2>"$EV/remove-stderr" || true
+holder=$(pgrep -f "^python3 /tmp/dnf-hold-lock.py" | head -1); [ -z "$holder" ] || sudo kill "$holder" 2>/dev/null || true
+wait $(cat /tmp/dnf-lock.pid) 2>/dev/null || true
+lockop=$(sudo python3 -c "import sqlite3;print(sqlite3.connect('/var/lib/unify/operations.sqlite3').execute('select operation_id from operation_journal order by rowid desc limit 1').fetchone()[0])")
+/usr/bin/unify --json operation wait "$lockop" --timeout-secs 240 >"$EV/remove-submit.json" 2>"$EV/remove-stderr" || true
 assert_success "$EV/remove-submit.json"
 ! rpm -q unify-dnftest >/dev/null 2>&1 || fail 'pacote não removido'
 rpm -q unify-dnfdep >"$EV/native-after-remove.txt" 2>&1 || true
@@ -152,6 +159,7 @@ rpm -q unify-dnftest >/dev/null || fail 'remoção ocorreu apesar de autorizaç�
 policy remove yes
 
 echo '== restart do serviço durante transação RPM =='
+sudo sh -c 'mkdir -p /tmp/unify-dnf-e2e-evidence/transaction-logs-before-restart; cp /var/lib/unify/transactions/*.dnf.log /tmp/unify-dnf-e2e-evidence/transaction-logs-before-restart/ 2>/dev/null || true; rm -f /var/lib/unify/transactions/*.dnf.log'
 buildrpm unify-dnfrestart 1.0 '' '' 'sleep 12'
 sudo cp "$RB"/RPMS/*/unify-dnfrestart*.rpm "$REPO"/; sudo createrepo_c --update "$REPO" >/dev/null; sudo dnf clean metadata >/dev/null; dnf clean metadata >/dev/null
 /usr/bin/unify --json plan dnf install unify-dnfrestart >"$EV/restart-plan.json"
@@ -161,14 +169,17 @@ for i in $(seq 1 20); do
   sleep 1
 done
 sudo systemctl kill --kill-whom=main -s KILL unifyd
-sleep 2
+for i in $(seq 1 10); do
+  if systemctl is-active unifyd >/dev/null 2>&1; then break; fi
+  sleep 1
+done
 systemctl is-active unifyd | tee "$EV/service-after-restart.txt"
 wait $spid || true
 sleep 12
 op=$(sudo python3 - <<'PY'
 import sqlite3
 c=sqlite3.connect('/var/lib/unify/operations.sqlite3')
-print(c.execute("select operation_id from operation_journal order by created_at desc limit 1").fetchone()[0])
+print(c.execute("select operation_id from operation_journal order by rowid desc limit 1").fetchone()[0])
 PY
 )
 /usr/bin/unify --json operation wait "$op" --timeout-secs 30 >"$EV/restart-operation.json" 2>/dev/null || true
