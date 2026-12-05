@@ -1,0 +1,25 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "operation",
+  "status": "ok",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-54f5db6e1f99ae93-fccc9d138a613eae",
+      "operation_id": "op-ec175500913161d3",
+      "outcome_detail": "confirmado por nova consulta do provider",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "SuccessConfirmed"
+    },
+    "progress": [
+      "ipc_unavailable",
+      "Unknown/Verifying [nova consulta inconclusiva]",
+      "SuccessConfirmed/Completed [confirmado por nova consulta do provider]"
+    ]
+  },
+  "errors": []
+}

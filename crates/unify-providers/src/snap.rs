@@ -8,7 +8,7 @@ use std::{
 };
 use unify_core::{Capabilities, Installation, Provider, ProviderId, Scope, Source};
 
-const SNAPD_SOCKET: &str = "/run/snapd.socket";
+pub const SNAPD_SOCKET: &str = "/run/snapd.socket";
 const MAX_RESPONSE_BYTES: usize = 16 * 1024 * 1024;
 
 pub struct SnapQuery;
@@ -25,7 +25,7 @@ impl Provider for SnapQuery {
     }
 
     fn capabilities(&self) -> Capabilities {
-        Capabilities::READ_ONLY
+        crate::native_capabilities(ProviderId::Snap)
     }
 
     fn discover(&self) -> Result<Vec<Installation>> {
@@ -35,14 +35,45 @@ impl Provider for SnapQuery {
     }
 }
 
-fn read_snapd_api(socket_path: &Path) -> Result<Vec<u8>> {
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct SnapdHttpResponse {
+    pub status_code: u16,
+    pub body: Vec<u8>,
+}
+
+pub fn snapd_api_request(
+    socket_path: &Path,
+    method: &str,
+    path: &str,
+    body: Option<&[u8]>,
+) -> Result<SnapdHttpResponse> {
+    ensure!(
+        matches!(method, "GET" | "POST"),
+        "método snapd não permitido"
+    );
+    ensure!(
+        path.starts_with("/v2/") && path.len() <= 2048 && !path.chars().any(char::is_control),
+        "caminho snapd inválido"
+    );
     let mut socket = UnixStream::connect(socket_path)
         .with_context(|| format!("socket snapd {}", socket_path.display()))?;
     socket.set_read_timeout(Some(Duration::from_secs(10)))?;
     socket.set_write_timeout(Some(Duration::from_secs(10)))?;
-    socket.write_all(
-        b"GET /v2/snaps HTTP/1.1\r\nHost: localhost\r\nUser-Agent: unify/0.1\r\nAccept: application/json\r\nConnection: close\r\n\r\n",
-    )?;
+    let mut request = format!(
+        "{method} {path} HTTP/1.1\r\nHost: localhost\r\nUser-Agent: unify/0.1\r\nAccept: application/json\r\nConnection: close\r\n"
+    );
+    if let Some(body) = body {
+        ensure!(body.len() <= 64 * 1024, "requisição snapd excede 64 KiB");
+        request.push_str(&format!(
+            "Content-Type: application/json\r\nContent-Length: {}\r\n",
+            body.len()
+        ));
+    }
+    request.push_str("\r\n");
+    socket.write_all(request.as_bytes())?;
+    if let Some(body) = body {
+        socket.write_all(body)?;
+    }
     let mut raw = Vec::new();
     let mut buffer = [0_u8; 8192];
     loop {
@@ -56,10 +87,20 @@ fn read_snapd_api(socket_path: &Path) -> Result<Vec<u8>> {
         );
         raw.extend_from_slice(&buffer[..read]);
     }
-    parse_http_response(&raw)
+    parse_http_response_full(&raw)
 }
 
-fn parse_http_response(raw: &[u8]) -> Result<Vec<u8>> {
+fn read_snapd_api(socket_path: &Path) -> Result<Vec<u8>> {
+    let response = snapd_api_request(socket_path, "GET", "/v2/snaps", None)?;
+    ensure!(
+        response.status_code == 200,
+        "snapd respondeu HTTP {}",
+        response.status_code
+    );
+    Ok(response.body)
+}
+
+fn parse_http_response_full(raw: &[u8]) -> Result<SnapdHttpResponse> {
     let header_end = raw
         .windows(4)
         .position(|window| window == b"\r\n\r\n")
@@ -67,10 +108,11 @@ fn parse_http_response(raw: &[u8]) -> Result<Vec<u8>> {
     let header = std::str::from_utf8(&raw[..header_end]).context("cabeçalho snapd inválido")?;
     let mut lines = header.lines();
     let status = lines.next().context("resposta snapd sem status")?;
-    ensure!(
-        status.starts_with("HTTP/1.1 200") || status.starts_with("HTTP/1.0 200"),
-        "snapd respondeu {status}"
-    );
+    let status_code = status
+        .split_ascii_whitespace()
+        .nth(1)
+        .and_then(|value| value.parse::<u16>().ok())
+        .context("resposta snapd sem código HTTP")?;
     let mut chunked = false;
     for line in lines {
         if let Some((name, value)) = line.split_once(':') {
@@ -82,15 +124,16 @@ fn parse_http_response(raw: &[u8]) -> Result<Vec<u8>> {
         }
     }
     let body = &raw[header_end + 4..];
-    if chunked {
-        decode_chunked(body)
+    let body = if chunked {
+        decode_chunked(body)?
     } else {
         ensure!(
             body.len() <= MAX_RESPONSE_BYTES,
             "corpo snapd excede 16 MiB"
         );
-        Ok(body.to_vec())
-    }
+        body.to_vec()
+    };
+    Ok(SnapdHttpResponse { status_code, body })
 }
 
 fn decode_chunked(input: &[u8]) -> Result<Vec<u8>> {
@@ -196,12 +239,12 @@ fn required_string(value: Option<&Value>, field: &str, index: usize) -> Result<S
 
 #[cfg(test)]
 mod tests {
-    use super::{decode_chunked, parse_http_response};
+    use super::{decode_chunked, parse_http_response_full};
 
     #[test]
     fn decodes_chunked_snapd_response() {
         let raw = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nabcd\r\n3\r\nefg\r\n0\r\n\r\n";
-        assert_eq!(parse_http_response(raw).unwrap(), b"abcdefg");
+        assert_eq!(parse_http_response_full(raw).unwrap().body, b"abcdefg");
         assert_eq!(decode_chunked(b"0\r\n\r\n").unwrap(), b"");
     }
 }

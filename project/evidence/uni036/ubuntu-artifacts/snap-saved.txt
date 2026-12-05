@@ -1,0 +1,4 @@
+Set  Snap         Age    Version  Rev  Size  Notes
+1    hello-world  15.7m  6.4      29   124B  auto
+3    hello-world  2m19s  6.4      29   0B    auto, broken: invalid snapshot
+4    hello-world  12.9s  6.4      29   123B  auto

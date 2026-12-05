@@ -1,0 +1,21 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "operation",
+  "status": "ok",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-54f5db6e1f99ae93-fccc9d138a613eae",
+      "operation_id": "op-ec175500913161d3",
+      "outcome_detail": "snapd change 11 install-snap: Doing — Ensure prerequisites for \"hello-world\" are available [Done 1/1]; Download snap \"hello-world\" (29) from channel \"latest/stable\" [Do 0/1]; Fetch and check assertions for snap \"hello-world\" (29) [Do 0/1]",
+      "phase": "ProviderTransaction",
+      "schema_version": 1,
+      "status": "ProviderStarted"
+    },
+    "progress": []
+  },
+  "errors": []
+}

@@ -37,6 +37,9 @@ use unify_providers::{
         query_local_package_with_executable, query_package_info, query_sync_search,
         sync_database_state, PacmanSearchResult, PACMAN_SYSTEM_RESOURCE_KEY,
     },
+    snap_lifecycle::{
+        build_snap_plan, query_snap_search, SnapSearchResult, SNAP_SYSTEM_RESOURCE_KEY,
+    },
     zypper_lifecycle::{
         build_zypper_plan, query_zypper_search, zypper_locks_busy, ZypperSearchResult,
         ZYPPER as ZYPPER_BIN, ZYPPER_SYSTEM_LOCKS, ZYPPER_SYSTEM_RESOURCE_KEY,
@@ -81,6 +84,11 @@ pub(crate) enum CatalogCommand {
     /// Pesquisa pacotes no catálogo Zypper/RPM nativo.
     Zypper {
         /// Termo de busca repassado ao zypper.
+        term: String,
+    },
+    /// Pesquisa Snaps na loja consultada pelo snapd.
+    Snap {
+        /// Termo de busca repassado ao snapd.
         term: String,
     },
     /// Pesquisa pacotes no catálogo sync do Pacman.
@@ -145,6 +153,16 @@ pub(crate) enum ZypperPlanCommand {
 }
 
 #[derive(Subcommand)]
+pub(crate) enum SnapPlanCommand {
+    /// Planeja instalação de Snap strict exato no formato nome@trilha/risco.
+    Install { snap: String },
+    /// Planeja refresh de Snap instalado exato no formato nome@trilha/risco.
+    Update { snap: String },
+    /// Planeja remoção de Snap instalado exato sem purge.
+    Remove { snap: String },
+}
+
+#[derive(Subcommand)]
 pub(crate) enum FlatpakPlanAction {
     /// Planeja instalação de ref app completa.
     Install { remote: String, reference: String },
@@ -189,6 +207,11 @@ pub(crate) enum PlanCommand {
     Zypper {
         #[command(subcommand)]
         action: ZypperPlanCommand,
+    },
+    /// Planeja operação Snap system via snapd em Ubuntu tradicional.
+    Snap {
+        #[command(subcommand)]
+        action: SnapPlanCommand,
     },
     /// Planeja operação Pacman system.
     Pacman {
@@ -396,6 +419,23 @@ fn zypper_plan(action: &ZypperPlanCommand) -> Result<OperationPlan> {
         ZypperPlanCommand::Remove { package } => (OperationAction::Remove, package),
     };
     build_zypper_plan(operation, package, now()).map_err(anyhow::Error::msg)
+}
+
+fn snap_plan(action: &SnapPlanCommand) -> Result<OperationPlan> {
+    if !Path::new(unify_providers::snap::SNAPD_SOCKET).exists() {
+        return Err(cli_error(
+            ErrorCode::ProviderServiceUnavailable,
+            "socket snapd /run/snapd.socket indisponível; nenhuma operação foi planejada ou enviada",
+            false,
+            3,
+        ));
+    }
+    let (operation, snap) = match action {
+        SnapPlanCommand::Install { snap } => (OperationAction::Install, snap),
+        SnapPlanCommand::Update { snap } => (OperationAction::Update, snap),
+        SnapPlanCommand::Remove { snap } => (OperationAction::Remove, snap),
+    };
+    build_snap_plan(operation, snap, now()).map_err(anyhow::Error::msg)
 }
 
 fn flatpak_target(scope: Scope, reference: &str, remote: &str) -> Result<Installation> {
@@ -954,6 +994,7 @@ enum CatalogEntry {
     Apt(AptSearchResult),
     Dnf(DnfSearchResult),
     Zypper(ZypperSearchResult),
+    Snap(SnapSearchResult),
     Pacman(PacmanSearchResult),
     Flatpak { reference: String },
 }
@@ -1039,6 +1080,46 @@ pub(crate) fn run_catalog(command: &CatalogCommand) -> Result<CommandOutput> {
                     continue;
                 };
                 human.push_str(&format!("{}\t{}\n", row.name, printable(&row.summary)));
+            }
+            Ok(CommandOutput {
+                data: serde_json::to_value(data)?,
+                human,
+                failed: false,
+            })
+        }
+        CatalogCommand::Snap { term } => {
+            if !Path::new(unify_providers::snap::SNAPD_SOCKET).exists() {
+                return Err(cli_error(
+                    ErrorCode::ProviderServiceUnavailable,
+                    "socket snapd /run/snapd.socket indisponível; nenhuma busca foi executada",
+                    false,
+                    3,
+                ));
+            }
+            let results = query_snap_search(term)
+                .map_err(anyhow::Error::msg)?
+                .into_iter()
+                .map(CatalogEntry::Snap)
+                .collect();
+            let data = CatalogData {
+                provider: ProviderId::Snap,
+                scope: Scope::System,
+                term: term.clone(),
+                remote: None,
+                results,
+            };
+            let mut human = String::new();
+            for row in &data.results {
+                let CatalogEntry::Snap(row) = row else {
+                    continue;
+                };
+                human.push_str(&format!(
+                    "{}\t{}\t{}\t{}\n",
+                    row.name,
+                    row.version,
+                    printable(&row.publisher),
+                    printable(&row.summary)
+                ));
             }
             Ok(CommandOutput {
                 data: serde_json::to_value(data)?,
@@ -1162,6 +1243,7 @@ pub(crate) fn run_plan(command: &PlanCommand) -> Result<CommandOutput> {
         PlanCommand::Apt { action } => apt_plan(action)?,
         PlanCommand::Dnf { action } => dnf_plan(action)?,
         PlanCommand::Zypper { action } => zypper_plan(action)?,
+        PlanCommand::Snap { action } => snap_plan(action)?,
         PlanCommand::Pacman { action } => pacman_plan(action)?,
         PlanCommand::Flatpak { scope, action } => flatpak_plan(action, scope.scope())?,
         PlanCommand::Appimage { action } => appimage_plan(action)?,
@@ -1198,6 +1280,9 @@ fn resource_key_for_plan(plan: &OperationPlan) -> Result<String> {
         }
         ProviderId::Zypper if plan.target.source.scope == Scope::System => {
             Ok(ZYPPER_SYSTEM_RESOURCE_KEY.into())
+        }
+        ProviderId::Snap if plan.target.source.scope == Scope::System => {
+            Ok(SNAP_SYSTEM_RESOURCE_KEY.into())
         }
         ProviderId::Pacman if plan.target.source.scope == Scope::System => {
             Ok(PACMAN_SYSTEM_RESOURCE_KEY.into())
@@ -1319,7 +1404,12 @@ fn wait_terminal(
             }
         };
         let view: OperationView = serde_json::from_str(&text).context("OperationView inválida")?;
-        let state = format!("{}/{}", view.status, view.phase);
+        let state = match view.outcome_detail.as_deref() {
+            Some(detail) if !detail.is_empty() => {
+                format!("{}/{} [{}]", view.status, view.phase, detail)
+            }
+            _ => format!("{}/{}", view.status, view.phase),
+        };
         if state != last {
             progress.push(state.clone());
             last = state.clone();
@@ -1589,8 +1679,14 @@ mod tests {
             resource_key_for_plan(&zypper).unwrap(),
             ZYPPER_SYSTEM_RESOURCE_KEY
         );
+        let mut snap = plan.clone();
+        snap.target.source.provider = ProviderId::Snap;
+        assert_eq!(
+            resource_key_for_plan(&snap).unwrap(),
+            SNAP_SYSTEM_RESOURCE_KEY
+        );
         let mut unsupported = plan;
-        unsupported.target.source.provider = ProviderId::Snap;
+        unsupported.target.source.provider = ProviderId::DesktopEntry;
         assert!(resource_key_for_plan(&unsupported).is_err());
     }
 }

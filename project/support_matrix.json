@@ -276,6 +276,19 @@
       "scope": "v1,foundation",
       "operation": "zypper_system_install_update_remove",
       "evidenceCommit": "9e12ebdd624e857d303b4dae6da1f5d41ecc7a4b"
+    },
+    {
+      "system": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "provider": "snap",
+      "evidenceClass": "qemu_ubuntu_vm",
+      "inventory": "unverified",
+      "lifecycle": "lifecycle_validated",
+      "flatpak": "unverified",
+      "scope": "v1,foundation",
+      "operation": "snap_system_install_update_remove",
+      "evidenceCommit": "2acda4ed8fd185a2ad0fc80653327d2a49fac244"
     }
   ],
   "requirementTaskGateLinks": [

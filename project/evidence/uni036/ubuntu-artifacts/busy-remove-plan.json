@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "remove",
+      "confidence": "provider_reported",
+      "created_at": 1796440552,
+      "effects": [
+        {
+          "description": "remover hello-world revisão 29 do canal latest/stable via snapd sem purge",
+          "kind": "snap_target_remove",
+          "reversible": false
+        },
+        {
+          "description": "a remoção não usa purge; snapshots/dados gerenciados pelo snapd seguem a política nativa e não são apagados pelo Unify",
+          "kind": "snap_data_snapshot_native",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; snapd executa uma change assíncrona nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "ee32e4b2619a3372",
+      "expires_at": 1796441152,
+      "from_version": "6.4",
+      "id": "plan-dfa57ce48c71da57",
+      "preconditions": [
+        {
+          "description": "revisão, versão, canal, confinement e estado instalado permanecem idênticos antes do despacho",
+          "kind": "snapd_resolution_fingerprint"
+        },
+        {
+          "description": "não há outra change snapd em progresso no momento do despacho",
+          "kind": "snapd_change_queue_available"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "ac2d012c27536da1",
+      "target": {
+        "architecture": "amd64",
+        "locator": "hello-world@29/latest/stable",
+        "native_id": "hello-world",
+        "origin": "latest/stable",
+        "path": null,
+        "revision": "2ae2daa414e8bcf4c193add0e6623e88161633de20f7c8d995f2ec4b5e3e7e1d",
+        "source": {
+          "provider": "snap",
+          "scope": "system"
+        },
+        "version": "6.4"
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}

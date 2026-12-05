@@ -8,7 +8,8 @@ pub mod flatpak;
 mod packages;
 pub mod pacman;
 mod process;
-mod snap;
+pub mod snap;
+pub mod snap_lifecycle;
 mod zypper;
 pub mod zypper_lifecycle;
 

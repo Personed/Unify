@@ -1,0 +1,4 @@
+request POST /v2/snaps/hello-world {"action":"install","channel":"latest/stable"}
+response {"change":"11","result":null,"status":"Accepted","status-code":202,"type":"async"}
+snapd-change: 11
+change snapd change 11 install-snap: Doing — Ensure prerequisites for "hello-world" are available [Done 1/1]; Download snap "hello-world" (29) from channel "latest/stable" [Do 0/1]; Fetch and check assertions for snap "hello-world" (29) [Do 0/1]

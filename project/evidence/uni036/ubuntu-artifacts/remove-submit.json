@@ -1,0 +1,31 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "ok",
+  "data": {
+    "operation": {
+      "cancel_requested": false,
+      "idempotency_key": "unify-cli-plan-dfa57ce48c71da57-5aa444e997cfb8a3",
+      "operation_id": "op-dc0cb28f25f05966",
+      "outcome_detail": "confirmado por nova consulta do provider",
+      "phase": "Completed",
+      "schema_version": 1,
+      "status": "SuccessConfirmed"
+    },
+    "progress": [
+      "Queued/Queued",
+      "ProviderStarted/ProviderTransaction [snapd change 13 remove-snap: Do — Run remove hook of \"hello-world\" snap if present [Done 1/1]; Disconnect interfaces of snap \"hello-world\" [Do 0/1]; Save data of snap \"hello-world\" in automatic snapshot set #6 [Do 0/1]]",
+      "SuccessConfirmed/Completed [confirmado por nova consulta do provider]"
+    ],
+    "submission": {
+      "caller": ":1.104",
+      "duplicate": false,
+      "operation_id": "op-dc0cb28f25f05966",
+      "schema_version": 1
+    }
+  },
+  "errors": []
+}

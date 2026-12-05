@@ -109,13 +109,26 @@ A referência operacional desta atualização é o commit `9e12ebdd624e857d303b4
 
 Limites: somente essa VM openSUSE Leap 16.0 x86_64. Não qualifica Tumbleweed, SLES, outras arquiteturas, derivados, MicroOS/transactional-update, reparo, rollback, `.rpm` solto ou agente gráfico interativo.
 
+## Lifecycle Snap validado em UNI-036
+
+A referência operacional desta atualização é a evidência em `project/evidence/uni036/` da candidata que a introduz. A validação usa uma VM QEMU/KVM descartável Ubuntu 24.04 x86_64 com systemd, D-Bus, Polkit e snapd reais. Garantias completas estão em [SNAP_LIFECYCLE.md](SNAP_LIFECYCLE.md).
+
+| Fluxo | Resultado observado |
+| --- | --- |
+| Instalação | Canal explícito, change assíncrona snapd, tarefas em `outcome_detail` e confirmação por nova consulta. |
+| Atualização | Revisão antiga 27 atualizada para a revisão estável observada no canal `latest/stable`. |
+| Remoção | Sem `purge`; snapshot/dados nativos preservados quando o snapd recusou remover diretório não vazio, e remoção posterior confirmada após limpeza descartável do artefato de teste. |
+| Falhas | Autorização negada antes do provider, snapd indisponível, plano obsoleto, daemon ocupado e restart do serviço exercitados sem intercalação de mutações concorrentes. |
+
+Limites: somente a linha Ubuntu 24.04 x86_64 da matriz; apps strict com canal explícito; sem classic/devmode/jailmode/base, branches, `.snap` local, rollback, reparo ou atomicidade com outros providers.
+
 ## Evidências por capacidade
 
 | Capacidade | Evidência existente | Limite |
 | --- | --- | --- |
 | APT | Lifecycle system validado nas VMs Ubuntu 24.04/Debian 13 descritas na seção UNI-033, com simulação fingerprintada, dependências/conflitos explícitos, conffiles preservados, locks fcntl e reconciliação. | Somente essas duas VMs x86_64; sem purge, reparo, rollback, atomicidade global ou qualificação de derivados/outras arquiteturas. |
 | Flatpak | Lifecycle user/system validado em VMs Arch e Ubuntu 24.04 descritas na seção UNI-021, com refs/remotes explícitos, owner UID, confirmação de efeitos/permissões, preservação de dados e nova consulta nativa. | Somente essas duas VMs x86_64; busca limitada a refs, sem instalações nomeadas, rollback, atomicidade entre refs/providers ou qualificação de outras distribuições. |
-| Snap | API snapd `/v2/snaps` no socket do sistema; em Ubuntu 22.04.5/snapd 2.76 o scan do Unify publicou 4 instalações, mesmo total da resposta real da API; fixtures preservam revisão/canal. | Inventário somente leitura; identidade não prova posse nem autoriza escrita. |
+| Snap | Lifecycle system validado na VM Ubuntu 24.04 da seção UNI-036, usando API snapd real com canal explícito, changes assíncronas e confirmação de estado. Inventário anterior: em Ubuntu 22.04.5/snapd 2.76 o scan publicou 4 instalações, mesmo total da API. | Somente apps strict e a linha validada; identidade/capability não cobrem classic/base/branches, rollback nem outras distribuições. |
 | AppImage | Leitura passiva de cabeçalhos, fixtures, descoberta sem execução e lifecycle user de importação/atualização/remoção validado na VM Ubuntu descrita nas seções UNI-026/027. | Não monta nem executa arquivos; somente escopo user; atualização exige digest completo fixo e URL HTTPS/arquivo local; rollback, autenticação de procedência e outras distribuições não qualificadas. |
 | Lançadores XDG | Fixtures de parser e vínculos exatos; registro histórico de 53 lançadores de sistema no host Debian, 11 vínculos AppStream e nenhum lançador de usuário. | `Exec` não é executado; descoberta e identidade não estabelecem posse de pacote ou capacidade de remoção. |
 | Zypper | Lifecycle system validado na VM openSUSE Leap 16.0 da seção UNI-035; inventário também validado em contêiner. Registro anterior: em `opensuse/leap:16.0` sem rede, `/usr/bin/zypper ... --installed-only` saiu 106 por repositório não renovado, mas emitiu 115 solvables instalados; o scan do Unify publicou 115. Comparação com RPM: 121 linhas menos 6 pseudopacotes `gpg-pubkey` = 115. | O resultado aceito com status 106 precisa ser completo antes de substituir o snapshot; falhas de parse continuam preservando o snapshot anterior. |

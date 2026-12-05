@@ -64,6 +64,8 @@ pub struct OperationView {
     pub phase: String,
     pub cancel_requested: bool,
     pub idempotency_key: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outcome_detail: Option<String>,
 }
 
 pub fn validate_submit_json(input: &str) -> Result<SubmitOperationRequest> {
@@ -544,6 +546,7 @@ impl Manager {
             phase: format!("{:?}", record.phase),
             cancel_requested: record.cancel_requested,
             idempotency_key: record.idempotency_key,
+            outcome_detail: record.outcome_detail,
         })
         .map_err(|e| fdo::Error::Failed(e.to_string()))
     }

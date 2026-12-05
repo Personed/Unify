@@ -12,7 +12,7 @@ A CLI pública continua sem elevação. Planejamento e buscas usam somente consu
 
 `unify plan` não executa mutação. `unify submit` exige confirmação vinculada ao `plan.id` e ao `effects_fingerprint`; em modo não interativo a ausência de `--yes` retorna `invalid_usage` antes de qualquer contato com o serviço. Em terminal interativo sem `--yes`, a CLI mostra o plano e exige digitar o identificador exato. Um plano expirado é rejeitado antes da submissão. A chave idempotente padrão é única por invocação da CLI para não confundir intenções distintas com a mesma forma de plano. Um automação que precise repetir com segurança uma submissão incerta deve persistir e informar a mesma `--idempotency-key`; o serviço deduplica somente quando todos os campos da operação coincidem.
 
-`unify submit --wait` e `unify operation wait` retornam estados terminais `SuccessConfirmed`, `Failed`, `Cancelled` ou `PartialFailure`. `SuccessConfirmed` é o único resultado tratado como sucesso. O array `progress` registra transições `status/phase` observadas; `ipc_unavailable` registra indisponibilidade transitória durante a espera. O timeout não cancela a operação: reconecte com o mesmo identificador. O detalhe final da transação permanece no journal/log do serviço; a view IPC pública expõe identificador, fase, estado, cancelamento e chave idempotente.
+`unify submit --wait` e `unify operation wait` retornam estados terminais `SuccessConfirmed`, `Failed`, `Cancelled` ou `PartialFailure`. `SuccessConfirmed` é o único resultado tratado como sucesso. O array `progress` registra transições `status/phase` observadas; `ipc_unavailable` registra indisponibilidade transitória durante a espera. O timeout não cancela a operação: reconecte com o mesmo identificador. A view IPC pública expõe identificador, fase, estado, cancelamento, chave idempotente e `outcome_detail` quando presente; providers assíncronos como Snap podem atualizar esse detalhe com o resumo da change/tarefas enquanto executam.
 
 ## Catálogo
 
@@ -25,6 +25,9 @@ unify --json catalog dnf TERMO
 
 # Zypper/RPM system: consulta zypper nativa, sem mutação
 unify --json catalog zypper TERMO
+
+# Snap system: consulta a loja pelo snapd, sem mutação
+unify --json catalog snap TERMO
 
 # Pacman system: consulta sync nativa, sem mutação
 unify --json catalog pacman TERM
@@ -53,6 +56,11 @@ unify --json plan apt install PACOTE[:ARQUITETURA] > apt-install.json
 unify --json plan apt update PACOTE[:ARQUITETURA] > apt-update.json
 unify --json plan apt remove PACOTE[:ARQUITETURA] > apt-remove.json
 
+# Snap system em Ubuntu tradicional validado; canal explícito é obrigatório
+unify --json plan snap install NOME@TRILHA/RISCO > snap-install.json
+unify --json plan snap update NOME@TRILHA/RISCO > snap-update.json
+unify --json plan snap remove NOME@TRILHA/RISCO > snap-remove.json
+
 # Pacman, sempre escopo system porque o backend é o sistema nativo
 unify --json plan pacman install PACOTE > pacman-install.json
 unify --json plan pacman update PACOTE > pacman-update.json
@@ -73,7 +81,7 @@ unify --json plan appimage update DIGEST_ATUAL DIGEST_NOVO --url https://HOST/NO
 unify --json plan appimage remove DIGEST > appimage-remove.json
 ```
 
-A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: Zypper usa pacote/arquitetura exatos, edição/repositório nativos e fingerprint da solução `zypper --dry-run`; DNF usa pacote/arquitetura exatos, NEVRA canônico e fingerprint da solução `dnf --assumeno`; APT usa pacote/arquitetura exatos e fingerprint da solução `apt-get --simulate`; Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
+A saída `--json` de `plan` é o envelope público da CLI e contém `data.plan`. `unify submit` aceita esse envelope, um objeto `{ "plan": ... }` ou um plano serializado diretamente. O plano é a prova de seleção: Snap usa nome/canal explícitos, revisão/confinement/publisher reportados pelo snapd/loja e fingerprint do estado consultado; Zypper usa pacote/arquitetura exatos, edição/repositório nativos e fingerprint da solução `zypper --dry-run`; DNF usa pacote/arquitetura exatos, NEVRA canônico e fingerprint da solução `dnf --assumeno`; APT usa pacote/arquitetura exatos e fingerprint da solução `apt-get --simulate`; Pacman usa pacote exato; Flatpak usa remote/ref/escopo exatos e `owner_uid` para user; AppImage usa digest SHA-256 e origem `filehex:`/`urlhex:` byte-exata. Nomes amigáveis não selecionam instalações mutáveis.
 
 ## Diagnóstico e reparo limitado
 
@@ -104,7 +112,7 @@ Com `--json`, todas as respostas usam o envelope `unify.cli` v1. Falhas antes da
 
 ## Limites
 
-- Providers implementados nesta CLI: DNF system na plataforma validada de UNI-034, APT system nas plataformas validadas de UNI-033, Pacman system, Flatpak user/system e AppImage gerenciada user. Zypper, Snap e demais escopos permanecem sem execução CLI validada nesta revisão.
+- Providers implementados nesta CLI: Snap system na plataforma validada de UNI-036, Zypper system na plataforma validada de UNI-035, DNF system na plataforma validada de UNI-034, APT system nas plataformas validadas de UNI-033, Pacman system, Flatpak user/system e AppImage gerenciada user. Demais providers/escopos não listados permanecem sem execução CLI validada nesta revisão.
 - A CLI não executa AppImages nem comandos `Exec` descobertos.
-- A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-026, UNI-027, UNI-033 e UNI-034. As garantias APT estão em `docs/APT_LIFECYCLE.md` e as DNF em `docs/DNF_LIFECYCLE.md`.
+- A transação concreta continua pertencendo ao backend nativo e ao serviço já validados em UNI-020, UNI-021, UNI-026, UNI-027, UNI-033, UNI-034, UNI-035 e UNI-036. As garantias APT estão em `docs/APT_LIFECYCLE.md` e as DNF em `docs/DNF_LIFECYCLE.md`.
 - Rollback público, operações compostas entre providers e atomicidade global continuam indisponíveis. O reparo Pacman é limitado à base sync e não é rollback de aplicações.
