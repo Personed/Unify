@@ -1,0 +1,367 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "catalog",
+  "status": "ok",
+  "data": {
+    "provider": "zypper",
+    "remote": null,
+    "results": [
+      {
+        "architecture": "noarch",
+        "edition": "17+719.8c7f35ad2-160000.14.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+699.92879916c-160000.13.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+647.daf9950fc-160000.12.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+617.fad444ba8-160000.11.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+570.fe7244a50-160000.10.2",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+570.fe7244a50-160000.10.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+552.696adcca2-160000.9.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+502.a135c718e-160000.8.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+461.2289ec0b6-160000.7.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+427.52990b794-160000.6.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "17+359.34bc8cc0b-160000.5.1",
+        "name": "agama-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.13.2-bp160.1.14",
+        "name": "alacritty-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "35.0.2-bp160.1.1",
+        "name": "android-tools-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.21-bp160.1.13",
+        "name": "ansifilter-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "18.3.0-bp160.1.14",
+        "name": "atuin-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "1.14.1-160000.2.2",
+        "name": "augeas-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "1.15.0.1709469470-bp160.1.9",
+        "name": "autorandr-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "5.2.37-160000.2.2",
+        "name": "bash",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.12.0-160000.3.1",
+        "name": "bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.12.0-160000.2.2",
+        "name": "bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.12.0-160000.3.1",
+        "name": "bash-completion-devel",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.12.0-160000.2.2",
+        "name": "bash-completion-devel",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.12.0-160000.3.1",
+        "name": "bash-completion-doc",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.12.0-160000.2.2",
+        "name": "bash-completion-doc",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "5.2.37-160000.2.2",
+        "name": "bash-devel",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "5.2.37-160000.2.2",
+        "name": "bash-doc",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.7.1-bp160.2.1",
+        "name": "bash-git-prompt",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.7.1-bp160.1.2",
+        "name": "bash-git-prompt",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "5.2.37-160000.2.2",
+        "name": "bash-lang",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "5.2.37-160000.2.2",
+        "name": "bash-loadables",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "5.2.37-160000.2.2",
+        "name": "bash-sh",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.24.0-bp160.1.1",
+        "name": "bat-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "4.2.0-bp160.1.3",
+        "name": "bootiso-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "1.4.0-bp160.1.12",
+        "name": "borgbackup-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "7.5.0-160000.2.3",
+        "name": "bpftool-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "7.5.0-160000.2.2",
+        "name": "bpftool-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "6.14-160000.2.2",
+        "name": "btrfsprogs-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "1.4.0+2-bp160.1.2",
+        "name": "budgie-control-center-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.7.1-bp160.1.1",
+        "name": "bugwarden-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.6.0-bp160.1.1",
+        "name": "bugwarden-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.5.0-bp160.1.1",
+        "name": "bugwarden-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.4.0-bp160.1.1",
+        "name": "bugwarden-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.35.1-bp160.1.13",
+        "name": "buildpacks-cli-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.10.0-bp160.1.8",
+        "name": "caddy-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.22.2-160000.2.2",
+        "name": "checkbashisms",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "2.52.3-bp160.1.13",
+        "name": "chezmoi-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "x86_64",
+        "edition": "19-bp160.1.13",
+        "name": "clevis-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.7.1~0-160000.2.2",
+        "name": "cnf-bash",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "1.0+git.20220402.ec8fccc-bp160.1.13",
+        "name": "compleat-bash",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      },
+      {
+        "architecture": "noarch",
+        "edition": "0.56.0-bp160.1.13",
+        "name": "conftest-bash-completion",
+        "repository": "repo-oss (16.0)",
+        "summary": ""
+      }
+    ],
+    "scope": "system",
+    "term": "bash"
+  },
+  "errors": []
+}

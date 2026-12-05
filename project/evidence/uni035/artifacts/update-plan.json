@@ -1,0 +1,68 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "update",
+      "confidence": "provider_reported",
+      "created_at": 1796438154,
+      "effects": [
+        {
+          "description": "upgrade package unify-zypperdep-2.0-1.x86_64 , repositório unify-zypper-e2e",
+          "kind": "zypper_dependency_change",
+          "reversible": false
+        },
+        {
+          "description": "upgrade package unify-zyppertest-2.0-1.x86_64 , repositório unify-zypper-e2e",
+          "kind": "zypper_target_update",
+          "reversible": false
+        },
+        {
+          "description": "arquivos de configuração e scripts seguem a política RPM do pacote; o Unify não executa purge nem remove dados fora da posse do pacote",
+          "kind": "zypper_configuration_native",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; Zypper/RPM executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "9e350451126f6df6",
+      "expires_at": 1796438754,
+      "from_version": "1.0-1",
+      "id": "plan-f2c666fec7485b6d",
+      "preconditions": [
+        {
+          "description": "a resolução zypper com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "zypper_resolution_fingerprint"
+        },
+        {
+          "description": "lock nativo do sistema Zypper/libzypp não está retido",
+          "kind": "native_locks_available"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "92176a77c488e63b",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "unify-zyppertest-2.0-1.x86_64",
+        "native_id": "unify-zyppertest",
+        "origin": "unify-zypper-e2e",
+        "path": null,
+        "revision": "d435650c540d87adc881de80dc714b387efdac9a434614d27106543cd1ede803",
+        "source": {
+          "provider": "zypper",
+          "scope": "system"
+        },
+        "version": "1.0-1"
+      },
+      "to_version": "2.0-1"
+    }
+  },
+  "errors": []
+}

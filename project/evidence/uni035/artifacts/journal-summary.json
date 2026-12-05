@@ -1,0 +1,51 @@
+[
+  [
+    "op-d9e7477b5337e76e",
+    "install",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-694e63dba0846482",
+    "update",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-ceb991142a1f9971",
+    "install",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-b3dc99c1d3933e74",
+    "remove",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-cdd9ac6ad3e11ac4",
+    "remove",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ],
+  [
+    "op-f4ba492040c62c0a",
+    "install",
+    "failed",
+    "completed",
+    "plano rejeitado antes da transação: resolução zypper não contém pacotes"
+  ],
+  [
+    "op-ca3cf0063c99058b",
+    "install",
+    "success_confirmed",
+    "completed",
+    "confirmado por nova consulta do provider"
+  ]
+]

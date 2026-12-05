@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "remove",
+      "confidence": "provider_reported",
+      "created_at": 1796438163,
+      "effects": [
+        {
+          "description": "remove package unify-zypperconflict-a-1.0-1.x86_64 , repositório @System",
+          "kind": "zypper_target_remove",
+          "reversible": false
+        },
+        {
+          "description": "arquivos de configuração e scripts seguem a política RPM do pacote; o Unify não executa purge nem remove dados fora da posse do pacote",
+          "kind": "zypper_configuration_native",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; Zypper/RPM executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "0f9b32fc8e8f317b",
+      "expires_at": 1796438763,
+      "from_version": "1.0-1",
+      "id": "plan-d7ecda9807a99f88",
+      "preconditions": [
+        {
+          "description": "a resolução zypper com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "zypper_resolution_fingerprint"
+        },
+        {
+          "description": "lock nativo do sistema Zypper/libzypp não está retido",
+          "kind": "native_locks_available"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "036cc6edad4c7c4d",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "unify-zypperconflict-a-1.0-1.x86_64",
+        "native_id": "unify-zypperconflict-a",
+        "origin": "@System",
+        "path": null,
+        "revision": "9c1e938ee420d8a3e6a3d8e5b396f8603646954ef7bdf9e9fe8f9418b736e86a",
+        "source": {
+          "provider": "zypper",
+          "scope": "system"
+        },
+        "version": "1.0-1"
+      },
+      "to_version": null
+    }
+  },
+  "errors": []
+}

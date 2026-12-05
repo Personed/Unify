@@ -734,6 +734,32 @@
         "https://github.com/Personed/Unify/blob/devin/1796429603-uni034-dnf-lifecycle/project/evidence/uni034/README.md",
         "https://github.com/Personed/Unify/tree/devin/1796429603-uni034-dnf-lifecycle/project/evidence/uni034/artifacts"
       ]
+    },
+    "UNI-035": {
+      "status": "passed",
+      "commit": "9e12ebdd624e857d303b4dae6da1f5d41ecc7a4b",
+      "environment": "VM QEMU/KVM descartável openSUSE Leap 16.0 Minimal x86_64 com systemd, D-Bus, Polkit, Zypper 1.14.101, libzypp 17.38.16 e RPM 4.20.1 reais. CLI uid 1000 sem elevação; mutações somente via dev.unify.Manager1. Binários debug candidatos exatos: unify SHA-256 903f024dfa07bf720add0d74d914d21719a9d02424351cbfd5c7217f4b5f4958, unifyd SHA-256 67fe0f1382839fd1c533772b5ecfec172df773f292c7c649e4c19e8aec0e94c1. Política Polkit descartável permitia yes fora do cenário de autorização negada; sem agente gráfico interativo.",
+      "commands": [
+        "cargo fmt --all -- --check",
+        "cargo +1.85.1 clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo test --locked --workspace",
+        "python3 scripts/project.py check",
+        "python3 -m unittest discover -s tests/project -v",
+        "python3 -m unittest discover -s tests/failure_harness -v",
+        "python3 scripts/project.py render",
+        "E2E openSUSE: project/evidence/uni035/opensuse-e2e.sh"
+      ],
+      "summary": "Zypper system em openSUSE Leap tradicional executa install/update/remove via zypper/RPM com edição, arquitetura, repositório, efeitos da resolução e fingerprint reproduzido antes do despacho. A VM validou instalação com dependência, atualização 1.0→2.0 com dependência, remoção, conflito duro recusado no planejamento, lock pid nativo /run/zypp.pid preservado com operação queued, plano obsoleto rejeitado, autorização negada antes do provider e restart do serviço durante transação RPM. Seis operações mutáveis principais terminaram success_confirmed; dados fora da posse do pacote permaneceram byte a byte idênticos. Limites: somente Leap 16.0 Minimal x86_64; sem Tumbleweed/SLES, outras arquiteturas, MicroOS/transactional-update, derivados, reparo, rollback, .rpm solto nem agente gráfico.",
+      "validatedAt": "2026-12-05T02:37:10Z",
+      "reviewer": "Devin — implementação, testes de contrato e evidência E2E em VM descartável",
+      "reviewedAt": "2026-12-05T02:37:10Z",
+      "links": [
+        "https://github.com/Personed/Unify/commit/9e12ebdd624e857d303b4dae6da1f5d41ecc7a4b",
+        "https://github.com/Personed/Unify/pull/76",
+        "https://github.com/Personed/Unify/blob/devin/1796436189-uni035-zypper-lifecycle/docs/ZYPPER_LIFECYCLE.md",
+        "https://github.com/Personed/Unify/blob/devin/1796436189-uni035-zypper-lifecycle/project/evidence/uni035/README.md",
+        "https://github.com/Personed/Unify/tree/devin/1796436189-uni035-zypper-lifecycle/project/evidence/uni035/artifacts"
+      ]
     }
   },
   "gateEvidence": {

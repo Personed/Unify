@@ -1,0 +1,192 @@
+== ambiente ==
+NAME="openSUSE Leap"
+VERSION="16.0"
+ID="opensuse-leap"
+ID_LIKE="suse opensuse"
+VERSION_ID="16.0"
+PRETTY_NAME="openSUSE Leap 16.0"
+ANSI_COLOR="0;32"
+CPE_NAME="cpe:/o:opensuse:leap:16.0"
+BUG_REPORT_URL="https://bugs.opensuse.org"
+HOME_URL="https://www.opensuse.org/"
+DOCUMENTATION_URL="https://en.opensuse.org/Portal:Leap"
+LOGO="distributor-logo-Leap"
+x86_64
+zypper 1.14.101
+RPM version 4.20.1
+903f024dfa07bf720add0d74d914d21719a9d02424351cbfd5c7217f4b5f4958  /usr/bin/unify
+67fe0f1382839fd1c533772b5ecfec172df773f292c7c649e4c19e8aec0e94c1  /usr/bin/unifyd
+b4a509b25f733a427f6e167632fe96071eebed79600926be60fb5331083eb13e  /home/opensuse/unify-zypper-user-data.txt
+active
+== fixture RPM com dependência, atualização e conflito ==
+warning: Could not canonicalize hostname: unify-opensuse-zypper-e2e
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build
++ /usr/bin/rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build/BUILDROOT
++ /usr/bin/mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build
++ /usr/bin/mkdir /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build/BUILDROOT/usr/share/unify-zypperdep
++ echo unify-zypperdep-1.0
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-suse
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build
++ test -d /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build
++ rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    Could not canonicalize hostname: unify-opensuse-zypper-e2e
+warning: Could not canonicalize hostname: unify-opensuse-zypper-e2e
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build
++ /usr/bin/rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build/BUILDROOT
++ /usr/bin/mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build
++ /usr/bin/mkdir /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build/BUILDROOT/usr/share/unify-zyppertest
++ echo unify-zyppertest-1.0
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-suse
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build
++ test -d /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build
++ rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    Could not canonicalize hostname: unify-opensuse-zypper-e2e
+warning: Could not canonicalize hostname: unify-opensuse-zypper-e2e
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build
++ /usr/bin/rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build/BUILDROOT
++ /usr/bin/mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build
++ /usr/bin/mkdir /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build/BUILDROOT/usr/share/unify-zypperconflict-a
++ echo unify-zypperconflict-a-1.0
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-suse
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build
++ test -d /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build
++ rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-a-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    Could not canonicalize hostname: unify-opensuse-zypper-e2e
+warning: Could not canonicalize hostname: unify-opensuse-zypper-e2e
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build
++ /usr/bin/rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build/BUILDROOT
++ /usr/bin/mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build
++ /usr/bin/mkdir /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build/BUILDROOT/usr/share/unify-zypperconflict-b
++ echo unify-zypperconflict-b-1.0
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-suse
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build
++ test -d /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build
++ rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperconflict-b-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    Could not canonicalize hostname: unify-opensuse-zypper-e2e
+== instalação real com dependência ==
+unify-zyppertest-1.0-1.x86_64
+unify-zypperdep-1.0-1.x86_64
+plano preservou NEVRA, origem, dependência e fingerprint
+== atualização real com dependência ==
+warning: Could not canonicalize hostname: unify-opensuse-zypper-e2e
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build
++ /usr/bin/rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build/BUILDROOT
++ /usr/bin/mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build
++ /usr/bin/mkdir /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build/BUILDROOT
++ mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build/BUILDROOT/usr/share/unify-zypperdep
++ echo unify-zypperdep-2.0
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-suse
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build
++ test -d /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build
++ rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperdep-2.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    Could not canonicalize hostname: unify-opensuse-zypper-e2e
+warning: Could not canonicalize hostname: unify-opensuse-zypper-e2e
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build
++ /usr/bin/rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build/BUILDROOT
++ /usr/bin/mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build
++ /usr/bin/mkdir /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build/BUILDROOT
++ mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build/BUILDROOT/usr/share/unify-zyppertest
++ echo unify-zyppertest-2.0
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-suse
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build
++ test -d /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build
++ rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zyppertest-2.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    Could not canonicalize hostname: unify-opensuse-zypper-e2e
+unify-zyppertest-2.0-1.x86_64
+unify-zypperdep-2.0-1.x86_64
+== conflito explícito ==
+conflito nativo rejeitado antes da transação
+== lock nativo coordenado sem remoção ==
+operação permaneceu queued com lock nativo: ('queued', 'queued')
+unify-zypperdep-2.0-1.x86_64
+b4a509b25f733a427f6e167632fe96071eebed79600926be60fb5331083eb13e  /home/opensuse/unify-zypper-user-data.txt
+== plano obsoleto rejeitado ==
+plano obsoleto: Failed
+== autorização negada antes do provider ==
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "submit",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "provider_authorization_denied",
+      "message": "autorizacao_negada: o usuário/chamador não tem permissão Polkit para esta ação",
+      "retryable": false
+    }
+  ]
+}
+== restart do serviço durante transação RPM ==
+warning: Could not canonicalize hostname: unify-opensuse-zypper-e2e
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build
++ /usr/bin/rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build/BUILDROOT
++ /usr/bin/mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build
++ /usr/bin/mkdir /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build/BUILDROOT
++ mkdir -p /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build/BUILDROOT/usr/share/unify-zypperrestart
++ echo unify-zypperrestart-1.0
++ /usr/lib/rpm/brp-compress
++ /usr/lib/rpm/brp-suse
++ umask 022
++ cd /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build
++ test -d /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build
++ /usr/bin/chmod -Rf a+rX,u+w,g-w,o-w /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build
++ rm -rf /tmp/unify-zypper-rpmbuild/BUILD/unify-zypperrestart-1.0-build
++ RPM_EC=0
+++ jobs -p
++ exit 0
+    Could not canonicalize hostname: unify-opensuse-zypper-e2e
+active
+unify-zypperrestart-1.0-1.x86_64
+== classificação e logs ==
+operações registradas: 7
+E2E ZYPPER PASSOU

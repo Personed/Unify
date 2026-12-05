@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "failed",
+  "data": null,
+  "errors": [
+    {
+      "code": "internal_error",
+      "message": "simulação zypper saiu com exit status: 4: Problem: 1: Detailed information: - the installed unify-zypperconflict-a-1.0-1.x86_64 conflicts with 'unify-zypperconflict-b' provided by the to be installed unify-zypperconflict-b-1.0-1.x86_64 - the to be installed unify-zypperconflict-b-1.0-1.x86_64 conflicts with 'unify-zypperconflict-a' provided by the to be installed unify-zypperconflict-a-1.0-1.x86_64 Solution 1: deinstallation of unify-zypperconflict-a-1.0-1.x86_64 Solution 2: do not install unify-zypperconflict-b-1.0-1.x86_64",
+      "retryable": false
+    }
+  ]
+}

@@ -660,3 +660,38 @@ fn dnf_lifecycle_capabilities_are_explicit_by_compatibility_model() {
         assert_eq!(capabilities.remove, Operation::Unsupported);
     }
 }
+
+#[test]
+fn zypper_lifecycle_capabilities_are_explicit_by_compatibility_model() {
+    use unify_core::{Operation, UpdateSemantics};
+
+    let capabilities = unify_providers::native_capabilities_for_compatibility(
+        ProviderId::Zypper,
+        unify_providers::NativeWriteCompatibility::Traditional,
+    );
+    assert_eq!(capabilities.search, Operation::Unprivileged);
+    assert_eq!(capabilities.information, Operation::Unprivileged);
+    assert_eq!(capabilities.install, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.update, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.remove, Operation::RequiresAuthorization);
+    assert_eq!(capabilities.diagnose, Operation::Unprivileged);
+    assert_eq!(capabilities.repair, Operation::Unsupported);
+    assert_eq!(capabilities.rollback, Operation::Unsupported);
+    assert_eq!(
+        capabilities.update_semantics,
+        UpdateSemantics::Transactional
+    );
+
+    for compatibility in [
+        unify_providers::NativeWriteCompatibility::BlockedImmutable,
+        unify_providers::NativeWriteCompatibility::Unknown,
+    ] {
+        let capabilities = unify_providers::native_capabilities_for_compatibility(
+            ProviderId::Zypper,
+            compatibility,
+        );
+        assert_eq!(capabilities.install, Operation::Unsupported);
+        assert_eq!(capabilities.update, Operation::Unsupported);
+        assert_eq!(capabilities.remove, Operation::Unsupported);
+    }
+}

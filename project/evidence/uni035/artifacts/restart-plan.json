@@ -1,0 +1,63 @@
+{
+  "contract": {
+    "name": "unify.cli",
+    "version": 1
+  },
+  "command": "plan",
+  "status": "ok",
+  "data": {
+    "plan": {
+      "action": "install",
+      "confidence": "provider_reported",
+      "created_at": 1796438174,
+      "effects": [
+        {
+          "description": "install package unify-zypperrestart-1.0-1.x86_64 , repositório unify-zypper-e2e",
+          "kind": "zypper_target_install",
+          "reversible": false
+        },
+        {
+          "description": "arquivos de configuração e scripts seguem a política RPM do pacote; o Unify não executa purge nem remove dados fora da posse do pacote",
+          "kind": "zypper_configuration_native",
+          "reversible": false
+        },
+        {
+          "description": "não há rollback automático nem atomicidade com outros providers; Zypper/RPM executam a transação nativa",
+          "kind": "rollback_not_guaranteed",
+          "reversible": false
+        }
+      ],
+      "effects_fingerprint": "3ec29dadb333e2ea",
+      "expires_at": 1796438774,
+      "from_version": null,
+      "id": "plan-3dfb88e1d7c16fbf",
+      "preconditions": [
+        {
+          "description": "a resolução zypper com todos os pacotes afetados permanece idêntica antes do despacho",
+          "kind": "zypper_resolution_fingerprint"
+        },
+        {
+          "description": "lock nativo do sistema Zypper/libzypp não está retido",
+          "kind": "native_locks_available"
+        }
+      ],
+      "schema_version": 1,
+      "state_fingerprint": "19bc4b9a4580f272",
+      "target": {
+        "architecture": "x86_64",
+        "locator": "unify-zypperrestart-1.0-1.x86_64",
+        "native_id": "unify-zypperrestart",
+        "origin": "unify-zypper-e2e",
+        "path": null,
+        "revision": "7ac4f164df1456a4a1a810340006f72209f3e9f9eaebf0c886643af1d6ee26c3",
+        "source": {
+          "provider": "zypper",
+          "scope": "system"
+        },
+        "version": null
+      },
+      "to_version": "1.0-1"
+    }
+  },
+  "errors": []
+}
