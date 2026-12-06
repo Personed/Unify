@@ -126,6 +126,7 @@ class EvidenceUrlTests(unittest.TestCase):
             "https://example.test:70000/evidence",
             "https://example.test:abc/evidence",
             "https://example.test/evidence link",
+            "https://@example.test/evidence",
         ):
             with self.subTest(url=url):
                 config, tasks, evidence, bindings = fixture()

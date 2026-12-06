@@ -36,7 +36,7 @@ def https(value):
         return False
     if port == 0:
         return False
-    return url.scheme == "https" and bool(url.hostname) and not url.username and not url.password
+    return url.scheme == "https" and bool(url.hostname) and url.username is None and url.password is None
 
 
 def iso_date(value):
