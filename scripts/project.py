@@ -154,8 +154,13 @@ def validate(config, tasks, evidence, bindings):
     numbers = []
     for key, entry in issue_bindings.items():
         require(key in by_id, f"Mapa de issue desconhecida: {key}.")
+        if not isinstance(entry, dict):
+            errors.append(f"{key}: vínculo de issue inválido.")
+            continue
         number = entry.get("number")
-        require(type(number) is int and number > 0, f"{key}: número de issue inválido.")
+        if type(number) is not int or number <= 0:
+            errors.append(f"{key}: número de issue inválido.")
+            continue
         require(entry.get("url") == f"https://github.com/{config['repository']}/issues/{number}", f"{key}: URL de issue inconsistente.")
         numbers.append(number)
     require(len(numbers) == len(set(numbers)), "Uma issue foi atribuída a múltiplas tarefas.")

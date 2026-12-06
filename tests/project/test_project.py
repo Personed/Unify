@@ -179,6 +179,15 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "número de issue inválido"):
             project.validate(self.config, self.tasks, self.evidence, self.bindings)
 
+    def test_reports_malformed_issue_bindings_without_crashing(self):
+        for entry, message in (
+            (None, "vínculo de issue inválido"),
+            ({"number": [1]}, "número de issue inválido"),
+        ):
+            self.bindings["issues"]["UNI-001"] = entry
+            with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, message):
+                project.validate(self.config, self.tasks, self.evidence, self.bindings)
+
     def test_rejects_dependency_cycle(self):
         self.tasks[0]["dependencyIds"] = ["UNI-003"]
         with self.assertRaises(ValueError):
