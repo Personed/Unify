@@ -24,8 +24,12 @@ def command_version(command):
     if not path:
         return {"present": False}
     try:
-        out = subprocess.run([command, "--version"], text=True, capture_output=True, timeout=5)
-        line = (out.stdout or out.stderr).splitlines()[0] if (out.stdout or out.stderr) else ""
+        out = subprocess.run([path, "--version"], text=True, capture_output=True, timeout=5)
+        if out.returncode != 0:
+            line = f"version query failed (exit {out.returncode})"
+        else:
+            lines = (out.stdout or out.stderr).splitlines()
+            line = lines[0] if lines else ""
     except Exception as exc:
         line = f"version query failed: {exc.__class__.__name__}"
     return {"present": True, "path": path, "version": line[:160]}
