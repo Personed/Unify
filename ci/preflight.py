@@ -24,8 +24,12 @@ def command_version(command):
     if not path:
         return {"present": False}
     try:
-        out = subprocess.run([command, "--version"], text=True, capture_output=True, timeout=5)
-        line = (out.stdout or out.stderr).splitlines()[0] if (out.stdout or out.stderr) else ""
+        out = subprocess.run([path, "--version"], text=True, capture_output=True, timeout=5)
+        if out.returncode != 0:
+            line = f"version query failed (exit {out.returncode})"
+        else:
+            lines = (out.stdout or out.stderr).splitlines()
+            line = lines[0] if lines else ""
     except Exception as exc:
         line = f"version query failed: {exc.__class__.__name__}"
     return {"present": True, "path": path, "version": line[:160]}
@@ -42,17 +46,21 @@ def probe(url):
     except Exception as exc:
         return {"ok": False, "kind": "network_unavailable", "url": url, "message": str(exc)}
 
-def capabilities():
+def capabilities(proc_root=Path("/proc")):
     pid1 = ""
     try:
-        pid1 = Path("/proc/1/comm").read_text().strip()
+        pid1 = (proc_root / "1/comm").read_text().strip()
     except OSError:
         pass
+    try:
+        namespace_limit = int((proc_root / "sys/user/max_user_namespaces").read_text())
+    except (OSError, ValueError):
+        namespace_limit = 0
     return {
         "systemd_pid1": pid1 == "systemd",
         "dbus_daemon": shutil.which("dbus-daemon") is not None,
         "polkit_agent": shutil.which("pkttyagent") is not None or shutil.which("polkitd") is not None,
-        "user_namespaces": Path("/proc/sys/user/max_user_namespaces").exists(),
+        "user_namespaces": namespace_limit > 0,
     }
 
 def main():
