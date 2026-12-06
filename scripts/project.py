@@ -93,6 +93,11 @@ def validate(config, tasks, evidence, bindings):
     for key in ids:
         visit(key)
     for gate in config["gates"]:
+        requires_linkos_artifact = gate.get("requiresLinkOsArtifact")
+        if gate["id"] == "UG-08":
+            require(requires_linkos_artifact is True, "UG-08: requiresLinkOsArtifact deve ser true.")
+        else:
+            require(isinstance(requires_linkos_artifact, bool), f"{gate['id']}: requiresLinkOsArtifact deve ser booleano.")
         require(bool(gate.get("taskIds")), f"{gate['id']}: gate sem tarefas.")
         for key in gate.get("taskIds", []):
             require(key in by_id, f"{gate['id']}: tarefa desconhecida {key}.")

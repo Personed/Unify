@@ -225,6 +225,25 @@ class ValidationTests(unittest.TestCase):
                     project.validate(config, tasks, changed, bindings)
                 self.assertFalse(project.readiness(config, tasks, changed, issues)["linkos"]["ready"])
 
+    def test_linkos_cannot_disable_required_composition_evidence(self):
+        config, tasks, evidence, bindings = fixture("linkos")
+        qualify(config, tasks, evidence)
+        evidence["gateEvidence"]["linkos"]["UG-08"]["isoSha256"] = "f" * 64
+        flag = "requiresLinkOsArtifact"
+
+        del config["gates"][0][flag]
+        with self.assertRaisesRegex(ValueError, f"UG-08: {flag}"):
+            project.validate(config, tasks, evidence, bindings)
+
+        config["gates"][0][flag] = False
+        with self.assertRaisesRegex(ValueError, f"UG-08: {flag}"):
+            project.validate(config, tasks, evidence, bindings)
+
+    def test_other_gates_require_a_boolean_composition_flag(self):
+        self.config["gates"][0]["requiresLinkOsArtifact"] = "false"
+        with self.assertRaisesRegex(ValueError, "UG-01: requiresLinkOsArtifact"):
+            project.validate(self.config, self.tasks, self.evidence, self.bindings)
+
     def test_checks_composition_for_any_gate_that_requires_it(self):
         qualify(self.config, self.tasks, self.evidence)
         self.config["gates"][0]["requiresLinkOsArtifact"] = True
