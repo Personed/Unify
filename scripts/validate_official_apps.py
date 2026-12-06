@@ -28,6 +28,13 @@ def read_object(path, label):
     return data
 
 
+def object_value(value, label, errors):
+    if isinstance(value, dict):
+        return value
+    fail(errors, f"{label} deve ser um objeto")
+    return {}
+
+
 def application_list(document, label, errors):
     entries = document.get("applications")
     if not isinstance(entries, list):
@@ -35,10 +42,14 @@ def application_list(document, label, errors):
         return []
     objects = []
     for index, entry in enumerate(entries):
-        if isinstance(entry, dict):
-            objects.append(entry)
-        else:
+        if not isinstance(entry, dict):
             fail(errors, f"{label}.applications[{index}] deve ser um objeto")
+            continue
+        app_id = entry.get("id")
+        if not isinstance(app_id, str) or not ID.fullmatch(app_id):
+            fail(errors, f"{label}.applications[{index}].id inválido")
+            continue
+        objects.append(entry)
     return objects
 
 
@@ -69,80 +80,91 @@ def main():
 
     if registry.get("schema_version") != 1:
         fail(errors, "registry.schema_version != 1")
-    meta = registry.get("registry") or {}
+    meta = object_value(registry.get("registry"), "registro.registry", errors)
     if meta.get("id") != "org.unify.official" or meta.get("channel") != "stable" or not isinstance(meta.get("revision"), int):
         fail(errors, "metadados do registro incompletos")
     apps = application_list(registry, "registro", errors)
-    ids = [app.get("id") for app in apps]
+    ids = [app["id"] for app in apps]
     if len(apps) < 50:
         fail(errors, f"somente {len(apps)} aplicações")
     if len(set(ids)) != len(ids):
         fail(errors, "ids de aplicações duplicados")
     registry_digests = {}
     for app in apps:
-        app_id = app.get("id", "<sem id>")
-        if not ID.fullmatch(str(app_id)):
-            fail(errors, f"{app_id}: id inválido")
+        app_id = app["id"]
         if not app.get("name") or not isinstance(app.get("sources"), list) or len(app["sources"]) != 1:
             fail(errors, f"{app_id}: nome/fontes inválidos")
             continue
-        source = app["sources"][0]
-        artifact = source.get("artifact") or {}
-        digest = ((artifact.get("digest") or {}).get("value") or "")
-        arches = artifact.get("architectures") or []
+        source = object_value(app["sources"][0], f"{app_id}.sources[0]", errors)
+        artifact = object_value(source.get("artifact"), f"{app_id}.artifact", errors)
+        digest_info = object_value(artifact.get("digest"), f"{app_id}.artifact.digest", errors)
+        digest = digest_info.get("value")
+        arches = artifact.get("architectures")
         if source.get("provider") != "flatpak" or artifact.get("format") != "flatpak_ref":
             fail(errors, f"{app_id}: provider/formato inesperado")
         if not str(artifact.get("url", "")).startswith("https://"):
             fail(errors, f"{app_id}: artifact sem HTTPS")
-        if not arches or not set(arches).issubset(ARCHES) or len(set(arches)) != len(arches):
+        valid_arches = (
+            isinstance(arches, list)
+            and bool(arches)
+            and all(isinstance(arch, str) and arch in ARCHES for arch in arches)
+        )
+        if not valid_arches or len(set(arches)) != len(arches):
             fail(errors, f"{app_id}: arquiteturas inválidas")
-        if not HEX64.fullmatch(digest):
+        if not isinstance(digest, str) or not HEX64.fullmatch(digest):
             fail(errors, f"{app_id}: digest sha256 inválido")
         else:
             registry_digests[app_id] = digest
-        if not (source.get("compatibility") or {}).get("distributions"):
+        compatibility = object_value(source.get("compatibility"), f"{app_id}.compatibility", errors)
+        if not compatibility.get("distributions"):
             fail(errors, f"{app_id}: compatibilidade ausente")
-        verification = source.get("verification") or {}
+        verification = object_value(source.get("verification"), f"{app_id}.verification", errors)
         if not str(verification.get("upstream_url", "")).startswith("https://"):
             fail(errors, f"{app_id}: upstream HTTPS ausente")
 
     if report.get("schema_version") != 1:
         fail(errors, "report.schema_version != 1")
-    catalog = report.get("catalog") or {}
+    catalog = object_value(report.get("catalog"), "relatório.catalog", errors)
     for key in ["generated_at", "responsible", "method", "revision"]:
         if not catalog.get(key):
             fail(errors, f"relatório sem {key}")
     entries = application_list(report, "relatório", errors)
-    entry_ids = {entry.get("id") for entry in entries}
+    entry_ids = {entry["id"] for entry in entries}
     if len(entry_ids) != len(entries):
         fail(errors, "relatório contém ids duplicados")
     if entry_ids != set(ids):
         fail(errors, "relatório e registro não cobrem os mesmos ids")
     for entry in entries:
-        entry_id = entry.get("id", "<sem id>")
+        entry_id = entry["id"]
         if not entry.get("license_declared"):
             fail(errors, f"{entry_id}: licença declarada ausente")
         if entry.get("formats") != ["flatpak_ref"]:
             fail(errors, f"{entry_id}: formatos ausentes/inesperados")
         if not entry.get("architectures"):
             fail(errors, f"{entry_id}: arquiteturas ausentes no relatório")
-        official = entry.get("official_source") or {}
+        official = object_value(entry.get("official_source"), f"{entry_id}.official_source", errors)
         if official.get("flathub_verified") is not True or not official.get("verification_method"):
             fail(errors, f"{entry_id}: verificação oficial ausente")
         if not str(official.get("upstream_url", "")).startswith("https://"):
             fail(errors, f"{entry_id}: fonte primária upstream ausente")
-        available = entry.get("verification_available") or {}
-        digest = str(available.get("artifact_sha256", ""))
-        if not HEX64.fullmatch(digest):
+        available = object_value(entry.get("verification_available"), f"{entry_id}.verification_available", errors)
+        digest = available.get("artifact_sha256")
+        if not isinstance(digest, str) or not HEX64.fullmatch(digest):
             fail(errors, f"{entry_id}: digest de verificação ausente")
         elif entry_id in registry_digests and digest != registry_digests[entry_id]:
             fail(errors, f"{entry_id}: digest do relatório diverge do registro")
-    for pending in report.get("pending") or []:
+    pending_items = report.get("pending")
+    if pending_items is not None and not isinstance(pending_items, list):
+        fail(errors, "relatório.pending não é lista")
+        pending_items = []
+    for index, pending in enumerate(pending_items or []):
+        if not isinstance(pending, dict):
+            fail(errors, f"relatório.pending[{index}] deve ser um objeto")
+            continue
         if not pending.get("reason"):
             fail(errors, f"pendente {pending.get('id')}: sem motivo")
 
     if args.online and not errors:
-        by_id = {app["id"]: app for app in apps}
         def check(app):
             source = app["sources"][0]
             artifact = source["artifact"]
@@ -165,7 +187,7 @@ def main():
         for error in errors:
             print(f"ERRO: {error}", file=sys.stderr)
         raise SystemExit(1)
-    print(f"catálogo válido: {len(apps)} aplicações únicas; pendentes={len(report.get('pending') or [])}; online={args.online}")
+    print(f"catálogo válido: {len(apps)} aplicações únicas; pendentes={len(pending_items or [])}; online={args.online}")
 
 
 if __name__ == "__main__":

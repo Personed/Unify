@@ -63,5 +63,48 @@ class OfficialCatalogTests(unittest.TestCase):
                     self.assertIn(diagnostic, result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
 
+    def test_malformed_nested_fields_produce_diagnostics(self):
+        originals = [ROOT / "registry/official-apps.json", ROOT / "registry/official-apps-report.json"]
+        cases = [
+            (0, ("registry",), [], "registro.registry deve ser um objeto"),
+            (0, ("applications", 0, "id"), [], "registro.applications[0].id inválido"),
+            (0, ("applications", 0, "sources", 0), [], "sources[0] deve ser um objeto"),
+            (
+                0, ("applications", 0, "sources", 0, "artifact", "architectures"),
+                [[]], "arquiteturas inválidas",
+            ),
+            (
+                0, ("applications", 0, "sources", 0, "artifact", "digest", "value"),
+                123, "digest sha256 inválido",
+            ),
+            (1, ("catalog",), True, "relatório.catalog deve ser um objeto"),
+            (1, ("applications", 0, "id"), {}, "relatório.applications[0].id inválido"),
+            (
+                1, ("applications", 0, "verification_available"),
+                [], "verification_available deve ser um objeto",
+            ),
+            (1, ("pending",), [[]], "relatório.pending[0] deve ser um objeto"),
+        ]
+        for index, field, invalid, diagnostic in cases:
+            with self.subTest(field=field, index=index), tempfile.TemporaryDirectory() as directory:
+                inputs = list(originals)
+                data = json.loads(inputs[index].read_text())
+                parent = data
+                for segment in field[:-1]:
+                    parent = parent[segment]
+                parent[field[-1]] = invalid
+                path = Path(directory) / "malformed.json"
+                path.write_text(json.dumps(data), encoding="utf-8")
+                inputs[index] = path
+                result = subprocess.run(
+                    ["python3", "scripts/validate_official_apps.py", *inputs],
+                    cwd=ROOT,
+                    text=True,
+                    capture_output=True,
+                )
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(diagnostic, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
