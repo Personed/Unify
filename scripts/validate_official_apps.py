@@ -18,6 +18,30 @@ def fail(errors, message):
     errors.append(message)
 
 
+def read_object(path, label):
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"{label}: JSON inválido: {error}") from None
+    if not isinstance(data, dict):
+        raise SystemExit(f"{label}: a raiz deve ser um objeto JSON")
+    return data
+
+
+def application_list(document, label, errors):
+    entries = document.get("applications")
+    if not isinstance(entries, list):
+        fail(errors, f"{label}.applications não é lista")
+        return []
+    objects = []
+    for index, entry in enumerate(entries):
+        if isinstance(entry, dict):
+            objects.append(entry)
+        else:
+            fail(errors, f"{label}.applications[{index}] deve ser um objeto")
+    return objects
+
+
 def parse_ref(data):
     values = {}
     for line in data.decode("utf-8", errors="strict").splitlines():
@@ -40,29 +64,21 @@ def main():
     parser.add_argument("--online", action="store_true", help="rebaixa somente os .flatpakref e confere digest/campos")
     args = parser.parse_args()
     errors = []
-    try:
-        registry = json.loads(Path(args.registry).read_text())
-    except Exception as error:
-        raise SystemExit(f"registro inválido JSON: {error}")
-    try:
-        report = json.loads(Path(args.report).read_text())
-    except Exception as error:
-        raise SystemExit(f"relatório inválido JSON: {error}")
+    registry = read_object(args.registry, "registro")
+    report = read_object(args.report, "relatório")
 
     if registry.get("schema_version") != 1:
         fail(errors, "registry.schema_version != 1")
     meta = registry.get("registry") or {}
     if meta.get("id") != "org.unify.official" or meta.get("channel") != "stable" or not isinstance(meta.get("revision"), int):
         fail(errors, "metadados do registro incompletos")
-    apps = registry.get("applications")
-    if not isinstance(apps, list):
-        fail(errors, "applications não é lista")
-        apps = []
+    apps = application_list(registry, "registro", errors)
     ids = [app.get("id") for app in apps]
     if len(apps) < 50:
         fail(errors, f"somente {len(apps)} aplicações")
     if len(set(ids)) != len(ids):
         fail(errors, "ids de aplicações duplicados")
+    registry_digests = {}
     for app in apps:
         app_id = app.get("id", "<sem id>")
         if not ID.fullmatch(str(app_id)):
@@ -82,6 +98,8 @@ def main():
             fail(errors, f"{app_id}: arquiteturas inválidas")
         if not HEX64.fullmatch(digest):
             fail(errors, f"{app_id}: digest sha256 inválido")
+        else:
+            registry_digests[app_id] = digest
         if not (source.get("compatibility") or {}).get("distributions"):
             fail(errors, f"{app_id}: compatibilidade ausente")
         verification = source.get("verification") or {}
@@ -94,11 +112,11 @@ def main():
     for key in ["generated_at", "responsible", "method", "revision"]:
         if not catalog.get(key):
             fail(errors, f"relatório sem {key}")
-    entries = report.get("applications")
-    if not isinstance(entries, list):
-        fail(errors, "report.applications não é lista")
-        entries = []
-    if {entry.get("id") for entry in entries} != set(ids):
+    entries = application_list(report, "relatório", errors)
+    entry_ids = {entry.get("id") for entry in entries}
+    if len(entry_ids) != len(entries):
+        fail(errors, "relatório contém ids duplicados")
+    if entry_ids != set(ids):
         fail(errors, "relatório e registro não cobrem os mesmos ids")
     for entry in entries:
         entry_id = entry.get("id", "<sem id>")
@@ -114,8 +132,11 @@ def main():
         if not str(official.get("upstream_url", "")).startswith("https://"):
             fail(errors, f"{entry_id}: fonte primária upstream ausente")
         available = entry.get("verification_available") or {}
-        if not HEX64.fullmatch(str(available.get("artifact_sha256", ""))):
+        digest = str(available.get("artifact_sha256", ""))
+        if not HEX64.fullmatch(digest):
             fail(errors, f"{entry_id}: digest de verificação ausente")
+        elif entry_id in registry_digests and digest != registry_digests[entry_id]:
+            fail(errors, f"{entry_id}: digest do relatório diverge do registro")
     for pending in report.get("pending") or []:
         if not pending.get("reason"):
             fail(errors, f"pendente {pending.get('id')}: sem motivo")
