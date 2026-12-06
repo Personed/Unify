@@ -225,6 +225,15 @@ class ValidationTests(unittest.TestCase):
                     project.validate(config, tasks, changed, bindings)
                 self.assertFalse(project.readiness(config, tasks, changed, issues)["linkos"]["ready"])
 
+    def test_checks_composition_for_any_gate_that_requires_it(self):
+        qualify(self.config, self.tasks, self.evidence)
+        self.config["gates"][0]["requiresLinkOsArtifact"] = True
+        self.evidence["candidates"]["v1"].update(linkOsCommit=DOWNSTREAM_COMMIT, isoSha256=ISO)
+        with self.assertRaisesRegex(ValueError, "UG-01: falta commit Link-OS"):
+            project.validate(self.config, self.tasks, self.evidence, self.bindings)
+        self.evidence["gateEvidence"]["v1"]["UG-01"].update(linkOsCommit=DOWNSTREAM_COMMIT, isoSha256=ISO)
+        project.validate(self.config, self.tasks, self.evidence, self.bindings)
+
 
 class ReadinessTests(unittest.TestCase):
     def setUp(self):

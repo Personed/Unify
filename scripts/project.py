@@ -52,7 +52,8 @@ def validate(config, tasks, evidence, bindings):
     by_id = {task["id"]: task for task in tasks}
     require(len(ids) == len(set(ids)), "IDs de tarefas duplicados.")
     phases = {item["id"] for item in config["milestones"]}
-    gate_ids = {item["id"] for item in config["gates"]}
+    gates_by_id = {item["id"]: item for item in config["gates"]}
+    gate_ids = set(gates_by_id)
     profile_ids = {item["id"] for item in config["profiles"]}
     requirements = {item["id"] for item in config.get("requirements", [])}
     require(bool(requirements) and len(requirements) == len(config.get("requirements", [])), "Requisitos ausentes ou duplicados.")
@@ -123,13 +124,16 @@ def validate(config, tasks, evidence, bindings):
     for profile in config["profiles"]:
         pid = profile["id"]
         candidate = evidence.get("candidates", {}).get(pid)
+        requires_composition = pid == "linkos" or any(
+            gates_by_id.get(key, {}).get("requiresLinkOsArtifact") for key in profile["gateIds"]
+        )
         if candidate:
             require(bool(SHA.fullmatch(candidate.get("commit", ""))), f"{pid}: commit candidato inválido.")
             require(bool(DIGEST.fullmatch(candidate.get("artifactSha256", ""))), f"{pid}: hash candidato inválido.")
             require(https(candidate.get("artifactUrl")), f"{pid}: URL do artefato inválida.")
-            if pid == "linkos":
-                require(bool(SHA.fullmatch(candidate.get("linkOsCommit", ""))), "linkos: commit downstream inválido.")
-                require(bool(DIGEST.fullmatch(candidate.get("isoSha256", ""))), "linkos: hash ISO inválido.")
+            if requires_composition:
+                require(bool(SHA.fullmatch(candidate.get("linkOsCommit", ""))), f"{pid}: commit downstream inválido.")
+                require(bool(DIGEST.fullmatch(candidate.get("isoSha256", ""))), f"{pid}: hash ISO inválido.")
         for key, record in evidence.get("gateEvidence", {}).get(pid, {}).items():
             require(key in profile["gateIds"], f"{pid}: evidência de gate fora do perfil: {key}.")
             record_check(f"{pid}/{key}", record)
@@ -139,11 +143,11 @@ def validate(config, tasks, evidence, bindings):
                 if candidate:
                     require(record.get("commit") == candidate.get("commit"), f"{pid}/{key}: commit diverge da candidata.")
                     require(record.get("artifactSha256") == candidate.get("artifactSha256"), f"{pid}/{key}: artefato diverge da candidata.")
-                if key == "UG-08":
-                    require(bool(SHA.fullmatch(record.get("linkOsCommit", ""))), "UG-08: falta commit Link-OS.")
-                    require(bool(DIGEST.fullmatch(record.get("isoSha256", ""))), "UG-08: falta hash ISO.")
+                if gates_by_id.get(key, {}).get("requiresLinkOsArtifact"):
+                    require(bool(SHA.fullmatch(record.get("linkOsCommit", ""))), f"{key}: falta commit Link-OS.")
+                    require(bool(DIGEST.fullmatch(record.get("isoSha256", ""))), f"{key}: falta hash ISO.")
                     if candidate:
-                        require(record.get("linkOsCommit") == candidate.get("linkOsCommit") and record.get("isoSha256") == candidate.get("isoSha256"), "UG-08: composição diverge da candidata.")
+                        require(record.get("linkOsCommit") == candidate.get("linkOsCommit") and record.get("isoSha256") == candidate.get("isoSha256"), f"{key}: composição diverge da candidata.")
     if not isinstance(bindings, dict):
         raise ValueError("Mapa de issues incompatível.")
     require(bindings.get("schemaVersion") == 1 and bindings.get("repository") == config["repository"], "Mapa de issues incompatível.")
