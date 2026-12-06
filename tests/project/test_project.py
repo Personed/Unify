@@ -119,7 +119,22 @@ def qualify(config, tasks, evidence):
     evidence["gateEvidence"][profile][gate] = record
 
 
-class EvidenceUrlTests(unittest.TestCase):
+class EvidenceValidationTests(unittest.TestCase):
+    def test_reports_hash_fields_with_incorrect_json_types(self):
+        config, tasks, evidence, bindings = fixture("linkos")
+        qualify(config, tasks, evidence)
+        evidence["candidates"]["linkos"].update(commit=None, artifactSha256=7)
+        evidence["taskEvidence"]["UNI-001"]["commit"] = None
+        evidence["gateEvidence"]["linkos"]["UG-08"]["isoSha256"] = []
+
+        with self.assertRaises(ValueError) as error:
+            project.validate(config, tasks, evidence, bindings)
+
+        self.assertIn("linkos: commit candidato inválido", str(error.exception))
+        self.assertIn("linkos: hash candidato inválido", str(error.exception))
+        self.assertIn("UNI-001: commit inválido", str(error.exception))
+        self.assertIn("UG-08: falta hash ISO", str(error.exception))
+
     def test_reports_malformed_evidence_links(self):
         for url in (
             "https://[invalid/evidence",
