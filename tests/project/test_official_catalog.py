@@ -18,12 +18,15 @@ class OfficialCatalogTests(unittest.TestCase):
         self.assertIn("50 aplicações únicas", result.stdout)
 
     def test_report_that_disagrees_with_registry_is_rejected(self):
-        for problem in ("digest", "duplicado"):
+        for problem in ("digest", "duplicado", "arquiteturas"):
             with self.subTest(problem=problem), tempfile.TemporaryDirectory() as directory:
                 report = json.loads((ROOT / "registry/official-apps-report.json").read_text())
                 apps = report["applications"]
                 if problem == "digest":
                     apps[0]["verification_available"]["artifact_sha256"] = "0" * 64
+                elif problem == "arquiteturas":
+                    original_arches = apps[0]["architectures"]
+                    apps[0]["architectures"] = ["aarch64"] if original_arches == ["x86_64"] else ["x86_64"]
                 else:
                     apps.append(apps[0])
                 report_path = Path(directory) / "report.json"
@@ -79,6 +82,7 @@ class OfficialCatalogTests(unittest.TestCase):
             ),
             (1, ("catalog",), True, "relatório.catalog deve ser um objeto"),
             (1, ("applications", 0, "id"), {}, "relatório.applications[0].id inválido"),
+            (1, ("applications", 0, "architectures"), "x86_64", "arquiteturas inválidas no relatório"),
             (
                 1, ("applications", 0, "verification_available"),
                 [], "verification_available deve ser um objeto",
