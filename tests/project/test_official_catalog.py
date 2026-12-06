@@ -66,7 +66,12 @@ class OfficialCatalogTests(unittest.TestCase):
     def test_malformed_nested_fields_produce_diagnostics(self):
         originals = [ROOT / "registry/official-apps.json", ROOT / "registry/official-apps-report.json"]
         cases = [
+            (0, ("schema_version",), True, "registry.schema_version != 1"),
+            (0, ("schema_version",), 1.0, "registry.schema_version != 1"),
             (0, ("registry",), [], "registro.registry deve ser um objeto"),
+            (0, ("registry", "revision"), True, "revisão do registro inválida"),
+            (0, ("registry", "revision"), 0, "revisão do registro inválida"),
+            (0, ("registry", "revision"), 2**64, "revisão do registro inválida"),
             (0, ("applications", 0, "id"), [], "registro.applications[0].id inválido"),
             (0, ("applications", 0, "sources", 0), [], "sources[0] deve ser um objeto"),
             (
@@ -77,7 +82,11 @@ class OfficialCatalogTests(unittest.TestCase):
                 0, ("applications", 0, "sources", 0, "artifact", "digest", "value"),
                 123, "digest sha256 inválido",
             ),
+            (1, ("schema_version",), True, "report.schema_version != 1"),
+            (1, ("schema_version",), 1.0, "report.schema_version != 1"),
             (1, ("catalog",), True, "relatório.catalog deve ser um objeto"),
+            (1, ("catalog", "revision"), -1, "revisão do relatório inválida"),
+            (1, ("catalog", "revision"), "1", "revisão do relatório inválida"),
             (1, ("applications", 0, "id"), {}, "relatório.applications[0].id inválido"),
             (
                 1, ("applications", 0, "verification_available"),

@@ -12,6 +12,7 @@ from pathlib import Path
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*(\.[A-Za-z0-9][A-Za-z0-9._-]*)+$")
 ARCHES = {"x86_64", "aarch64"}
+MAX_REVISION = 2**64 - 1
 
 
 def fail(errors, message):
@@ -78,11 +79,15 @@ def main():
     registry = read_object(args.registry, "registro")
     report = read_object(args.report, "relatório")
 
-    if registry.get("schema_version") != 1:
+    schema_version = registry.get("schema_version")
+    if type(schema_version) is not int or schema_version != 1:
         fail(errors, "registry.schema_version != 1")
     meta = object_value(registry.get("registry"), "registro.registry", errors)
-    if meta.get("id") != "org.unify.official" or meta.get("channel") != "stable" or not isinstance(meta.get("revision"), int):
+    if meta.get("id") != "org.unify.official" or meta.get("channel") != "stable":
         fail(errors, "metadados do registro incompletos")
+    revision = meta.get("revision")
+    if type(revision) is not int or not 1 <= revision <= MAX_REVISION:
+        fail(errors, "revisão do registro inválida")
     apps = application_list(registry, "registro", errors)
     ids = [app["id"] for app in apps]
     if len(apps) < 50:
@@ -122,12 +127,16 @@ def main():
         if not str(verification.get("upstream_url", "")).startswith("https://"):
             fail(errors, f"{app_id}: upstream HTTPS ausente")
 
-    if report.get("schema_version") != 1:
+    schema_version = report.get("schema_version")
+    if type(schema_version) is not int or schema_version != 1:
         fail(errors, "report.schema_version != 1")
     catalog = object_value(report.get("catalog"), "relatório.catalog", errors)
-    for key in ["generated_at", "responsible", "method", "revision"]:
+    for key in ["generated_at", "responsible", "method"]:
         if not catalog.get(key):
             fail(errors, f"relatório sem {key}")
+    revision = catalog.get("revision")
+    if type(revision) is not int or not 1 <= revision <= MAX_REVISION:
+        fail(errors, "revisão do relatório inválida")
     entries = application_list(report, "relatório", errors)
     entry_ids = {entry["id"] for entry in entries}
     if len(entry_ids) != len(entries):
