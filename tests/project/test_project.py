@@ -167,6 +167,27 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             project.validate(self.config, self.tasks, self.evidence, self.bindings)
 
+    def test_rejects_incomplete_issue_maps(self):
+        for bindings in (None, {}, {"schemaVersion": 1, "repository": REPOSITORY}):
+            with self.subTest(bindings=bindings), self.assertRaisesRegex(ValueError, "Mapa de issues"):
+                project.validate(self.config, self.tasks, self.evidence, bindings)
+
+    def test_rejects_a_boolean_issue_number(self):
+        self.bindings["issues"]["UNI-001"] = {
+            "number": True, "url": f"https://github.com/{REPOSITORY}/issues/True",
+        }
+        with self.assertRaisesRegex(ValueError, "número de issue inválido"):
+            project.validate(self.config, self.tasks, self.evidence, self.bindings)
+
+    def test_reports_malformed_issue_bindings_without_crashing(self):
+        for entry, message in (
+            (None, "vínculo de issue inválido"),
+            ({"number": [1]}, "número de issue inválido"),
+        ):
+            self.bindings["issues"]["UNI-001"] = entry
+            with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, message):
+                project.validate(self.config, self.tasks, self.evidence, self.bindings)
+
     def test_rejects_dependency_cycle(self):
         self.tasks[0]["dependencyIds"] = ["UNI-003"]
         with self.assertRaises(ValueError):
@@ -203,6 +224,34 @@ class ValidationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     project.validate(config, tasks, changed, bindings)
                 self.assertFalse(project.readiness(config, tasks, changed, issues)["linkos"]["ready"])
+
+    def test_linkos_cannot_disable_required_composition_evidence(self):
+        config, tasks, evidence, bindings = fixture("linkos")
+        qualify(config, tasks, evidence)
+        evidence["gateEvidence"]["linkos"]["UG-08"]["isoSha256"] = "f" * 64
+        flag = "requiresLinkOsArtifact"
+
+        del config["gates"][0][flag]
+        with self.assertRaisesRegex(ValueError, f"UG-08: {flag}"):
+            project.validate(config, tasks, evidence, bindings)
+
+        config["gates"][0][flag] = False
+        with self.assertRaisesRegex(ValueError, f"UG-08: {flag}"):
+            project.validate(config, tasks, evidence, bindings)
+
+    def test_other_gates_require_a_boolean_composition_flag(self):
+        self.config["gates"][0]["requiresLinkOsArtifact"] = "false"
+        with self.assertRaisesRegex(ValueError, "UG-01: requiresLinkOsArtifact"):
+            project.validate(self.config, self.tasks, self.evidence, self.bindings)
+
+    def test_checks_composition_for_any_gate_that_requires_it(self):
+        qualify(self.config, self.tasks, self.evidence)
+        self.config["gates"][0]["requiresLinkOsArtifact"] = True
+        self.evidence["candidates"]["v1"].update(linkOsCommit=DOWNSTREAM_COMMIT, isoSha256=ISO)
+        with self.assertRaisesRegex(ValueError, "UG-01: falta commit Link-OS"):
+            project.validate(self.config, self.tasks, self.evidence, self.bindings)
+        self.evidence["gateEvidence"]["v1"]["UG-01"].update(linkOsCommit=DOWNSTREAM_COMMIT, isoSha256=ISO)
+        project.validate(self.config, self.tasks, self.evidence, self.bindings)
 
 
 class ReadinessTests(unittest.TestCase):
