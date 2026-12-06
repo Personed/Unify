@@ -167,6 +167,18 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             project.validate(self.config, self.tasks, self.evidence, self.bindings)
 
+    def test_rejects_incomplete_issue_maps(self):
+        for bindings in (None, {}, {"schemaVersion": 1, "repository": REPOSITORY}):
+            with self.subTest(bindings=bindings), self.assertRaisesRegex(ValueError, "Mapa de issues"):
+                project.validate(self.config, self.tasks, self.evidence, bindings)
+
+    def test_rejects_a_boolean_issue_number(self):
+        self.bindings["issues"]["UNI-001"] = {
+            "number": True, "url": f"https://github.com/{REPOSITORY}/issues/True",
+        }
+        with self.assertRaisesRegex(ValueError, "número de issue inválido"):
+            project.validate(self.config, self.tasks, self.evidence, self.bindings)
+
     def test_rejects_dependency_cycle(self):
         self.tasks[0]["dependencyIds"] = ["UNI-003"]
         with self.assertRaises(ValueError):

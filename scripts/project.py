@@ -40,7 +40,7 @@ def iso_date(value):
         return False
 
 
-def validate(config, tasks, evidence, bindings=None):
+def validate(config, tasks, evidence, bindings):
     errors = []
     def require(condition, message):
         if not condition:
@@ -144,16 +144,21 @@ def validate(config, tasks, evidence, bindings=None):
                     require(bool(DIGEST.fullmatch(record.get("isoSha256", ""))), "UG-08: falta hash ISO.")
                     if candidate:
                         require(record.get("linkOsCommit") == candidate.get("linkOsCommit") and record.get("isoSha256") == candidate.get("isoSha256"), "UG-08: composição diverge da candidata.")
-    if bindings:
-        require(bindings.get("schemaVersion") == 1 and bindings.get("repository") == config["repository"], "Mapa de issues incompatível.")
-        numbers = []
-        for key, entry in bindings.get("issues", {}).items():
-            require(key in by_id, f"Mapa de issue desconhecida: {key}.")
-            number = entry.get("number")
-            require(isinstance(number, int) and number > 0, f"{key}: número de issue inválido.")
-            require(entry.get("url") == f"https://github.com/{config['repository']}/issues/{number}", f"{key}: URL de issue inconsistente.")
-            numbers.append(number)
-        require(len(numbers) == len(set(numbers)), "Uma issue foi atribuída a múltiplas tarefas.")
+    if not isinstance(bindings, dict):
+        raise ValueError("Mapa de issues incompatível.")
+    require(bindings.get("schemaVersion") == 1 and bindings.get("repository") == config["repository"], "Mapa de issues incompatível.")
+    issue_bindings = bindings.get("issues")
+    if not isinstance(issue_bindings, dict):
+        errors.append("Mapa de issues sem a seção de vínculos.")
+        issue_bindings = {}
+    numbers = []
+    for key, entry in issue_bindings.items():
+        require(key in by_id, f"Mapa de issue desconhecida: {key}.")
+        number = entry.get("number")
+        require(type(number) is int and number > 0, f"{key}: número de issue inválido.")
+        require(entry.get("url") == f"https://github.com/{config['repository']}/issues/{number}", f"{key}: URL de issue inconsistente.")
+        numbers.append(number)
+    require(len(numbers) == len(set(numbers)), "Uma issue foi atribuída a múltiplas tarefas.")
     if errors:
         raise ValueError("\n".join(errors))
 
