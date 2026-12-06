@@ -119,6 +119,23 @@ def qualify(config, tasks, evidence):
     evidence["gateEvidence"][profile][gate] = record
 
 
+class EvidenceUrlTests(unittest.TestCase):
+    def test_reports_malformed_evidence_links(self):
+        for url in (
+            "https://[invalid/evidence",
+            "https://example.test:70000/evidence",
+            "https://example.test:abc/evidence",
+            "https://example.test/evidence link",
+        ):
+            with self.subTest(url=url):
+                config, tasks, evidence, bindings = fixture()
+                record = proof()
+                record["links"] = [url]
+                evidence["taskEvidence"]["UNI-001"] = record
+                with self.assertRaisesRegex(ValueError, "UNI-001: links de evidência inválidos"):
+                    project.validate(config, tasks, evidence, bindings)
+
+
 class FakeGitHub:
     """Stateful API double that rejects unexpected mutations and never uses HTTP."""
 

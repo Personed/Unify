@@ -27,9 +27,15 @@ def load(root=ROOT):
 
 
 def https(value):
-    if not isinstance(value, str):
+    if not isinstance(value, str) or any(char.isspace() for char in value):
         return False
-    url = urlparse(value)
+    try:
+        url = urlparse(value)
+        port = url.port
+    except ValueError:
+        return False
+    if port == 0:
+        return False
     return url.scheme == "https" and bool(url.hostname) and not url.username and not url.password
 
 
