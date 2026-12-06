@@ -63,6 +63,7 @@ def main():
         fail(errors, f"somente {len(apps)} aplicações")
     if len(set(ids)) != len(ids):
         fail(errors, "ids de aplicações duplicados")
+    registry_digests = {}
     for app in apps:
         app_id = app.get("id", "<sem id>")
         if not ID.fullmatch(str(app_id)):
@@ -82,6 +83,8 @@ def main():
             fail(errors, f"{app_id}: arquiteturas inválidas")
         if not HEX64.fullmatch(digest):
             fail(errors, f"{app_id}: digest sha256 inválido")
+        else:
+            registry_digests[app_id] = digest
         if not (source.get("compatibility") or {}).get("distributions"):
             fail(errors, f"{app_id}: compatibilidade ausente")
         verification = source.get("verification") or {}
@@ -98,7 +101,10 @@ def main():
     if not isinstance(entries, list):
         fail(errors, "report.applications não é lista")
         entries = []
-    if {entry.get("id") for entry in entries} != set(ids):
+    entry_ids = {entry.get("id") for entry in entries}
+    if len(entry_ids) != len(entries):
+        fail(errors, "relatório contém ids duplicados")
+    if entry_ids != set(ids):
         fail(errors, "relatório e registro não cobrem os mesmos ids")
     for entry in entries:
         entry_id = entry.get("id", "<sem id>")
@@ -114,8 +120,11 @@ def main():
         if not str(official.get("upstream_url", "")).startswith("https://"):
             fail(errors, f"{entry_id}: fonte primária upstream ausente")
         available = entry.get("verification_available") or {}
-        if not HEX64.fullmatch(str(available.get("artifact_sha256", ""))):
+        digest = str(available.get("artifact_sha256", ""))
+        if not HEX64.fullmatch(digest):
             fail(errors, f"{entry_id}: digest de verificação ausente")
+        elif entry_id in registry_digests and digest != registry_digests[entry_id]:
+            fail(errors, f"{entry_id}: digest do relatório diverge do registro")
     for pending in report.get("pending") or []:
         if not pending.get("reason"):
             fail(errors, f"pendente {pending.get('id')}: sem motivo")
