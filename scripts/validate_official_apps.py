@@ -53,6 +53,15 @@ def application_list(document, label, errors):
     return objects
 
 
+def architecture_set(value):
+    if not isinstance(value, list) or not value:
+        return None
+    if any(not isinstance(arch, str) or arch not in ARCHES for arch in value):
+        return None
+    architectures = set(value)
+    return architectures if len(architectures) == len(value) else None
+
+
 def parse_ref(data):
     values = {}
     for line in data.decode("utf-8", errors="strict").splitlines():
@@ -90,6 +99,7 @@ def main():
     if len(set(ids)) != len(ids):
         fail(errors, "ids de aplicações duplicados")
     registry_digests = {}
+    registry_architectures = {}
     for app in apps:
         app_id = app["id"]
         if not app.get("name") or not isinstance(app.get("sources"), list) or len(app["sources"]) != 1:
@@ -99,18 +109,15 @@ def main():
         artifact = object_value(source.get("artifact"), f"{app_id}.artifact", errors)
         digest_info = object_value(artifact.get("digest"), f"{app_id}.artifact.digest", errors)
         digest = digest_info.get("value")
-        arches = artifact.get("architectures")
+        arches = architecture_set(artifact.get("architectures"))
         if source.get("provider") != "flatpak" or artifact.get("format") != "flatpak_ref":
             fail(errors, f"{app_id}: provider/formato inesperado")
         if not str(artifact.get("url", "")).startswith("https://"):
             fail(errors, f"{app_id}: artifact sem HTTPS")
-        valid_arches = (
-            isinstance(arches, list)
-            and bool(arches)
-            and all(isinstance(arch, str) and arch in ARCHES for arch in arches)
-        )
-        if not valid_arches or len(set(arches)) != len(arches):
+        if arches is None:
             fail(errors, f"{app_id}: arquiteturas inválidas")
+        else:
+            registry_architectures[app_id] = arches
         if not isinstance(digest, str) or not HEX64.fullmatch(digest):
             fail(errors, f"{app_id}: digest sha256 inválido")
         else:
@@ -140,8 +147,11 @@ def main():
             fail(errors, f"{entry_id}: licença declarada ausente")
         if entry.get("formats") != ["flatpak_ref"]:
             fail(errors, f"{entry_id}: formatos ausentes/inesperados")
-        if not entry.get("architectures"):
-            fail(errors, f"{entry_id}: arquiteturas ausentes no relatório")
+        arches = architecture_set(entry.get("architectures"))
+        if arches is None:
+            fail(errors, f"{entry_id}: arquiteturas inválidas no relatório")
+        elif entry_id in registry_architectures and arches != registry_architectures[entry_id]:
+            fail(errors, f"{entry_id}: arquiteturas do relatório divergem do registro")
         official = object_value(entry.get("official_source"), f"{entry_id}.official_source", errors)
         if official.get("flathub_verified") is not True or not official.get("verification_method"):
             fail(errors, f"{entry_id}: verificação oficial ausente")
