@@ -18,6 +18,30 @@ def fail(errors, message):
     errors.append(message)
 
 
+def read_object(path, label):
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"{label}: JSON inválido: {error}") from None
+    if not isinstance(data, dict):
+        raise SystemExit(f"{label}: a raiz deve ser um objeto JSON")
+    return data
+
+
+def application_list(document, label, errors):
+    entries = document.get("applications")
+    if not isinstance(entries, list):
+        fail(errors, f"{label}.applications não é lista")
+        return []
+    objects = []
+    for index, entry in enumerate(entries):
+        if isinstance(entry, dict):
+            objects.append(entry)
+        else:
+            fail(errors, f"{label}.applications[{index}] deve ser um objeto")
+    return objects
+
+
 def parse_ref(data):
     values = {}
     for line in data.decode("utf-8", errors="strict").splitlines():
@@ -40,24 +64,15 @@ def main():
     parser.add_argument("--online", action="store_true", help="rebaixa somente os .flatpakref e confere digest/campos")
     args = parser.parse_args()
     errors = []
-    try:
-        registry = json.loads(Path(args.registry).read_text())
-    except Exception as error:
-        raise SystemExit(f"registro inválido JSON: {error}")
-    try:
-        report = json.loads(Path(args.report).read_text())
-    except Exception as error:
-        raise SystemExit(f"relatório inválido JSON: {error}")
+    registry = read_object(args.registry, "registro")
+    report = read_object(args.report, "relatório")
 
     if registry.get("schema_version") != 1:
         fail(errors, "registry.schema_version != 1")
     meta = registry.get("registry") or {}
     if meta.get("id") != "org.unify.official" or meta.get("channel") != "stable" or not isinstance(meta.get("revision"), int):
         fail(errors, "metadados do registro incompletos")
-    apps = registry.get("applications")
-    if not isinstance(apps, list):
-        fail(errors, "applications não é lista")
-        apps = []
+    apps = application_list(registry, "registro", errors)
     ids = [app.get("id") for app in apps]
     if len(apps) < 50:
         fail(errors, f"somente {len(apps)} aplicações")
@@ -97,10 +112,7 @@ def main():
     for key in ["generated_at", "responsible", "method", "revision"]:
         if not catalog.get(key):
             fail(errors, f"relatório sem {key}")
-    entries = report.get("applications")
-    if not isinstance(entries, list):
-        fail(errors, "report.applications não é lista")
-        entries = []
+    entries = application_list(report, "relatório", errors)
     entry_ids = {entry.get("id") for entry in entries}
     if len(entry_ids) != len(entries):
         fail(errors, "relatório contém ids duplicados")

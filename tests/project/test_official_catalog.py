@@ -37,5 +37,31 @@ class OfficialCatalogTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertIn(problem, result.stderr)
 
+    def test_malformed_documents_report_where_the_shape_is_invalid(self):
+        registry = ROOT / "registry/official-apps.json"
+        report = ROOT / "registry/official-apps-report.json"
+        for is_registry, original, label in ((True, registry, "registro"), (False, report, "relatório")):
+            for root_is_object in (True, False):
+                with self.subTest(label=label, root_is_object=root_is_object), tempfile.TemporaryDirectory() as directory:
+                    data = json.loads(original.read_text(encoding="utf-8"))
+                    if root_is_object:
+                        data["applications"][0] = None
+                        diagnostic = f"{label}.applications[0] deve ser um objeto"
+                    else:
+                        data = []
+                        diagnostic = f"{label}: a raiz deve ser um objeto JSON"
+                    path = Path(directory) / "malformed.json"
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    inputs = [path, report] if is_registry else [registry, path]
+                    result = subprocess.run(
+                        ["python3", "scripts/validate_official_apps.py", *inputs],
+                        cwd=ROOT,
+                        text=True,
+                        capture_output=True,
+                    )
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(diagnostic, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
