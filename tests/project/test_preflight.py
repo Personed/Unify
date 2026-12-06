@@ -1,10 +1,24 @@
 import json
+import runpy
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
 class PreflightDefinitionTests(unittest.TestCase):
+    def test_user_namespace_limit_must_allow_creation(self):
+        capabilities = runpy.run_path(str(ROOT / "ci/preflight.py"))["capabilities"]
+        with tempfile.TemporaryDirectory() as directory:
+            proc_root = Path(directory)
+            limit = proc_root / "sys/user/max_user_namespaces"
+            limit.parent.mkdir(parents=True)
+            self.assertFalse(capabilities(proc_root)["user_namespaces"])
+            for value, expected in [("0\n", False), ("100\n", True), ("invalid\n", False)]:
+                with self.subTest(value=value):
+                    limit.write_text(value)
+                    self.assertEqual(capabilities(proc_root)["user_namespaces"], expected)
+
     def test_environment_matrix_is_development_only_and_complete(self):
         data = json.loads((ROOT / "ci/environments.json").read_text())
         self.assertTrue(data["policy"]["developmentOnly"])

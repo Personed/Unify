@@ -42,17 +42,21 @@ def probe(url):
     except Exception as exc:
         return {"ok": False, "kind": "network_unavailable", "url": url, "message": str(exc)}
 
-def capabilities():
+def capabilities(proc_root=Path("/proc")):
     pid1 = ""
     try:
-        pid1 = Path("/proc/1/comm").read_text().strip()
+        pid1 = (proc_root / "1/comm").read_text().strip()
     except OSError:
         pass
+    try:
+        namespace_limit = int((proc_root / "sys/user/max_user_namespaces").read_text())
+    except (OSError, ValueError):
+        namespace_limit = 0
     return {
         "systemd_pid1": pid1 == "systemd",
         "dbus_daemon": shutil.which("dbus-daemon") is not None,
         "polkit_agent": shutil.which("pkttyagent") is not None or shutil.which("polkitd") is not None,
-        "user_namespaces": Path("/proc/sys/user/max_user_namespaces").exists(),
+        "user_namespaces": namespace_limit > 0,
     }
 
 def main():
