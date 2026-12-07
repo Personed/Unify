@@ -18,7 +18,7 @@ class OfficialCatalogTests(unittest.TestCase):
         self.assertIn("50 aplicações únicas", result.stdout)
 
     def test_report_that_disagrees_with_registry_is_rejected(self):
-        for problem in ("digest", "duplicado", "arquiteturas"):
+        for problem in ("digest", "duplicado", "arquiteturas", "revisão"):
             with self.subTest(problem=problem), tempfile.TemporaryDirectory() as directory:
                 report = json.loads((ROOT / "registry/official-apps-report.json").read_text())
                 apps = report["applications"]
@@ -27,6 +27,8 @@ class OfficialCatalogTests(unittest.TestCase):
                 elif problem == "arquiteturas":
                     original_arches = apps[0]["architectures"]
                     apps[0]["architectures"] = ["aarch64"] if original_arches == ["x86_64"] else ["x86_64"]
+                elif problem == "revisão":
+                    report["catalog"]["revision"] += 1
                 else:
                     apps.append(apps[0])
                 report_path = Path(directory) / "report.json"
