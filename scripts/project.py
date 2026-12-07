@@ -27,10 +27,16 @@ def load(root=ROOT):
 
 
 def https(value):
-    if not isinstance(value, str):
+    if not isinstance(value, str) or any(char.isspace() for char in value):
         return False
-    url = urlparse(value)
-    return url.scheme == "https" and bool(url.hostname) and not url.username and not url.password
+    try:
+        url = urlparse(value)
+        port = url.port
+    except ValueError:
+        return False
+    if port == 0:
+        return False
+    return url.scheme == "https" and bool(url.hostname) and url.username is None and url.password is None
 
 
 def iso_date(value):
@@ -40,11 +46,23 @@ def iso_date(value):
         return False
 
 
+def valid_hash(pattern, value):
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
 def validate(config, tasks, evidence, bindings):
+    if not isinstance(evidence, dict):
+        raise ValueError("O arquivo de evidências deve conter um objeto JSON.")
     errors = []
     def require(condition, message):
         if not condition:
             errors.append(message)
+
+    def evidence_object(value, field):
+        if isinstance(value, dict):
+            return value
+        errors.append(f"O campo {field} deve ser um objeto JSON.")
+        return None
     require(config.get("schemaVersion") == 1, "config: schemaVersion deve ser 1.")
     require(evidence.get("schemaVersion") == 1, "evidence: schemaVersion deve ser 1.")
     require(bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", config.get("repository", ""))), "Repositório inválido.")
@@ -117,40 +135,51 @@ def validate(config, tasks, evidence, bindings):
             return
         for field in ("summary", "environment", "reviewer", "commands"):
             require(bool(record.get(field)), f"{key}: aprovação sem {field}.")
-        require(bool(SHA.fullmatch(record.get("commit", ""))), f"{key}: commit inválido.")
+        require(valid_hash(SHA, record.get("commit")), f"{key}: commit inválido.")
         require(iso_date(record.get("validatedAt")), f"{key}: data inválida/sem fuso.")
         require(iso_date(record.get("reviewedAt")), f"{key}: revisão sem data/fuso.")
         require(isinstance(record.get("links"), list) and bool(record["links"]) and all(https(url) for url in record["links"]), f"{key}: links de evidência inválidos.")
-    for key, record in evidence.get("taskEvidence", {}).items():
+    task_evidence = evidence_object(evidence.get("taskEvidence", {}), "taskEvidence") or {}
+    candidates = evidence_object(evidence.get("candidates", {}), "candidates") or {}
+    gate_evidence = evidence_object(evidence.get("gateEvidence", {}), "gateEvidence") or {}
+    for key, value in task_evidence.items():
         require(key in by_id, f"Evidência de tarefa desconhecida: {key}.")
-        record_check(key, record)
-    require(set(evidence.get("candidates", {})).issubset(profile_ids), "Candidata de perfil desconhecido.")
-    require(set(evidence.get("gateEvidence", {})).issubset(profile_ids), "Evidências de perfil desconhecido.")
+        record = evidence_object(value, f"taskEvidence.{key}")
+        if record is not None:
+            record_check(key, record)
+    require(set(candidates).issubset(profile_ids), "Candidata de perfil desconhecido.")
+    require(set(gate_evidence).issubset(profile_ids), "Evidências de perfil desconhecido.")
     for profile in config["profiles"]:
         pid = profile["id"]
-        candidate = evidence.get("candidates", {}).get(pid)
+        candidate = candidates.get(pid)
+        if candidate is not None:
+            candidate = evidence_object(candidate, f"candidates.{pid}")
         requires_composition = pid == "linkos" or any(
             gates_by_id.get(key, {}).get("requiresLinkOsArtifact") for key in profile["gateIds"]
         )
         if candidate:
-            require(bool(SHA.fullmatch(candidate.get("commit", ""))), f"{pid}: commit candidato inválido.")
-            require(bool(DIGEST.fullmatch(candidate.get("artifactSha256", ""))), f"{pid}: hash candidato inválido.")
+            require(valid_hash(SHA, candidate.get("commit")), f"{pid}: commit candidato inválido.")
+            require(valid_hash(DIGEST, candidate.get("artifactSha256")), f"{pid}: hash candidato inválido.")
             require(https(candidate.get("artifactUrl")), f"{pid}: URL do artefato inválida.")
             if requires_composition:
-                require(bool(SHA.fullmatch(candidate.get("linkOsCommit", ""))), f"{pid}: commit downstream inválido.")
-                require(bool(DIGEST.fullmatch(candidate.get("isoSha256", ""))), f"{pid}: hash ISO inválido.")
-        for key, record in evidence.get("gateEvidence", {}).get(pid, {}).items():
+                require(valid_hash(SHA, candidate.get("linkOsCommit")), f"{pid}: commit downstream inválido.")
+                require(valid_hash(DIGEST, candidate.get("isoSha256")), f"{pid}: hash ISO inválido.")
+        records = evidence_object(gate_evidence.get(pid, {}), f"gateEvidence.{pid}") or {}
+        for key, value in records.items():
             require(key in profile["gateIds"], f"{pid}: evidência de gate fora do perfil: {key}.")
+            record = evidence_object(value, f"gateEvidence.{pid}.{key}")
+            if record is None:
+                continue
             record_check(f"{pid}/{key}", record)
             if record.get("status") == "passed":
                 require(bool(candidate), f"{pid}/{key}: aprovação sem candidata.")
-                require(bool(DIGEST.fullmatch(record.get("artifactSha256", ""))), f"{pid}/{key}: hash de artefato inválido.")
+                require(valid_hash(DIGEST, record.get("artifactSha256")), f"{pid}/{key}: hash de artefato inválido.")
                 if candidate:
                     require(record.get("commit") == candidate.get("commit"), f"{pid}/{key}: commit diverge da candidata.")
                     require(record.get("artifactSha256") == candidate.get("artifactSha256"), f"{pid}/{key}: artefato diverge da candidata.")
                 if gates_by_id.get(key, {}).get("requiresLinkOsArtifact"):
-                    require(bool(SHA.fullmatch(record.get("linkOsCommit", ""))), f"{key}: falta commit Link-OS.")
-                    require(bool(DIGEST.fullmatch(record.get("isoSha256", ""))), f"{key}: falta hash ISO.")
+                    require(valid_hash(SHA, record.get("linkOsCommit")), f"{key}: falta commit Link-OS.")
+                    require(valid_hash(DIGEST, record.get("isoSha256")), f"{key}: falta hash ISO.")
                     if candidate:
                         require(record.get("linkOsCommit") == candidate.get("linkOsCommit") and record.get("isoSha256") == candidate.get("isoSha256"), f"{key}: composição diverge da candidata.")
     if not isinstance(bindings, dict):

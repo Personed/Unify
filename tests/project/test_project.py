@@ -119,6 +119,51 @@ def qualify(config, tasks, evidence):
     evidence["gateEvidence"][profile][gate] = record
 
 
+class EvidenceValidationTests(unittest.TestCase):
+    def test_reports_invalid_evidence_objects(self):
+        config, tasks, evidence, bindings = fixture()
+        evidence["candidates"]["v1"] = []
+        evidence["taskEvidence"]["UNI-001"] = None
+        evidence["gateEvidence"]["v1"] = []
+
+        with self.assertRaises(ValueError) as error:
+            project.validate(config, tasks, evidence, bindings)
+
+        for field in ("candidates.v1", "taskEvidence.UNI-001", "gateEvidence.v1"):
+            self.assertIn(f"O campo {field} deve ser um objeto JSON.", str(error.exception))
+
+    def test_reports_hash_fields_with_incorrect_json_types(self):
+        config, tasks, evidence, bindings = fixture("linkos")
+        qualify(config, tasks, evidence)
+        evidence["candidates"]["linkos"].update(commit=None, artifactSha256=7)
+        evidence["taskEvidence"]["UNI-001"]["commit"] = None
+        evidence["gateEvidence"]["linkos"]["UG-08"]["isoSha256"] = []
+
+        with self.assertRaises(ValueError) as error:
+            project.validate(config, tasks, evidence, bindings)
+
+        self.assertIn("linkos: commit candidato inválido", str(error.exception))
+        self.assertIn("linkos: hash candidato inválido", str(error.exception))
+        self.assertIn("UNI-001: commit inválido", str(error.exception))
+        self.assertIn("UG-08: falta hash ISO", str(error.exception))
+
+    def test_reports_malformed_evidence_links(self):
+        for url in (
+            "https://[invalid/evidence",
+            "https://example.test:70000/evidence",
+            "https://example.test:abc/evidence",
+            "https://example.test/evidence link",
+            "https://@example.test/evidence",
+        ):
+            with self.subTest(url=url):
+                config, tasks, evidence, bindings = fixture()
+                record = proof()
+                record["links"] = [url]
+                evidence["taskEvidence"]["UNI-001"] = record
+                with self.assertRaisesRegex(ValueError, "UNI-001: links de evidência inválidos"):
+                    project.validate(config, tasks, evidence, bindings)
+
+
 class FakeGitHub:
     """Stateful API double that rejects unexpected mutations and never uses HTTP."""
 
