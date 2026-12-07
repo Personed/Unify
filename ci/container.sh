@@ -18,7 +18,7 @@ case "$distro" in
         dnf -y install gcc make curl-minimal ca-certificates dbus-daemon flatpak gtk4-devel libadwaita-devel pkg-config python3 shadow-utils util-linux tar
         ;;
     arch)
-        pacman -Syu --noconfirm --needed base-devel ca-certificates curl dbus flatpak gtk4 libadwaita python
+        pacman -Syu --noconfirm --needed base-devel ca-certificates curl dbus desktop-file-utils flatpak gtk4 libadwaita python
         ;;
     opensuse)
         zypper --non-interactive --gpg-auto-import-keys install -y gcc make curl ca-certificates dbus-1 flatpak gtk4-devel libadwaita-devel pkg-config python3 shadow util-linux
@@ -50,11 +50,19 @@ cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --locked -p unify-cli
+unify_bin="$PWD/target/debug/unify"
 smoke_mode=native
 if [[ "$1" == ubuntu ]]; then
     smoke_mode=flatpak
     cargo build --locked -p unify-gui
     xvfb-run -a dbus-run-session -- python3 ci/smoke-gui-a11y.py "$PWD/target/debug/unify-gui"
+elif [[ "$1" == arch ]]; then
+    cargo build --locked -p unify-gui -p unify-ipc --bin unify-gui --bin unifyd --bin unify-appimage-helper
+    stage_dir=$(mktemp -d)
+    trap 'rm -rf -- "$stage_dir"' EXIT
+    bash packaging/stage.sh "$PWD/target/debug" "$stage_dir"
+    desktop-file-validate "$stage_dir/usr/share/applications/dev.unify.Unify.desktop"
+    unify_bin="$stage_dir/usr/bin/unify"
 fi
-bash ci/smoke.sh "$1" "$PWD/target/debug/unify" "$smoke_mode"
+bash ci/smoke.sh "$1" "$unify_bin" "$smoke_mode"
 USER_TESTS

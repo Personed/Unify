@@ -8,6 +8,8 @@ Nenhum item foi marcado como concluído apenas por estar descrito no plano. Para
 
 Uma release exige os critérios comuns e todos os critérios do perfil que anuncia. Pendência de infraestrutura deve permanecer como pendência. O checklist não altera as autorizações vigentes para push, publicação, promoção ou uso de hardware.
 
+O layout de instalação usado como base para as receitas de pacote está documentado no [guia de empacotamento](PACKAGING.md).
+
 ## Critérios comuns
 
 ### Escopo, licença e rastreabilidade

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Unify
+Comment=Manage applications installed on Linux
+Comment[pt_BR]=Gerencie aplicativos instalados no Linux
+Exec=/usr/bin/unify-gui
+TryExec=/usr/bin/unify-gui
+Icon=system-software-install
+Terminal=false
+Categories=Settings;PackageManager;
