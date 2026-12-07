@@ -1,3 +1,4 @@
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -22,9 +23,9 @@ class PackageLayoutTests(unittest.TestCase):
             binary.write_text(f"binary fixture: {name}\n")
             binary.chmod(0o700)
 
-    def run_staging(self):
+    def run_staging(self, script=ROOT / "packaging/stage.sh"):
         return subprocess.run(
-            ["bash", str(ROOT / "packaging/stage.sh"), str(self.build), str(self.stage)],
+            ["bash", str(script), str(self.build), str(self.stage)],
             capture_output=True,
             text=True,
             check=False,
@@ -58,6 +59,15 @@ class PackageLayoutTests(unittest.TestCase):
         result = self.run_staging()
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("unify-appimage-helper", result.stderr)
+        self.assertEqual(list(self.stage.iterdir()), [])
+
+    def test_failed_install_removes_incomplete_layout(self):
+        script = self.stage.parent / "incomplete checkout/packaging/stage.sh"
+        script.parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / "packaging/stage.sh", script)
+        result = self.run_staging(script)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unifyd.service", result.stderr)
         self.assertEqual(list(self.stage.iterdir()), [])
 
     def test_existing_destination_files_are_preserved(self):
