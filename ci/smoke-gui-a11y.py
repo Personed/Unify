@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Confere o foco da GUI via AT-SPI em um Weston descartável."""
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -38,6 +39,14 @@ def stop(process):
             process.wait()
 
 
+def x11_window(log):
+    if not log.is_file():
+        return None
+    output = log.read_text(encoding="utf-8", errors="replace")
+    match = re.search(r"\bx11 output \d+x\d+, window id (\d+)\b", output)
+    return match[1] if match else None
+
+
 def main(binary):
     with tempfile.TemporaryDirectory(prefix="unify-a11y-") as workspace:
         with ExitStack() as stack:
@@ -53,10 +62,11 @@ def main(binary):
             for key in ("CONFIG", "CACHE", "DATA", "STATE"):
                 environment[f"XDG_{key}_HOME"] = str(runtime / key.lower())
 
+            weston_log = runtime / "weston.log"
             weston = subprocess.Popen(
                 ["weston", "--backend=x11-backend.so", "--shell=kiosk-shell.so",
                  "--use-pixman", "--no-config", "--idle-time=0",
-                 "--socket=unify-a11y", "--width=1200", "--height=800"],
+                 "--socket=unify-a11y", "--width=1200", "--height=800", f"--log={weston_log}"],
                 env=environment,
             )
             stack.callback(stop, weston)
@@ -74,13 +84,7 @@ def main(binary):
 
             window = wait_for(frame, "Unify não apareceu na árvore AT-SPI")
 
-            def compositor_windows():
-                return subprocess.run(
-                    ["xdotool", "search", "--onlyvisible", "--name", "Weston"],
-                    capture_output=True, text=True, timeout=4, check=False,
-                ).stdout.split()
-
-            weston_window = wait_for(compositor_windows, "Janela X11 do Weston ausente")[0]
+            weston_window = wait_for(lambda: x11_window(weston_log), "Janela X11 do Weston ausente")
             subprocess.run(["xdotool", "windowfocus", "--sync", weston_window], check=True, timeout=5)
 
             def key(keys):
