@@ -10,6 +10,8 @@ build_dependencies=(
     base-devel ca-certificates dbus desktop-file-utils glib2 gtk4 libadwaita
     libgcc polkit python rust systemd util-linux
 )
+pacman-key --init
+pacman-key --populate archlinux
 pacman -Syu --noconfirm --needed "${build_dependencies[@]}"
 useradd -m unifyci
 build_dir=/home/unifyci/build

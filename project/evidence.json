@@ -863,6 +863,21 @@
         "https://github.com/Personed/Unify/tree/devin/1796441988-uni025-external-packages/project/evidence/uni025/arch-artifacts"
       ]
     },
+    "UNI-038": {
+      "status": "pending",
+      "commit": "35a3ac4796f4fd815575dfc64862a5ff602b6f0f",
+      "environment": "Contêiner descartável Arch Linux x86_64 em GitHub Actions, com makepkg e Pacman reais",
+      "validatedAt": "2026-12-07T17:54:00-03:00",
+      "commands": [
+        "python3 packaging/arch/prepare.py COMMIT DESTINO",
+        "Workflow Unify backend com arch_package=true, executando ci/arch-package.sh"
+      ],
+      "summary": "O pacote unify 0.1.0-1 x86_64 foi compilado a partir de fontes fixadas e instalado pelo Pacman. A CLI montou o inventário, o desktop entry foi validado e o banco do usuário manteve a mesma soma após atualizar para 0.1.0-2 e remover o pacote. A soma SHA-256 do arquivo unify-0.1.0-1-x86_64.pkg.tar.zst foi 58922bda89214d7e41dd7b4337335f09175b670cad5293024ee5790996f627ba. A atualização usa os mesmos binários e o hook do chaveiro do contêiner emitiu erro durante a instalação das dependências. AppStream, migração entre versões do aplicativo, serviço em VM e repositório assinado seguem pendentes.",
+      "links": [
+        "https://github.com/Personed/Unify/pull/92",
+        "https://github.com/Personed/Unify/actions/runs/47915912700"
+      ]
+    },
     "UNI-030": {
       "status": "passed",
       "commit": "b81032c7cc22bfd351b0b01be89478401cbb00e5",
