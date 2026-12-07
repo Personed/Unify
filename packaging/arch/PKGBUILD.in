@@ -7,7 +7,8 @@ url='https://github.com/Personed/Unify'
 depends=('dbus' 'glib2' 'glibc' 'gtk4' 'libadwaita' 'libgcc' 'pacman' 'polkit' 'systemd' 'util-linux')
 makedepends=('rust')
 optdepends=('curl: downloads for managed AppImage updates' 'flatpak: Flatpak inventory and operations')
-options=('!debug')
+# Rust's LLD needs native objects for the bundled SQLite C library.
+options=('!debug' '!lto')
 _commit=@COMMIT@
 source=("unify-${_commit}.tar.gz")
 sha256sums=('@SHA256@')
