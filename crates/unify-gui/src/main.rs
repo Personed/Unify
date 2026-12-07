@@ -23,8 +23,7 @@ const PROVIDERS: &[(&str, &str)] = &[
     ("dnf", "DNF system"),
     ("zypper", "Zypper system"),
     ("snap", "Snap system"),
-    ("flatpak-user", "Flatpak user"),
-    ("flatpak-system", "Flatpak system"),
+    ("flatpak", "Flatpak"),
 ];
 
 #[derive(Default)]
@@ -59,8 +58,8 @@ struct Ui {
     spinner: gtk4::Spinner,
     status: gtk4::Label,
     stack: gtk4::Stack,
-    provider_combo: gtk4::ComboBoxText,
-    scope_combo: gtk4::ComboBoxText,
+    provider_combo: gtk4::DropDown,
+    scope_combo: gtk4::DropDown,
     remote_entry: gtk4::Entry,
     search_entry: gtk4::SearchEntry,
     catalog_list: gtk4::ListBox,
@@ -187,17 +186,13 @@ fn build_ui(app: &adw::Application) {
     // Catálogo.
     catalog_page.append(&section_label("Catálogo e operações planejadas"));
     let controls = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-    let provider_combo = gtk4::ComboBoxText::new();
-    for (_, title) in PROVIDERS {
-        provider_combo.append_text(title);
-    }
-    provider_combo.set_active(Some(0));
+    let provider_names: Vec<_> = PROVIDERS.iter().map(|(_, title)| *title).collect();
+    let provider_combo = gtk4::DropDown::from_strings(&provider_names);
+    provider_combo.set_selected(0);
     provider_combo.update_property(&[Property::Label("Provedor do catálogo")]);
     controls.append(&provider_combo);
-    let scope_combo = gtk4::ComboBoxText::new();
-    scope_combo.append_text("Usuário");
-    scope_combo.append_text("Sistema");
-    scope_combo.set_active(Some(0));
+    let scope_combo = gtk4::DropDown::from_strings(&["Usuário", "Sistema"]);
+    scope_combo.set_selected(0);
     scope_combo.update_property(&[Property::Label("Escopo da instalação")]);
     controls.append(&scope_combo);
     let remote_entry = gtk4::Entry::new();
@@ -565,10 +560,10 @@ fn format_operation(operation: &OperationRow) -> String {
 }
 
 fn provider_selection(ui: &Ui) -> (&'static str, String, String) {
-    let index = ui.provider_combo.active().unwrap_or(0) as usize;
+    let index = ui.provider_combo.selected() as usize;
     let (id, _) = PROVIDERS.get(index).copied().unwrap_or(PROVIDERS[0]);
     if id == "flatpak" {
-        let scope = if ui.scope_combo.active().unwrap_or(0) == 1 {
+        let scope = if ui.scope_combo.selected() == 1 {
             "system"
         } else {
             "user"

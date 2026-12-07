@@ -27,4 +27,4 @@ O binário procura `unify` ao lado do executável, depois `/usr/bin/unify`; `UNI
 
 ## Nomes acessíveis
 
-Os seletores de provedor e escopo, o campo do repositório Flatpak, a busca do catálogo e o caminho do AppImage têm nomes acessíveis explícitos. A seleção de escopo aparece como Usuário ou Sistema e mantém os mesmos valores do contrato com o backend. Durante a validação da UNI-031, percorra esses controles com Tab e confira os nomes anunciados com os campos vazios e preenchidos. [UNI-031](https://github.com/Personed/Unify/issues/31)
+Os seletores de provedor e escopo, o campo do repositório Flatpak, a busca do catálogo e o caminho do AppImage têm nomes acessíveis explícitos. A seleção de escopo aparece como Usuário ou Sistema e mantém os mesmos valores do contrato com o backend. O teste do CI no Ubuntu desloca o foco por teclado em uma sessão Wayland virtual e lê os nomes dos seletores pelo AT-SPI. A busca Flatpak usa o escopo e o repositório escolhidos no catálogo. [UNI-031](https://github.com/Personed/Unify/issues/31)

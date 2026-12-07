@@ -6,7 +6,8 @@ case "$distro" in
     ubuntu)
         apt-get update
         DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates curl dbus-daemon flatpak libadwaita-1-dev libgtk-4-dev pkg-config python3
+            at-spi2-core build-essential ca-certificates curl dbus-daemon flatpak libadwaita-1-dev \
+            libgtk-4-dev pkg-config python3 python3-pyatspi weston xauth xdotool xvfb
         ;;
     debian)
         apt-get update
@@ -52,6 +53,8 @@ cargo build --locked -p unify-cli
 smoke_mode=native
 if [[ "$1" == ubuntu ]]; then
     smoke_mode=flatpak
+    cargo build --locked -p unify-gui
+    xvfb-run -a dbus-run-session -- python3 ci/smoke-gui-a11y.py "$PWD/target/debug/unify-gui"
 fi
 bash ci/smoke.sh "$1" "$PWD/target/debug/unify" "$smoke_mode"
 USER_TESTS
