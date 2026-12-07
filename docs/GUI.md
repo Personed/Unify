@@ -24,3 +24,7 @@ Atalhos de teclado: Ctrl+1/2/3 alternam catálogo/instalado/histórico, Ctrl+F f
 ## Execução
 
 O binário procura `unify` ao lado do executável, depois `/usr/bin/unify`; `UNIFY_CLI` pode apontar outro CLI compatível. O serviço `unifyd` precisa estar ativo para operações/histórico, enquanto scan e inventário continuam sem elevação.
+
+## Nomes acessíveis
+
+Os seletores de provedor e escopo, o campo do repositório Flatpak, a busca do catálogo e o caminho do AppImage têm nomes acessíveis explícitos. A seleção de escopo aparece como Usuário ou Sistema e mantém os mesmos valores do contrato com o backend. Durante a validação da UNI-031, percorra esses controles com Tab e confira os nomes anunciados com os campos vazios e preenchidos. [UNI-031](https://github.com/Personed/Unify/issues/31)

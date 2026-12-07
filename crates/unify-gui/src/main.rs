@@ -6,6 +6,7 @@ use backend::{
     plan_args_for_package, run_cli, terminal_status, InstalledRow, OperationRequest, OperationRow,
     PackageRow, PlanData,
 };
+use gtk4::accessible::Property;
 use gtk4::glib::{self, ControlFlow};
 use gtk4::prelude::*;
 use libadwaita as adw;
@@ -191,18 +192,22 @@ fn build_ui(app: &adw::Application) {
         provider_combo.append_text(title);
     }
     provider_combo.set_active(Some(0));
+    provider_combo.update_property(&[Property::Label("Provedor do catálogo")]);
     controls.append(&provider_combo);
     let scope_combo = gtk4::ComboBoxText::new();
-    scope_combo.append_text("user");
-    scope_combo.append_text("system");
+    scope_combo.append_text("Usuário");
+    scope_combo.append_text("Sistema");
     scope_combo.set_active(Some(0));
+    scope_combo.update_property(&[Property::Label("Escopo da instalação")]);
     controls.append(&scope_combo);
     let remote_entry = gtk4::Entry::new();
     remote_entry.set_text("flathub");
-    remote_entry.set_placeholder_text(Some("remote Flatpak"));
+    remote_entry.set_placeholder_text(Some("repositório Flatpak"));
+    remote_entry.update_property(&[Property::Label("Repositório Flatpak")]);
     controls.append(&remote_entry);
     let search_entry = gtk4::SearchEntry::new();
     search_entry.set_placeholder_text(Some("termo de busca"));
+    search_entry.update_property(&[Property::Label("Buscar no catálogo")]);
     search_entry.set_hexpand(true);
     controls.append(&search_entry);
     let search_button = gtk4::Button::with_label("Buscar");
@@ -254,6 +259,7 @@ fn build_ui(app: &adw::Application) {
     let appimage_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
     let appimage_entry = gtk4::Entry::new();
     appimage_entry.set_placeholder_text(Some("/caminho/absoluto/App.AppImage"));
+    appimage_entry.update_property(&[Property::Label("Caminho do AppImage")]);
     appimage_entry.set_hexpand(true);
     let appimage_import = gtk4::Button::with_label("Planejar importação");
     appimage_row.append(&appimage_entry);
