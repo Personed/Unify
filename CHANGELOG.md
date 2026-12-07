@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+
+### Application management
+
+- Added a system service with typed D-Bus requests, Polkit authorization, and a durable operation journal. The CLI can plan, submit, and monitor operations, and diagnose provider, inventory, and service issues.
+- Added native installation, update, and removal paths for Pacman, APT, DNF, and Zypper on the traditional Linux environments documented for each provider. Arch base updates use a full Pacman transaction.
+- Added Flatpak lifecycle operations in user and system scopes, Snap lifecycle operations with an explicit channel, and management of explicitly imported AppImages.
+- Added signed source registry support and optional background observation of inventory sources.
+- Added a GTK4/libadwaita interface for catalog search, inventory, operation plans, progress, and history. Flatpak catalog search now sends the selected user or system scope, and catalog controls expose names to assistive technologies.
+- Added a staging layout for the CLI, desktop launcher, GUI, and privileged service. Distribution packages and promotion are tracked in the [release checklist](docs/RELEASE_CHECKLIST.md).
+
+### Inventory foundation
+
 - Initial read-only Linux inventory foundation added in c326a10.
 - SQLite now rejects symlinked or untrusted writable parent directories before opening the inventory.
 - Added local search across application names, IDs, and installation identifiers.
