@@ -6,7 +6,11 @@ if [[ ! -f /.dockerenv || ! -f /bundle/PKGBUILD ]]; then
     exit 2
 fi
 
-pacman -Syu --noconfirm --needed +    base-devel ca-certificates dbus desktop-file-utils glib2 gtk4 libadwaita +    libgcc polkit python rust systemd util-linux
+build_dependencies=(
+    base-devel ca-certificates dbus desktop-file-utils glib2 gtk4 libadwaita
+    libgcc polkit python rust systemd util-linux
+)
+pacman -Syu --noconfirm --needed "${build_dependencies[@]}"
 useradd -m unifyci
 build_dir=/home/unifyci/build
 install -d -o unifyci -g unifyci "$build_dir"
