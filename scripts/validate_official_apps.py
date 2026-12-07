@@ -94,9 +94,10 @@ def main():
     meta = object_value(registry.get("registry"), "registro.registry", errors)
     if meta.get("id") != "org.unify.official" or meta.get("channel") != "stable":
         fail(errors, "metadados do registro incompletos")
-    revision = meta.get("revision")
-    if type(revision) is not int or not 1 <= revision <= MAX_REVISION:
+    registry_revision = meta.get("revision")
+    if type(registry_revision) is not int or not 1 <= registry_revision <= MAX_REVISION:
         fail(errors, "revisão do registro inválida")
+        registry_revision = None
     apps = application_list(registry, "registro", errors)
     ids = [app["id"] for app in apps]
     if len(apps) < 50:
@@ -141,9 +142,11 @@ def main():
     for key in ["generated_at", "responsible", "method"]:
         if not catalog.get(key):
             fail(errors, f"relatório sem {key}")
-    revision = catalog.get("revision")
-    if type(revision) is not int or not 1 <= revision <= MAX_REVISION:
+    report_revision = catalog.get("revision")
+    if type(report_revision) is not int or not 1 <= report_revision <= MAX_REVISION:
         fail(errors, "revisão do relatório inválida")
+    elif registry_revision is not None and report_revision != registry_revision:
+        fail(errors, "revisão do relatório diverge do registro")
     entries = application_list(report, "relatório", errors)
     entry_ids = {entry["id"] for entry in entries}
     if len(entry_ids) != len(entries):
