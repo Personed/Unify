@@ -20,4 +20,18 @@ O diretório recebe os arquivos do pacote sob `usr/`. O comando roda como usuár
 | `/usr/share/polkit-1/actions/dev.unify.policy` | Ações de autorização |
 | `/usr/share/applications/dev.unify.Unify.desktop` | Lançador da interface |
 
-A CI do Arch monta esse layout com os binários da compilação de teste, valida o lançador e executa o teste de inventário com o Pacman real e a CLI do diretório de staging. A instalação, a atualização, a remoção e a recuperação do serviço precisam ser exercitadas com o pacote final em ambiente descartável. A publicação também exige a decisão de licença e as evidências da candidata. [Checklist de release](RELEASE_CHECKLIST.md)
+A matriz do backend valida o lançador e executa o inventário com o Pacman real e a CLI do diretório de staging no Arch.
+
+## Pacote nativo do Arch
+
+Em Arch Linux x86_64, prepare um diretório de build a partir de uma revisão Git e compile como usuário comum com `makepkg`. Instale `base-devel`, Python 3.11 ou superior e as dependências da receita do pacote no ambiente descartável.
+
+```sh
+work=$(mktemp -d)
+python3 packaging/arch/prepare.py HEAD "$work/bundle"
+(cd "$work/bundle" && makepkg)
+```
+
+A preparação gera o `PKGBUILD` com a versão do Cargo, o commit exato e o SHA-256 do arquivo-fonte. O Cargo baixa as dependências do lockfile na preparação e compila os quatro executáveis em modo release com o lockfile e a rede congelados. O pacote inclui o registro do ambiente de build gerado pelo `makepkg`.
+
+O workflow **Unify backend** oferece a opção **Compilar e testar o pacote nativo do Arch**. Essa execução local ao contêiner verifica a instalação, os proprietários dos arquivos do pacote, a reembalagem com uma revisão superior, a remoção e a preservação do banco do usuário. A atualização exercita o Pacman com os mesmos binários. AppStream, migração de uma versão anterior do Unify e ciclo de vida do serviço em VM permanecem etapas da qualificação. A publicação depende da decisão da licença e das evidências da candidata. [Checklist de release](RELEASE_CHECKLIST.md)

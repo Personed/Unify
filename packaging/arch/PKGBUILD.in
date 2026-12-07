@@ -1,0 +1,30 @@
+pkgname=unify
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Linux application inventory and management'
+arch=('x86_64')
+url='https://github.com/Personed/Unify'
+depends=('dbus' 'glib2' 'glibc' 'gtk4' 'libadwaita' 'libgcc' 'pacman' 'polkit' 'systemd' 'util-linux')
+makedepends=('rust')
+optdepends=('curl: downloads for managed AppImage updates' 'flatpak: Flatpak inventory and operations')
+options=('!debug')
+_commit=@COMMIT@
+source=("unify-${_commit}.tar.gz")
+sha256sums=('@SHA256@')
+
+prepare() {
+    cd "$srcdir/unify-${_commit}"
+    cargo fetch --locked
+}
+
+build() {
+    cd "$srcdir/unify-${_commit}"
+    cargo build --frozen --release --target-dir "$srcdir/target" \
+        -p unify-cli -p unify-gui -p unify-ipc \
+        --bin unify --bin unify-gui --bin unifyd --bin unify-appimage-helper
+}
+
+package() {
+    cd "$srcdir/unify-${_commit}"
+    bash packaging/stage.sh "$srcdir/target/release" "$pkgdir"
+}
