@@ -1,10 +1,12 @@
 # Unify
 
-O Unify reúne em um inventário local as instalações de aplicativos Linux que hoje ficam espalhadas entre gerenciadores de pacotes, Flatpak e AppImages. A CLI continua sem elevação e somente lê o sistema/aplicativos; seu estado persistente é o inventário SQLite do usuário. Um serviço separado executa backends de escrita validados para APT, Pacman, Flatpak e AppImages gerenciadas. A CLI pública de gerenciamento planeja e submete operações por IPC com confirmação explícita, sem contornar serviço ou autorização.
+Inventário local e gerenciamento de aplicativos no Linux. O Unify reúne pacotes nativos, Flatpaks e AppImages em um banco SQLite. Use a CLI ou a interface GTK4 para consultar o inventário. As operações de instalação, atualização e remoção passam por um plano explícito, pelo serviço do sistema e pela autorização Polkit.
 
-## Executar
+[Primeiros passos](#primeiros-passos) · [Provedores](#provedores) · [Interface gráfica](#interface-gráfica) · [Documentação](#documentação)
 
-Requer Linux, Rust 1.85.1 ou posterior e um compilador C para o SQLite incluído. Execute como usuário comum.
+## Primeiros passos
+
+Execute como usuário comum. O build da CLI requer Linux, Rust 1.85.1 ou posterior e um compilador C para o SQLite incluído.
 
 ```sh
 cargo build --locked -p unify-cli
@@ -13,22 +15,37 @@ target/debug/unify list
 target/debug/unify search editor
 target/debug/unify providers
 target/debug/unify doctor
-target/debug/unify info 'ID exibido em list'
 ```
 
-Use `--json` para saída estruturada e `--db /caminho/inventory.sqlite3` para escolher outro inventário. O padrão é `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`. A saída JSON usa um envelope versionado (`unify.cli` versão 1), erros estruturados e códigos de saída documentados em [JSON_CONTRACT.md](docs/JSON_CONTRACT.md).
+Use `unify info ID` com um identificador mostrado em `list`. O inventário fica em `$XDG_STATE_HOME/unify/inventory.sqlite3` ou `~/.local/state/unify/inventory.sqlite3`. Use `--db` para selecionar outro banco e `--json` para consumir a saída pelo [contrato JSON versionado](docs/JSON_CONTRACT.md).
 
-`unify providers` informa backend, disponibilidade observada e quais operações cada provider declara por provider/escopo. Um executável presente aparece como `unknown` até o backend ser exercido; isso não comprova serviço disponível. A CLI pública de lifecycle cobre APT system nas plataformas validadas de UNI-033, Pacman system, Flatpak user/system e AppImage gerenciada user conforme [CLI_MANAGEMENT.md](docs/CLI_MANAGEMENT.md); capabilities de escrita fora desses contratos permanecem indisponíveis. Em Ubuntu/Debian tradicionais validados, APT declara install/update/remove como `requires_authorization` após UNI-033. Em Arch tradicional, Pacman declara install/update/remove como `requires_authorization` após UNI-020. Flatpak user/system e AppImage gerenciada user também declaram operações lifecycle validadas por suas fatias, incluindo atualização AppImage digest-fixada após UNI-027; rollback público de AppImage permanece indisponível.
+`unify doctor` verifica a integridade do SQLite e informa a versão do esquema. `unify diagnose` separa problemas de inventário, instalação do provedor, fonte e serviço. Consulte a [matriz de reparo](docs/PROVIDER_REPAIR_MATRIX.md) para os limites de cada operação.
 
-`unify doctor` executa `PRAGMA integrity_check` no inventário e informa versão do esquema, contagens e páginas SQLite. `unify diagnose` complementa esse diagnóstico sem elevação, separando instalação, fonte e serviço; reparos mutáveis são limitados à matriz documentada e exigem serviço/Polkit.
+## Provedores
 
-O scan consulta a base RPM usada pelo DNF no Fedora, a base dpkg usada pelo APT no Ubuntu, a base do Pacman no Arch, o Zypper no openSUSE, Snap quando o daemon responde e as instalações padrão de usuário e sistema do Flatpak, quando disponíveis. Os providers RPM, APT e Pacman também incluem pacotes instalados sem componente gráfico. Em sistemas Ubuntu/Debian, somente registros no estado `installed` entram no inventário.
+O inventário consulta os gerenciadores nativos disponíveis, além de descobrir AppImages e lançadores XDG. A execução de operações pela CLI depende do escopo, da plataforma validada e das capacidades observadas pelo serviço.
 
-Por padrão, a busca de AppImages examina o primeiro nível de `~/Applications`, `~/Downloads` e `~/.local/bin`. Passe um ou mais `--appimage-dir DIRETÓRIO` para substituir esse conjunto. A descoberta inspeciona a assinatura ELF/AppImage de arquivos regulares com extensão `.AppImage`, sem executar ou montar arquivos. O catálogo AppStream local fornece nomes e vínculos exatos de pacotes quando disponíveis. `--appstream` acrescenta catálogos XML ou DEP-11 YAML, incluindo gzip.
+| Provedor | Escopo das operações validadas pela CLI |
+| --- | --- |
+| [APT](docs/APT_LIFECYCLE.md) | Sistema, nas instalações tradicionais de Ubuntu e Debian documentadas. |
+| [Pacman](docs/PACMAN_LIFECYCLE.md) | Sistema, em Arch Linux tradicional. |
+| [DNF](docs/DNF_LIFECYCLE.md) | Sistema, no Fedora tradicional documentado. |
+| [Zypper](docs/ZYPPER_LIFECYCLE.md) | Sistema, no openSUSE Leap 16.0 tradicional. |
+| [Snap](docs/SNAP_LIFECYCLE.md) | Sistema, no Ubuntu tradicional documentado, com canal explícito. |
+| [Flatpak](docs/FLATPAK_LIFECYCLE.md) | Usuário e sistema. |
+| [AppImage](docs/APPIMAGE_LIFECYCLE.md) | Usuário, para AppImages gerenciadas pelo Unify. |
 
-O scan também lê lançadores `.desktop` em `XDG_DATA_HOME/applications` e em cada `XDG_DATA_DIRS/applications`. Ele percorre diretórios sem seguir links simbólicos e nunca executa nem resolve `Exec` ou `TryExec`. O ID do lançador segue o caminho relativo a `applications`, com `/` convertido em `-`. A identidade AppStream só é vinculada quando um catálogo declara exatamente esse ID como `launchable type="desktop-id"` e há um único componente correspondente; IDs ausentes ou ambíguos permanecem locais. Um lançador é evidência de descoberta, não prova de instalação ou de posse, e não habilita instalação ou remoção.
+Consulte `unify providers` para o estado e as capacidades do ambiente atual. A [CLI de gerenciamento](docs/CLI_MANAGEMENT.md) explica como consultar fontes, revisar o plano, confirmar a operação e acompanhar o resultado pelo IPC.
 
-`info --json` e `list --json` incluem a evidência e a classe de confiança de cada identidade. `unverified` indica identidade somente local, `provider_reported` uma identidade informada pelo provider, `catalog_matched` um vínculo exato no AppStream local e `explicit_mapping` um vínculo exato fornecido por manifesto. Essas classes descrevem a origem do vínculo; não atestam assinatura ou autenticidade do fornecedor.
+## Interface gráfica
+
+A [interface GTK4/libadwaita](docs/GUI.md) já oferece catálogo, inventário, revisão de planos, progresso e histórico. A evidência de ponta a ponta cobre Pacman em uma VM Arch x86_64 com Wayland. A [integração com o Link-OS](docs/LINK_OS_INTEGRATION.md) e a [versão 1.0 multidistribuição](docs/RELEASE_CHECKLIST.md) seguem critérios de aceitação próprios.
+
+## Como o inventário identifica aplicativos
+
+A busca de AppImages examina o primeiro nível de `~/Applications`, `~/Downloads` e `~/.local/bin` por padrão. Use `--appimage-dir` para mudar os diretórios. O scanner verifica a assinatura ELF/AppImage sem executar nem montar os arquivos. Use `--appstream` para acrescentar catálogos locais.
+
+Os lançadores `.desktop` nas pastas XDG são evidências de descoberta. A identidade AppStream exige um vínculo exato e único, ou um mapeamento explícito. A saída JSON informa a origem do vínculo em `unverified`, `provider_reported`, `catalog_matched` ou `explicit_mapping`. Consulte [descoberta manual](docs/MANUAL_DISCOVERY.md) e o [contrato JSON](docs/JSON_CONTRACT.md).
 
 ### Manifesto de identidade
 
@@ -49,36 +66,13 @@ target/debug/unify info appstream:org.example.Editor
 
 Passe os mesmos catálogos e manifestos explícitos nas próximas varreduras para reaplicar seus vínculos. Quando falta evidência ou o catálogo atribui mais de um componente a um pacote, a instalação recebe um ID local com prefixo `native:`. As consultas nativas de leitura têm prazo de 20 segundos, stdout de até 16 MiB, stderr de até 1 MiB, ambiente controlado e encerramento da árvore de processos da consulta. Uma falha, timeout ou excesso de saída mantém o último snapshot da fonte e faz o scan terminar com código 1. O relatório JSON indica `updated`, `unavailable` ou `failed`, erro estruturado por fonte e o timestamp do último sucesso. `list` e `info` leem o inventário salvo.
 
-- [Requisitos do produto](PRD.md)
-- [Design do software](SDD.md)
-- [Arquitetura](ARCHITECTURE.md)
-- [Política de segurança](SECURITY.md)
-- [Roadmap](ROADMAP.md)
-- [Plano mestre v1.0](docs/MASTER_PLAN.md)
-- [Contribuição](CONTRIBUTING.md)
-- [Instruções para agentes](AGENTS.md)
+## Documentação
 
-## Desenvolvimento até a integração com Link-OS
-
-O fluxo operacional está em [DEVELOPMENT_FLOW.md](docs/DEVELOPMENT_FLOW.md). O
-[backlog](docs/BACKLOG.md) relaciona 47 tarefas a nove marcos e às
-[issues do GitHub](https://github.com/Personed/Unify/issues). Cada tarefa possui
-dependências, critérios de aceite e evidências esperadas.
-
-Os [marcos do GitHub](https://github.com/Personed/Unify/milestones) agrupam as
-entregas M0–M8. O relatório do workflow separa tarefas encerradas de gates
-aprovados; as labels permitem filtrar prioridade, área, perfil e bloqueios.
-
-- [Prompt padrão para o Codex](docs/CODEX_PROMPT.md)
-- [Baseline auditada](docs/BASELINE.md)
-- [Infraestrutura descartável e preflight](docs/INFRASTRUCTURE.md)
-- [Contrato JSON da CLI](docs/JSON_CONTRACT.md)
-- [CLI de gerenciamento](docs/CLI_MANAGEMENT.md)
-- [Contrato de integração Link-OS](docs/LINK_OS_INTEGRATION.md)
-- [Critérios de release](docs/RELEASE_CHECKLIST.md)
-- [Workflow de acompanhamento](https://github.com/Personed/Unify/actions/workflows/project.yml)
-
-Há dois perfis de aceitação: **candidata de integração Link-OS** e **v1.0
-multidistribuição**. Tarefas fechadas não comprovam prontidão. Cada perfil exige
-gates aprovados com revisão, ambiente, commit e artefato identificados. O estado
-atual inclui inventário e backends APT/Pacman/Flatpak/AppImage validados somente nas plataformas documentadas; GUI, lifecycle DNF/Zypper/Snap e os perfis Link-OS/v1 ainda não estão completos.
+| Assunto | Referência |
+| --- | --- |
+| Produto e arquitetura | [PRD](PRD.md), [SDD](SDD.md) e [arquitetura](ARCHITECTURE.md) |
+| Desempenho | [Metodologia e medições](docs/PERFORMANCE_BASELINE.md) |
+| Desenvolvimento | [Contribuição](CONTRIBUTING.md) e [fluxo de trabalho](docs/DEVELOPMENT_FLOW.md) |
+| Evolução | [Roadmap](ROADMAP.md), [backlog](docs/BACKLOG.md) e [issues](https://github.com/Personed/Unify/issues) |
+| Segurança | [Política de segurança](SECURITY.md) |
+| Integração e release | [Link-OS](docs/LINK_OS_INTEGRATION.md), [marcos](https://github.com/Personed/Unify/milestones) e [critérios de release](docs/RELEASE_CHECKLIST.md) |
