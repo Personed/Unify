@@ -31,7 +31,7 @@ O relatório inclui dez amostras de cada comando e três janelas do observador p
 
 As metas aguardam revisão e medição em ambiente representativo. A aprovação da UNI-032 também depende de observar uma sessão gráfica ociosa e de confirmar os números em armazenamento e inventários próximos dos ambientes de uso. O hardware Ryzen 5 4600G, 16 GB de RAM e RX 580 segue reservado à validação futura.
 
-## Primeira coleta
+## Primeira coleta em tmpfs
 
 Executada em 7 de dezembro de 2026 em contêiner Debian 13 x86_64, kernel `6.18.64`, sobre AMD EPYC 9V74 com 9 CPUs lógicas visíveis e 9,73 GiB de memória reportados em `/proc/meminfo`. O inventário ficou em tmpfs. O build release `unify-cli 0.1.0` foi produzido a partir de `e829e6973ab2d9fbde6aba4dc3c51c5b4f1418c5`. [Amostras brutas e SHA-256 do executável](../project/evidence/uni032/cli-baseline.json)
 
@@ -46,3 +46,19 @@ Executada em 7 de dezembro de 2026 em contêiner Debian 13 x86_64, kernel `6.18.
 | Maior p95 de RSS (MiB) | — / 6,24 | — / 6,90 |
 
 APT e as fontes de lançadores responderam sem instalações no contêiner. O AppImage respondeu com todas as fixtures. Flatpak e Snap estavam indisponíveis. As seis janelas do observador terminaram com três ciclos e sem eventos ou reconciliações. Os resultados ficaram dentro das metas provisórias neste ambiente. A validação em sessão gráfica e a aprovação das metas seguem pendentes.
+
+## Segunda coleta em ext4
+
+A mesma CLI em release foi medida em um diretório temporário criado no volume ext4 do ambiente de trabalho. A segunda coleta manteve os tamanhos, as repetições e as fontes da primeira. Para reproduzir, defina `TMPDIR` como um diretório gravável no volume desejado antes de executar o benchmark. [Amostras brutas em ext4](../project/evidence/uni032/cli-baseline-ext4.json)
+
+| Métrica | 50 AppImages · p95 | 500 AppImages · p95 |
+| --- | ---: | ---: |
+| Inicialização com `doctor` frio (ms) | 5,36 | 5,39 |
+| Inicialização com `doctor` quente (ms) | 3,59 | 4,98 |
+| Scan frio (ms) | 27,28 | 52,86 |
+| Scan quente (ms) | 20,03 | 31,08 |
+| Busca quente (ms) | 2,43 | 10,40 |
+| CPU do observador (ms) | 55,85 | 40,58 |
+| Maior p95 de RSS (MiB) | 6,25 | 7,29 |
+
+Com 500 entradas, o p95 do scan frio foi de 52,86 ms nesta coleta e de 17,61 ms na coleta em tmpfs. A comparação registra duas rodadas na mesma máquina com o mesmo executável. Ambas mantiveram o cache do sistema ativo e ficaram dentro das metas provisórias.

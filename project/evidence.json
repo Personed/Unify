@@ -686,13 +686,13 @@
     "UNI-032": {
       "status": "pending",
       "commit": "e829e6973ab2d9fbde6aba4dc3c51c5b4f1418c5",
-      "environment": "Contêiner Debian 13 x86_64, kernel 6.18.64, AMD EPYC 9V74, 9 CPUs lógicas visíveis e tmpfs",
+      "environment": "Contêiner Debian 13 x86_64, kernel 6.18.64, AMD EPYC 9V74, 9 CPUs lógicas visíveis e inventário em tmpfs e ext4",
       "validatedAt": "2026-12-07T10:37:22-03:00",
       "commands": [
         "cargo build --locked --release -p unify-cli --bin unify",
         "python3 scripts/benchmark_inventory.py --binary target/release/unify --commit \"$(git rev-parse HEAD)\""
       ],
-      "summary": "Linha de base da CLI com 50 e 500 AppImages sintéticas. Inclui dados brutos, p95 e metas provisórias para doctor, scan, busca, CPU do observador e RSS. A validação da sessão gráfica ociosa e a revisão das metas estão pendentes.",
+      "summary": "Linha de base da CLI com 50 e 500 AppImages sintéticas em tmpfs e ext4, medidas com o mesmo executável. Inclui dados brutos, p95 e metas provisórias para doctor, scan, busca, CPU do observador e RSS. A validação da sessão gráfica ociosa e a revisão das metas estão pendentes.",
       "links": [
         "https://github.com/Personed/Unify/issues/32",
         "https://github.com/Personed/Unify/blob/main/docs/PERFORMANCE_BASELINE.md"
