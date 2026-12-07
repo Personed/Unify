@@ -120,6 +120,18 @@ def qualify(config, tasks, evidence):
 
 
 class EvidenceValidationTests(unittest.TestCase):
+    def test_reports_invalid_evidence_objects(self):
+        config, tasks, evidence, bindings = fixture()
+        evidence["candidates"]["v1"] = []
+        evidence["taskEvidence"]["UNI-001"] = None
+        evidence["gateEvidence"]["v1"] = []
+
+        with self.assertRaises(ValueError) as error:
+            project.validate(config, tasks, evidence, bindings)
+
+        for field in ("candidates.v1", "taskEvidence.UNI-001", "gateEvidence.v1"):
+            self.assertIn(f"O campo {field} deve ser um objeto JSON.", str(error.exception))
+
     def test_reports_hash_fields_with_incorrect_json_types(self):
         config, tasks, evidence, bindings = fixture("linkos")
         qualify(config, tasks, evidence)

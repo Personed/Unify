@@ -51,10 +51,18 @@ def valid_hash(pattern, value):
 
 
 def validate(config, tasks, evidence, bindings):
+    if not isinstance(evidence, dict):
+        raise ValueError("O arquivo de evidências deve conter um objeto JSON.")
     errors = []
     def require(condition, message):
         if not condition:
             errors.append(message)
+
+    def evidence_object(value, field):
+        if isinstance(value, dict):
+            return value
+        errors.append(f"O campo {field} deve ser um objeto JSON.")
+        return None
     require(config.get("schemaVersion") == 1, "config: schemaVersion deve ser 1.")
     require(evidence.get("schemaVersion") == 1, "evidence: schemaVersion deve ser 1.")
     require(bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", config.get("repository", ""))), "Repositório inválido.")
@@ -131,14 +139,21 @@ def validate(config, tasks, evidence, bindings):
         require(iso_date(record.get("validatedAt")), f"{key}: data inválida/sem fuso.")
         require(iso_date(record.get("reviewedAt")), f"{key}: revisão sem data/fuso.")
         require(isinstance(record.get("links"), list) and bool(record["links"]) and all(https(url) for url in record["links"]), f"{key}: links de evidência inválidos.")
-    for key, record in evidence.get("taskEvidence", {}).items():
+    task_evidence = evidence_object(evidence.get("taskEvidence", {}), "taskEvidence") or {}
+    candidates = evidence_object(evidence.get("candidates", {}), "candidates") or {}
+    gate_evidence = evidence_object(evidence.get("gateEvidence", {}), "gateEvidence") or {}
+    for key, value in task_evidence.items():
         require(key in by_id, f"Evidência de tarefa desconhecida: {key}.")
-        record_check(key, record)
-    require(set(evidence.get("candidates", {})).issubset(profile_ids), "Candidata de perfil desconhecido.")
-    require(set(evidence.get("gateEvidence", {})).issubset(profile_ids), "Evidências de perfil desconhecido.")
+        record = evidence_object(value, f"taskEvidence.{key}")
+        if record is not None:
+            record_check(key, record)
+    require(set(candidates).issubset(profile_ids), "Candidata de perfil desconhecido.")
+    require(set(gate_evidence).issubset(profile_ids), "Evidências de perfil desconhecido.")
     for profile in config["profiles"]:
         pid = profile["id"]
-        candidate = evidence.get("candidates", {}).get(pid)
+        candidate = candidates.get(pid)
+        if candidate is not None:
+            candidate = evidence_object(candidate, f"candidates.{pid}")
         requires_composition = pid == "linkos" or any(
             gates_by_id.get(key, {}).get("requiresLinkOsArtifact") for key in profile["gateIds"]
         )
@@ -149,8 +164,12 @@ def validate(config, tasks, evidence, bindings):
             if requires_composition:
                 require(valid_hash(SHA, candidate.get("linkOsCommit")), f"{pid}: commit downstream inválido.")
                 require(valid_hash(DIGEST, candidate.get("isoSha256")), f"{pid}: hash ISO inválido.")
-        for key, record in evidence.get("gateEvidence", {}).get(pid, {}).items():
+        records = evidence_object(gate_evidence.get(pid, {}), f"gateEvidence.{pid}") or {}
+        for key, value in records.items():
             require(key in profile["gateIds"], f"{pid}: evidência de gate fora do perfil: {key}.")
+            record = evidence_object(value, f"gateEvidence.{pid}.{key}")
+            if record is None:
+                continue
             record_check(f"{pid}/{key}", record)
             if record.get("status") == "passed":
                 require(bool(candidate), f"{pid}/{key}: aprovação sem candidata.")
