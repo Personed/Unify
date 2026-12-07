@@ -6,6 +6,7 @@ use backend::{
     plan_args_for_package, run_cli, terminal_status, InstalledRow, OperationRequest, OperationRow,
     PackageRow, PlanData,
 };
+use gtk4::accessible::{Property, Relation};
 use gtk4::glib::{self, ControlFlow};
 use gtk4::prelude::*;
 use libadwaita as adw;
@@ -22,8 +23,7 @@ const PROVIDERS: &[(&str, &str)] = &[
     ("dnf", "DNF system"),
     ("zypper", "Zypper system"),
     ("snap", "Snap system"),
-    ("flatpak-user", "Flatpak user"),
-    ("flatpak-system", "Flatpak system"),
+    ("flatpak", "Flatpak"),
 ];
 
 #[derive(Default)]
@@ -58,8 +58,8 @@ struct Ui {
     spinner: gtk4::Spinner,
     status: gtk4::Label,
     stack: gtk4::Stack,
-    provider_combo: gtk4::ComboBoxText,
-    scope_combo: gtk4::ComboBoxText,
+    provider_combo: gtk4::DropDown,
+    scope_combo: gtk4::DropDown,
     remote_entry: gtk4::Entry,
     search_entry: gtk4::SearchEntry,
     catalog_list: gtk4::ListBox,
@@ -102,6 +102,20 @@ fn section_label(text: &str) -> gtk4::Label {
     let label = label(text);
     label.add_css_class("heading");
     label
+}
+
+fn catalog_selector(row: &gtk4::Box, name: &str, items: &[&str]) -> gtk4::DropDown {
+    let caption = gtk4::Label::new(Some(name));
+    caption.set_xalign(0.0);
+    let dropdown = gtk4::DropDown::from_strings(items);
+    dropdown.set_selected(0);
+    dropdown.update_relation(&[Relation::LabelledBy(&[caption.upcast_ref()])]);
+
+    let field = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
+    field.append(&caption);
+    field.append(&dropdown);
+    row.append(&field);
+    dropdown
 }
 
 fn scrolled(child: &impl IsA<gtk4::Widget>) -> gtk4::ScrolledWindow {
@@ -186,26 +200,23 @@ fn build_ui(app: &adw::Application) {
     // Catálogo.
     catalog_page.append(&section_label("Catálogo e operações planejadas"));
     let controls = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-    let provider_combo = gtk4::ComboBoxText::new();
-    for (_, title) in PROVIDERS {
-        provider_combo.append_text(title);
-    }
-    provider_combo.set_active(Some(0));
-    controls.append(&provider_combo);
-    let scope_combo = gtk4::ComboBoxText::new();
-    scope_combo.append_text("user");
-    scope_combo.append_text("system");
-    scope_combo.set_active(Some(0));
-    controls.append(&scope_combo);
+    let provider_names: Vec<_> = PROVIDERS.iter().map(|(_, title)| *title).collect();
+    let provider_combo = catalog_selector(&controls, "Provedor do catálogo", &provider_names);
+    let scope_combo = catalog_selector(&controls, "Escopo da instalação", &["Usuário", "Sistema"]);
     let remote_entry = gtk4::Entry::new();
+    remote_entry.set_valign(gtk4::Align::End);
     remote_entry.set_text("flathub");
-    remote_entry.set_placeholder_text(Some("remote Flatpak"));
+    remote_entry.set_placeholder_text(Some("repositório Flatpak"));
+    remote_entry.update_property(&[Property::Label("Repositório Flatpak")]);
     controls.append(&remote_entry);
     let search_entry = gtk4::SearchEntry::new();
+    search_entry.set_valign(gtk4::Align::End);
     search_entry.set_placeholder_text(Some("termo de busca"));
+    search_entry.update_property(&[Property::Label("Buscar no catálogo")]);
     search_entry.set_hexpand(true);
     controls.append(&search_entry);
     let search_button = gtk4::Button::with_label("Buscar");
+    search_button.set_valign(gtk4::Align::End);
     controls.append(&search_button);
     catalog_page.append(&controls);
 
@@ -254,6 +265,7 @@ fn build_ui(app: &adw::Application) {
     let appimage_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
     let appimage_entry = gtk4::Entry::new();
     appimage_entry.set_placeholder_text(Some("/caminho/absoluto/App.AppImage"));
+    appimage_entry.update_property(&[Property::Label("Caminho do AppImage")]);
     appimage_entry.set_hexpand(true);
     let appimage_import = gtk4::Button::with_label("Planejar importação");
     appimage_row.append(&appimage_entry);
@@ -559,10 +571,10 @@ fn format_operation(operation: &OperationRow) -> String {
 }
 
 fn provider_selection(ui: &Ui) -> (&'static str, String, String) {
-    let index = ui.provider_combo.active().unwrap_or(0) as usize;
+    let index = ui.provider_combo.selected() as usize;
     let (id, _) = PROVIDERS.get(index).copied().unwrap_or(PROVIDERS[0]);
     if id == "flatpak" {
-        let scope = if ui.scope_combo.active().unwrap_or(0) == 1 {
+        let scope = if ui.scope_combo.selected() == 1 {
             "system"
         } else {
             "user"

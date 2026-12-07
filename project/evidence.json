@@ -683,6 +683,15 @@
         "https://github.com/Personed/Unify/blob/devin/1796420308-uni028-provider-repair/project/evidence/uni028/README.md"
       ]
     },
+    "UNI-031": {
+      "status": "pending",
+      "environment": "Interface GTK4 no Linux",
+      "summary": "Os seletores usam GtkDropDown e os controles declaram nomes acessíveis. O catálogo envia para Flatpak o escopo e o repositório selecionados. O CI Ubuntu exercita o foco dos seletores pelo AT-SPI em Wayland virtual. A avaliação com leitor de tela, escalas e sessões instaladas segue pendente.",
+      "links": [
+        "https://github.com/Personed/Unify/issues/31",
+        "https://github.com/Personed/Unify/blob/main/docs/GUI.md"
+      ]
+    },
     "UNI-032": {
       "status": "pending",
       "commit": "e829e6973ab2d9fbde6aba4dc3c51c5b4f1418c5",
