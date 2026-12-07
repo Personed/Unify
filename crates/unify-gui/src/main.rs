@@ -6,7 +6,7 @@ use backend::{
     plan_args_for_package, run_cli, terminal_status, InstalledRow, OperationRequest, OperationRow,
     PackageRow, PlanData,
 };
-use gtk4::accessible::Property;
+use gtk4::accessible::{Property, Relation};
 use gtk4::glib::{self, ControlFlow};
 use gtk4::prelude::*;
 use libadwaita as adw;
@@ -104,6 +104,20 @@ fn section_label(text: &str) -> gtk4::Label {
     label
 }
 
+fn catalog_selector(row: &gtk4::Box, name: &str, items: &[&str]) -> gtk4::DropDown {
+    let caption = gtk4::Label::new(Some(name));
+    caption.set_xalign(0.0);
+    let dropdown = gtk4::DropDown::from_strings(items);
+    dropdown.set_selected(0);
+    dropdown.update_relation(&[Relation::LabelledBy(&[caption.upcast_ref()])]);
+
+    let field = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
+    field.append(&caption);
+    field.append(&dropdown);
+    row.append(&field);
+    dropdown
+}
+
 fn scrolled(child: &impl IsA<gtk4::Widget>) -> gtk4::ScrolledWindow {
     let scroll = gtk4::ScrolledWindow::new();
     scroll.set_child(Some(child));
@@ -187,25 +201,22 @@ fn build_ui(app: &adw::Application) {
     catalog_page.append(&section_label("Catálogo e operações planejadas"));
     let controls = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
     let provider_names: Vec<_> = PROVIDERS.iter().map(|(_, title)| *title).collect();
-    let provider_combo = gtk4::DropDown::from_strings(&provider_names);
-    provider_combo.set_selected(0);
-    provider_combo.update_property(&[Property::Label("Provedor do catálogo")]);
-    controls.append(&provider_combo);
-    let scope_combo = gtk4::DropDown::from_strings(&["Usuário", "Sistema"]);
-    scope_combo.set_selected(0);
-    scope_combo.update_property(&[Property::Label("Escopo da instalação")]);
-    controls.append(&scope_combo);
+    let provider_combo = catalog_selector(&controls, "Provedor do catálogo", &provider_names);
+    let scope_combo = catalog_selector(&controls, "Escopo da instalação", &["Usuário", "Sistema"]);
     let remote_entry = gtk4::Entry::new();
+    remote_entry.set_valign(gtk4::Align::End);
     remote_entry.set_text("flathub");
     remote_entry.set_placeholder_text(Some("repositório Flatpak"));
     remote_entry.update_property(&[Property::Label("Repositório Flatpak")]);
     controls.append(&remote_entry);
     let search_entry = gtk4::SearchEntry::new();
+    search_entry.set_valign(gtk4::Align::End);
     search_entry.set_placeholder_text(Some("termo de busca"));
     search_entry.update_property(&[Property::Label("Buscar no catálogo")]);
     search_entry.set_hexpand(true);
     controls.append(&search_entry);
     let search_button = gtk4::Button::with_label("Buscar");
+    search_button.set_valign(gtk4::Align::End);
     controls.append(&search_button);
     catalog_page.append(&controls);
 
