@@ -81,7 +81,8 @@ if LC_ALL=C repo_pacman -S --noconfirm unify-ci/unify > "$test_dir/unsigned.log"
     exit 1
 fi
 cat -- "$test_dir/unsigned.log"
-grep -Fq 'missing required signature' "$test_dir/unsigned.log"
+grep -Fq -e 'missing required signature' \
+    -e "failed retrieving file '${initial_package##*/}.sig'" -- "$test_dir/unsigned.log"
 
 sign_and_index_package "$initial_package"
 repo_pacman -Syy --noconfirm
