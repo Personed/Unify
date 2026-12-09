@@ -34,4 +34,8 @@ python3 packaging/arch/prepare.py HEAD "$work/bundle"
 
 A preparação gera o `PKGBUILD` com a versão do Cargo, o commit exato e o SHA-256 do arquivo-fonte. O Cargo baixa as dependências do lockfile na preparação e compila os quatro executáveis em modo release com o lockfile e a rede congelados. O pacote inclui o registro do ambiente de build gerado pelo `makepkg`.
 
-O workflow **Unify backend** oferece a opção **Compilar e testar o pacote nativo do Arch**. Essa execução local ao contêiner verifica a instalação, os proprietários dos arquivos do pacote, a reembalagem com uma revisão superior, a remoção e a preservação do banco do usuário. A atualização exercita o Pacman com os mesmos binários. AppStream, migração de uma versão anterior do Unify e ciclo de vida do serviço em VM permanecem etapas da qualificação. A publicação depende da decisão da licença e das evidências da candidata. [Checklist de release](RELEASE_CHECKLIST.md)
+O workflow **Unify Arch package** roda quando um PR altera arquivos de empacotamento. Para executar o mesmo teste manualmente, use a opção **Compilar e testar o pacote nativo do Arch** do workflow **Unify backend**.
+
+O teste gera uma chave OpenPGP descartável e usa um repositório local com assinatura obrigatória para pacotes e índices. O Pacman deve recusar o pacote sem assinatura, instalar a cópia assinada e atualizar para uma revisão superior pelo mesmo repositório. O teste registra os hashes dos pacotes, dos índices e das assinaturas, verifica os arquivos atribuídos ao pacote e confere a preservação do banco do usuário após a atualização e a remoção.
+
+A atualização de teste usa os mesmos binários. AppStream, migração de uma versão anterior do Unify e ciclo de vida do serviço em VM permanecem etapas da qualificação. A publicação depende da decisão da licença e das evidências da candidata. [Checklist de release](RELEASE_CHECKLIST.md)
