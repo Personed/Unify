@@ -865,15 +865,18 @@
     },
     "UNI-038": {
       "status": "pending",
-      "commit": "35a3ac4796f4fd815575dfc64862a5ff602b6f0f",
-      "environment": "Contêiner descartável Arch Linux x86_64 em GitHub Actions, com makepkg e Pacman reais",
-      "validatedAt": "2026-12-07T17:54:00-03:00",
+      "commit": "317af053ae03b50f6f7a62aae4bf4b8e7a4beb8b",
+      "environment": "Contêiner descartável Arch Linux x86_64 em GitHub Actions, com makepkg, Pacman, repo-add e GnuPG reais",
+      "validatedAt": "2026-12-09T19:49:38Z",
       "commands": [
-        "python3 packaging/arch/prepare.py COMMIT DESTINO",
-        "Workflow Unify backend com arch_package=true, executando ci/arch-package.sh"
+        "python3 packaging/arch/prepare.py \"$GITHUB_SHA\" \"$work/bundle\"",
+        "Workflow Unify Arch package executando bash /source/ci/arch-package.sh",
+        "Pacman com SigLevel = Required TrustedOnly: -S, -Syyu e -R"
       ],
-      "summary": "O pacote unify 0.1.0-1 x86_64 foi compilado a partir de fontes fixadas e instalado pelo Pacman. A CLI montou o inventário, o desktop entry foi validado e o banco do usuário manteve a mesma soma após atualizar para 0.1.0-2 e remover o pacote. A soma SHA-256 do arquivo unify-0.1.0-1-x86_64.pkg.tar.zst foi 58922bda89214d7e41dd7b4337335f09175b670cad5293024ee5790996f627ba. A atualização usa os mesmos binários e o hook do chaveiro do contêiner emitiu erro durante a instalação das dependências. AppStream, migração entre versões do aplicativo, serviço em VM e repositório assinado seguem pendentes.",
+      "summary": "O Pacman recusou o pacote sem assinatura, instalou 0.1.0-1 pelo repositório local com pacote e índice assinados e atualizou para 0.1.0-2 pelo mesmo repositório. O teste verificou a propriedade dos arquivos, validou o lançador e rodou o inventário. A soma do banco do usuário permaneceu idêntica após a atualização e a remoção. SHA-256 dos pacotes 0.1.0-1 e 0.1.0-2, respectivamente: 61e2574c78b137c8f01244699f07ef78881fea8b156477187401eee2ca518c35 e 856ee6c1dd941f4ec96e5f2c3f82f4123edca4b0399da937792052933413d8aa. Os hashes dos índices e das assinaturas estão no log. A chave OpenPGP foi gerada no contêiner e a atualização reembalou os mesmos binários. AppStream, migração entre versões do aplicativo e ciclo do serviço em VM seguem pendentes.",
       "links": [
+        "https://github.com/Personed/Unify/pull/93",
+        "https://github.com/Personed/Unify/actions/runs/48389850895/job/148610335581",
         "https://github.com/Personed/Unify/pull/92",
         "https://github.com/Personed/Unify/actions/runs/47915912700"
       ]
