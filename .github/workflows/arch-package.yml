@@ -1,0 +1,35 @@
+name: Unify Arch package
+
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - .github/workflows/arch-package.yml
+      - .github/workflows/ci.yml
+      - Cargo.lock
+      - Cargo.toml
+      - ci/arch-package.sh
+      - ci/smoke.sh
+      - dbus/**
+      - packaging/**
+      - polkit/**
+      - systemd/**
+
+permissions:
+  contents: read
+
+jobs:
+  arch-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validar o pacote em Arch descartável
+        run: |
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          python3 packaging/arch/prepare.py "$GITHUB_SHA" "$work/bundle"
+          docker run --rm -v "$GITHUB_WORKSPACE:/source:ro" -v "$work/bundle:/bundle:ro" \
+            archlinux:base bash /source/ci/arch-package.sh
